@@ -1,0 +1,13 @@
+{
+  "name": "smsdirect-rdc",
+  "version": "1.0.0",
+  "description": "Plateforme SMSDirect OTP et numéros virtuels en RDC",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "express": "^4.21.0"
+  }
+}
