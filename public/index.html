@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMSDirect RDC</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f4f6f9;
+      color: #1f2937;
+    }
+    .card {
+      max-width: 640px;
+      margin: 0 auto 16px;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    h1, h2 {
+      margin-top: 0;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    button {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .status {
+      padding: 10px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>SMSDirect RDC</h1>
+    <p>Plateforme de réception SMS / OTP et gestion de solde en CDF.</p>
+    <div id="statusBox" class="status">Connexion à Supabase...</div>
+  </div>
+
+  <div class="card" id="authCard">
+    <h2>Connexion / Inscription</h2>
+    <input type="email" id="emailInput" placeholder="Adresse e-mail" />
+    <input type="password" id="passwordInput" placeholder="Mot de passe" />
+    <button onclick="signInUser()">Se connecter</button>
+    <button onclick="signUpUser()">Créer un compte</button>
+  </div>
+
+  <div class="card" id="appCard" style="display:none;">
+    <h2>Mon compte</h2>
+    <p><strong>Utilisateur :</strong> <span id="userEmail"></span></p>
+    <p><strong>Solde :</strong> <span id="userBalance">0</span> CDF</p>
+    <button onclick="signOutUser()">Se déconnecter</button>
+
+    <hr />
+    <h2>Déclarer un dépôt Mobile Money (CDF)</h2>
+    <select id="operatorSelect">
+      <option value="AIRTEL_MONEY">Airtel Money</option>
+      <option value="MPESA">M-Pesa</option>
+    </select>
+    <input type="text" id="senderPhoneInput" placeholder="Numéro expéditeur (ex: 099... ou 081...)" />
+    <input type="text" id="txRefInput" placeholder="Référence de transaction" />
+    <input type="number" id="amountInput" placeholder="Montant en CDF" />
+    <button onclick="submitDeposit()">Envoyer la demande de dépôt</button>
+    <div id="depositMsg"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://jdjmyutdfbmpngzwgmyiq.supabase.co';
+    const SUPABASE_ANON_KEY = 'Sb_publishable_YK4GsEI5dUGjygFChUc7bA_HYnEBpdg';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function refreshSession() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const statusBox = document.getElementById('statusBox');
+      const authCard = document.getElementById('authCard');
+      const appCard = document.getElementById('appCard');
+
+      if (session && session.user) {
+        statusBox.textContent = 'Connecté à SMSDirect RDC.';
+        authCard.style.display = 'none';
+        appCard.style.display = 'block';
+        document.getElementById('userEmail').textContent = session.user.email;
+
+        const { data: profile } = await supabaseClient
+          .from('profiles')
+          .select('balance_cdf')
+          .eq('id', session.user.id)
+          .single();
+
+        document.getElementById('userBalance').textContent = profile ? profile.balance_cdf : 0;
+      } else {
+        statusBox.textContent = 'Prêt. Connectez-vous ou créez un compte.';
+        authCard.style.display = 'block';
+        appCard.style.display = 'none';
+      }
+    }
+
+    async function signInUser() {
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert(error.message);
+      } else {
+        refreshSession();
+      }
+    }
+
+    async function signUpUser() {
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const { error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) {
+        alert(error.message);
+      } else {
+        alert('Compte créé. Vérifiez votre boîte e-mail si la confirmation est activée.');
+        refreshSession();
+      }
+    }
+
+    async function signOutUser() {
+      await supabaseClient.auth.signOut();
+      refreshSession();
+    }
+
+    async function submitDeposit() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session || !session.user) {
+        alert('Veuillez vous connecter d\'abord.');
+        return;
+      }
+
+      const payload = {
+        user_id: session.user.id,
+        operator: document.getElementById('operatorSelect').value,
+        sender_phone: document.getElementById('senderPhoneInput').value.trim(),
+        transaction_ref: document.getElementById('txRefInput').value.trim(),
+        amount_cdf: Number(document.getElementById('amountInput').value)
+      };
+
+      const res = await fetch('/api/deposits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await res.json();
+      const msgBox = document.getElementById('depositMsg');
+      if (!res.ok) {
+        msgBox.innerHTML = '<p style="color:#dc2626;">Erreur : ' + (result.error || 'Échec') + '</p>';
+      } else {
+        msgBox.innerHTML = '<p style="color:#16a34a;">Dépôt enregistré en attente (ID : ' + result.deposit.id + ').</p>';
+      }
+    }
+
+    refreshSession();
+  </script>
+</body>
+</html>
