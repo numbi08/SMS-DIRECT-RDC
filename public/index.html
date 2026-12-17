@@ -58,11 +58,12 @@
   </div>
 
   <div class="card" id="authCard">
-    <h2>Connexion / Inscription</h2>
-    <input type="email" id="emailInput" placeholder="Adresse e-mail" />
-    <input type="password" id="passwordInput" placeholder="Mot de passe" />
-    <button onclick="signInUser()">Se connecter</button>
-    <button onclick="signUpUser()">Créer un compte</button>
+      <h2>Connexion</h2>
+  <p>Connectez-vous avec votre compte Google pour accéder à SMSDirect RDC.</p>
+  <button id="googleLoginBtn" type="button" onclick="signInWithGoogle()">
+    Continuer avec Google
+  </button>
+
   </div>
 
   <div class="card" id="appCard" style="display:none;">
@@ -116,30 +117,28 @@
         authCard.style.display = 'block';
         appCard.style.display = 'none';
       }
-    }
+    async function signInWithGoogle() {
+  const statusBox = document.getElementById('statusBox');
+  statusBox.textContent = 'Redirection vers Google...';
 
-    async function signInUser() {
-      const email = document.getElementById('emailInput').value.trim();
-      const password = document.getElementById('passwordInput').value;
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        alert(error.message);
-      } else {
-        refreshSession();
-      }
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: 'https://sms-direct-rdc.onrender.com'
     }
+  });
 
-    async function signUpUser() {
-      const email = document.getElementById('emailInput').value.trim();
-      const password = document.getElementById('passwordInput').value;
-      const { error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) {
-        alert(error.message);
-      } else {
-        alert('Compte créé. Vérifiez votre boîte e-mail si la confirmation est activée.');
-        refreshSession();
-      }
-    }
+  if (error) {
+    statusBox.textContent = 'Erreur : ' + error.message;
+    alert('Erreur Google : ' + error.message);
+  }
+}
+
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  refreshSession(session);
+});
+
+      
 
     async function signOutUser() {
       await supabaseClient.auth.signOut();
