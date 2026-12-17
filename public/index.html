@@ -79,11 +79,52 @@
       <option value="MPESA">M-Pesa</option>
     </select>
     <input type="text" id="senderPhoneInput" placeholder="Numéro expéditeur (ex: 099... ou 081...)" />
-    <input type="text" id="txRefInput" placeholder="Référence de transaction" />
-    <input type="number" id="amountInput" placeholder="Montant en CDF" />
-    <button onclick="submitDeposit()">Envoyer la demande de dépôt</button>
-    <div id="depositMsg"></div>
-  </div>
+    <header id="smsDirectHeader">
+  <h1>SMS Direct</h1>
+  <p>Numéros temporaires internationaux — Paiements locaux &amp; cryptomonnaies</p>
+</header>
+
+<section id="smsDirectPaymentSection">
+  <h2>Recharger mon compte</h2>
+
+  <label for="userCountrySelect">Pays</label>
+  <select id="userCountrySelect">
+    <option value="BJ">Bénin (+229)</option>
+    <option value="NG">Nigeria (+234)</option>
+    <option value="FR">France (+33)</option>
+    <option value="CD">République démocratique du Congo (+243)</option>
+  </select>
+
+  <label for="paymentMethodSelect">Mode de paiement</label>
+  <select id="paymentMethodSelect" onchange="updatePaymentBox()">
+    <optgroup label="Cryptomonnaies (International &amp; Multi-devises)">
+      <option value="usdt_trc20">USDT — Tron (TRC20)</option>
+      <option value="usdt_bep20">USDT — BNB Smart Chain (BEP20)</option>
+      <option value="usdt_solana">USDT — Solana</option>
+      <option value="pi">Pi Network</option>
+    </optgroup>
+    <optgroup label="Mobile Money (CDF / USD)">
+      <option value="mpesa">Vodacom M-Pesa (+243819176715)</option>
+      <option value="airtel">Airtel Money (+243992964774)</option>
+    </optgroup>
+  </select>
+
+  <label for="depositAmountInput">Montant (en CDF pour Mobile Money, ou en USDT / USD pour Crypto)</label>
+  <input id="depositAmountInput" type="number" step="0.01" min="1" value="5" oninput="updatePaymentBox()" />
+
+  <div id="paymentChannelBox" style="margin:12px 0;padding:12px;border:1px solid #ddd;border-radius:8px;"></div>
+
+  <label for="txReferenceInput">Référence de transaction / TxHash</label>
+  <input id="txReferenceInput" type="text" placeholder="Collez le TxHash ou l'ID de transaction" />
+
+  <button type="button" onclick="submitInternationalDeposit()">Valider le dépôt</button>
+  <div id="depositMsg"></div>
+</section>
+
+<footer id="adFooterSlot" style="margin-top:28px;padding:14px;text-align:center;border-top:1px solid #eee;">
+  <!-- Emplacement réservé pour bannière publicitaire discrète -->
+</footer>
+
 
   <script>
     const SUPABASE_URL = 'https://mjcxelfqpywqtnttrsrl.supabase
@@ -175,7 +216,132 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
       }
     }
 
-    refreshSession();
+    refreshSession();const EXCHANGE_RATE_CDF = 2850;
+const MIN_DEPOSIT_USDT = 2;
+
+const PAYMENT_CHANNELS = {
+  usdt_trc20: {
+    label: 'USDT — Tron (TRC20)',
+    currency: 'USDT',
+    account: 'TLyLcpCtgvSz1RuhTxdhNEvFyHMv37cZNQ',
+    warning: 'Important : envoyez uniquement des USDT sur TRON (TRC20). Vérifiez bien le réseau avant envoi.'
+  },
+  usdt_bep20: {
+    label: 'USDT — BNB Smart Chain (BEP20)',
+    currency: 'USDT',
+    account: '0xA8c84C2e80af6445f583f8DF8f80A51145Dd0A70',
+    warning: 'Important : envoyez uniquement des USDT sur BNB Smart Chain (BEP20). Vérifiez bien le réseau avant envoi.'
+  },
+  usdt_solana: {
+    label: 'USDT — Solana',
+    currency: 'USDT',
+    account: 'HR9FLrfdcKDdBLQi52PHu88NjcQPp8VJKC2TCwmoK2o9',
+    warning: 'Important : envoyez uniquement des USDT sur Solana. Vérifiez bien le réseau avant envoi.'
+  },
+  pi: {
+    label: 'Pi Network',
+    currency: 'PI',
+    account: 'GBPNIB7Y5G3DQM3I5GZ73WFKIVIV2T5KJRB5RBLK7PE3RX43UNZD3MHV',
+    warning: 'Paiement Pi Network : indiquez votre hash ou référence de transaction après envoi.'
+  },
+  mpesa: {
+    label: 'Vodacom M-Pesa',
+    currency: 'CDF',
+    account: '+243819176715',
+    warning: 'Envoyez le montant exact via M-Pesa puis saisissez la référence de transaction.'
+  },
+  airtel: {
+    label: 'Airtel Money',
+    currency: 'CDF',
+    account: '+243992964774',
+    warning: 'Envoyez le montant exact via Airtel Money puis saisissez la référence de transaction.'
+  }
+};
+
+function convertAmount(amount, fromCurrency) {
+  const val = parseFloat(amount) || 0;
+  if (fromCurrency === 'CDF') {
+    const usd = val / EXCHANGE_RATE_CDF;
+    return { cdf: Math.round(val), usd: Number(usd.toFixed(2)), usdt: Number(usd.toFixed(2)) };
+  }
+  const cdf = Math.round(val * EXCHANGE_RATE_CDF);
+  return { cdf, usd: Number(val.toFixed(2)), usdt: Number(val.toFixed(2)) };
+}
+
+function updatePaymentBox() {
+  const methodEl = document.getElementById('paymentMethodSelect');
+  const amountEl = document.getElementById('depositAmountInput');
+  const infoBox = document.getElementById('paymentChannelBox');
+  if (!methodEl || !infoBox) return;
+
+  const channel = PAYMENT_CHANNELS[methodEl.value] || PAYMENT_CHANNELS.usdt_trc20;
+  const rawAmount = amountEl ? parseFloat(amountEl.value) || MIN_DEPOSIT_USDT : MIN_DEPOSIT_USDT;
+  const converted = convertAmount(rawAmount, channel.currency === 'CDF' ? 'CDF' : 'USD');
+
+  infoBox.innerHTML = `
+    <div><strong>Méthode :</strong> ${channel.label}</div>
+    <div><strong>Adresse / Numéro :</strong> <code>${channel.account}</code></div>
+    <div><strong>Équivalent :</strong> ${converted.usdt} USDT / $${converted.usd} — <strong>${converted.cdf.toLocaleString('fr-FR')} CDF</strong></div>
+    <small style="display:block;margin-top:6px;">${channel.warning}</small>
+  `;
+}
+
+async function submitInternationalDeposit(event) {
+  if (event) event.preventDefault();
+  const statusBox = document.getElementById('statusBox');
+  const depositMsg = document.getElementById('depositMsg');
+  const country = document.getElementById('userCountrySelect')?.value || 'Non précisé';
+  const method = document.getElementById('paymentMethodSelect')?.value || 'usdt_trc20';
+  const rawAmount = parseFloat(document.getElementById('depositAmountInput')?.value || '0');
+  const txRef = document.getElementById('txReferenceInput')?.value?.trim() || '';
+
+  const channel = PAYMENT_CHANNELS[method];
+  const converted = convertAmount(rawAmount, channel.currency === 'CDF' ? 'CDF' : 'USD');
+
+  if (converted.usdt < MIN_DEPOSIT_USDT) {
+    alert(`Minimum : ${MIN_DEPOSIT_USDT} USDT (${(MIN_DEPOSIT_USDT * EXCHANGE_RATE_CDF).toLocaleString('fr-FR')} CDF).`);
+    return;
+  }
+  if (!txRef) {
+    alert('Veuillez saisir le TxHash ou la référence de transaction.');
+    return;
+  }
+
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    alert('Veuillez vous connecter d’abord.');
+    return;
+  }
+
+  const { error } = await supabaseClient.from('deposits').insert({
+    user_id: session.user.id,
+    country,
+    method,
+    amount_input: rawAmount,
+    amount_usd: converted.usd,
+    amount_cdf: converted.cdf,
+    tx_reference: txRef,
+    status: 'pending'
+  });
+
+  if (error) {
+    if (statusBox) statusBox.textContent = 'Erreur dépôt : ' + error.message;
+    if (depositMsg) depositMsg.textContent = 'Erreur : ' + error.message;
+    alert('Erreur : ' + error.message);
+  } else {
+    if (statusBox) statusBox.textContent = 'Demande de dépôt enregistrée. Validation en cours.';
+    if (depositMsg) depositMsg.textContent = 'Demande envoyée pour vérification.';
+    alert('Demande envoyée pour vérification.');
+    if (document.getElementById('txReferenceInput')) {
+      document.getElementById('txReferenceInput').value = '';
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  updatePaymentBox();
+});
+
   </script>
 </body>
 </html>
