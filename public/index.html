@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SMSDirect RDC</title>
+  <title>SMS Direct</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
       margin: 0;
-      padding: 20px;
+      padding: 16px;
       background: #f4f6f9;
       color: #1f2937;
     }
@@ -21,13 +21,11 @@
       padding: 18px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
-    h1, h2 {
-      margin-top: 0;
-    }
+    h1, h2 { margin-top: 0; }
     input, select, button {
       width: 100%;
       padding: 10px;
-      margin-top: 8px;
+      margin-top: 6px;
       margin-bottom: 12px;
       border-radius: 6px;
       border: 1px solid #d1d5db;
@@ -48,300 +46,303 @@
       color: #065f46;
       font-size: 14px;
     }
+    .muted { color: #4b5563; font-size: 14px; }
+    .channel-box {
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #f9fafb;
+      font-size: 14px;
+    }
+    footer {
+      max-width: 640px;
+      margin: 24px auto 0;
+      padding: 14px;
+      text-align: center;
+      border-top: 1px solid #e5e7eb;
+      color: #6b7280;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>SMSDirect RDC</h1>
-    <p>Plateforme de réception SMS / OTP et gestion de solde en CDF.</p>
-    <div id="statusBox" class="status">Connexion à Supabase...</div>
+    <h1>SMS Direct</h1>
+    <p class="muted">Numéros temporaires internationaux — Paiements locaux &amp; cryptomonnaies.</p>
+    <div id="statusBox" class="status">Initialisation...</div>
   </div>
 
   <div class="card" id="authCard">
-      <h2>Connexion</h2>
-  <p>Connectez-vous avec votre compte Google pour accéder à SMSDirect RDC.</p>
-  <button id="googleLoginBtn" type="button" onclick="signInWithGoogle()">
-    Continuer avec Google
-  </button>
-
+    <h2>Connexion</h2>
+    <p class="muted">Connectez-vous avec votre compte Google pour accéder à SMS Direct.</p>
+    <button id="googleLoginBtn" type="button" onclick="signInWithGoogle()">Continuer avec Google</button>
   </div>
 
   <div class="card" id="appCard" style="display:none;">
     <h2>Mon compte</h2>
-    <p><strong>Utilisateur :</strong> <span id="userEmail"></span></p>
+    <p><strong>Utilisateur :</strong> <span id="userEmail">-</span></p>
     <p><strong>Solde :</strong> <span id="userBalance">0</span> CDF</p>
-    <button onclick="signOutUser()">Se déconnecter</button>
+    <button type="button" onclick="signOutUser()">Se déconnecter</button>
 
-    <hr />
-    <h2>Déclarer un dépôt Mobile Money (CDF)</h2>
-    <select id="operatorSelect">
-      <option value="AIRTEL_MONEY">Airtel Money</option>
-      <option value="MPESA">M-Pesa</option>
-    </select>
-    <input type="text" id="senderPhoneInput" placeholder="Numéro expéditeur (ex: 099... ou 081...)" />
-    <header id="smsDirectHeader">
-  <h1>SMS Direct</h1>
-  <p>Numéros temporaires internationaux — Paiements locaux &amp; cryptomonnaies</p>
-</header>
+    <hr style="border:none;border-top:1px solid #e5e7eb;margin:18px 0;" />
 
-<section id="smsDirectPaymentSection">
-  <h2>Recharger mon compte</h2>
+    <section id="smsDirectPaymentSection">
+      <h2>Recharger mon compte</h2>
 
-  <label for="userCountrySelect">Pays</label>
-  <select id="userCountrySelect">
-    <option value="BJ">Bénin (+229)</option>
-    <option value="NG">Nigeria (+234)</option>
-    <option value="FR">France (+33)</option>
-    <option value="CD">République démocratique du Congo (+243)</option>
-  </select>
+      <label for="userCountrySelect">Pays</label>
+      <select id="userCountrySelect">
+        <option value="BJ">Bénin (+229)</option>
+        <option value="NG">Nigeria (+234)</option>
+        <option value="FR">France (+33)</option>
+        <option value="CD" selected>République démocratique du Congo (+243)</option>
+      </select>
 
-  <label for="paymentMethodSelect">Mode de paiement</label>
-  <select id="paymentMethodSelect" onchange="updatePaymentBox()">
-    <optgroup label="Cryptomonnaies (International &amp; Multi-devises)">
-      <option value="usdt_trc20">USDT — Tron (TRC20)</option>
-      <option value="usdt_bep20">USDT — BNB Smart Chain (BEP20)</option>
-      <option value="usdt_solana">USDT — Solana</option>
-      <option value="pi">Pi Network</option>
-    </optgroup>
-    <optgroup label="Mobile Money (CDF / USD)">
-      <option value="mpesa">Vodacom M-Pesa (+243819176715)</option>
-      <option value="airtel">Airtel Money (+243992964774)</option>
-    </optgroup>
-  </select>
+      <label for="paymentMethodSelect">Mode de paiement</label>
+      <select id="paymentMethodSelect" onchange="updatePaymentBox()">
+        <optgroup label="Cryptomonnaies (International &amp; Multi-devises)">
+          <option value="usdt_trc20">USDT — Tron (TRC20)</option>
+          <option value="usdt_bep20">USDT — BNB Smart Chain (BEP20)</option>
+          <option value="usdt_solana">USDT — Solana</option>
+          <option value="pi">Pi Network</option>
+        </optgroup>
+        <optgroup label="Mobile Money (CDF / USD)">
+          <option value="mpesa">Vodacom M-Pesa (+243819176715)</option>
+          <option value="airtel">Airtel Money (+243992964774)</option>
+        </optgroup>
+      </select>
 
-  <label for="depositAmountInput">Montant (en CDF pour Mobile Money, ou en USDT / USD pour Crypto)</label>
-  <input id="depositAmountInput" type="number" step="0.01" min="1" value="5" oninput="updatePaymentBox()" />
+      <label for="depositAmountInput">Montant (en CDF pour Mobile Money, ou en USDT / USD pour Crypto)</label>
+      <input id="depositAmountInput" type="number" step="0.01" min="1" value="5" oninput="updatePaymentBox()" />
 
-  <div id="paymentChannelBox" style="margin:12px 0;padding:12px;border:1px solid #ddd;border-radius:8px;"></div>
+      <div id="paymentChannelBox" class="channel-box"></div>
 
-  <label for="txReferenceInput">Référence de transaction / TxHash</label>
-  <input id="txReferenceInput" type="text" placeholder="Collez le TxHash ou l'ID de transaction" />
+      <label for="txReferenceInput">Référence de transaction / TxHash</label>
+      <input id="txReferenceInput" type="text" placeholder="Collez le TxHash ou l'ID de transaction" />
 
-  <button type="button" onclick="submitInternationalDeposit()">Valider le dépôt</button>
-  <div id="depositMsg"></div>
-</section>
+      <button type="button" onclick="submitInternationalDeposit()">Valider le dépôt</button>
+      <div id="depositMsg"></div>
+    </section>
+  </div>
 
-<footer id="adFooterSlot" style="margin-top:28px;padding:14px;text-align:center;border-top:1px solid #eee;">
-  <!-- Emplacement réservé pour bannière publicitaire discrète -->
-</footer>
-
+  <footer id="adFooterSlot">
+    <!-- Emplacement réservé pour bannière publicitaire discrète -->
+    SMS Direct
+  </footer>
 
   <script>
-    const SUPABASE_URL = 'https://mjcxelfqpywqtnttrsrl.supabase
-.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_pOlQFSmDy4HHmq2LN69xzA_x3qsx3E1
-';
+    const SUPABASE_URL = 'https://mjcxe1fqpywqtnttrsrl.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_p0lQFSmDy4HHmq2LN69xzA_x3qsx3E1';
 
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const EXCHANGE_RATE_CDF = 2850;
+    const MIN_DEPOSIT_USDT = 2;
 
-    async function refreshSession() {
-      const { data: { session } } = await supabaseClient.auth.getSession();
+    const PAYMENT_CHANNELS = {
+      usdt_trc20: {
+        label: 'USDT — Tron (TRC20)',
+        currency: 'USDT',
+        account: 'TLyLcpCtgvSz1RuhTxdhNEvFyHMv37cZNQ',
+        warning: 'Important : envoyez uniquement des USDT sur TRON (TRC20).'
+      },
+      usdt_bep20: {
+        label: 'USDT — BNB Smart Chain (BEP20)',
+        currency: 'USDT',
+        account: '0xA8c84C2e80af6445f583f8DF8f80A51145Dd0A70',
+        warning: 'Important : envoyez uniquement des USDT sur BNB Smart Chain (BEP20).'
+      },
+      usdt_solana: {
+        label: 'USDT — Solana',
+        currency: 'USDT',
+        account: 'HR9FLrfdcKDdBLQi52PHu88NjcQPp8VJKC2TCwmoK2o9',
+        warning: 'Important : envoyez uniquement des USDT sur Solana.'
+      },
+      pi: {
+        label: 'Pi Network',
+        currency: 'PI',
+        account: 'GBPNIB7Y5G3DQM3I5GZ73WFKIVIV2T5KJRB5RBLK7PE3RX43UNZD3MHV',
+        warning: 'Paiement Pi Network : indiquez votre hash ou référence après envoi.'
+      },
+      mpesa: {
+        label: 'Vodacom M-Pesa',
+        currency: 'CDF',
+        account: '+243819176715',
+        warning: 'Envoyez le montant exact via M-Pesa puis saisissez la référence.'
+      },
+      airtel: {
+        label: 'Airtel Money',
+        currency: 'CDF',
+        account: '+243992964774',
+        warning: 'Envoyez le montant exact via Airtel Money puis saisissez la référence.'
+      }
+    };
+
+    let supabaseClient = null;
+
+    function showAuthFallback(message) {
+      const statusBox = document.getElementById('statusBox');
+      const authCard = document.getElementById('authCard');
+      const appCard = document.getElementById('appCard');
+      if (statusBox) statusBox.textContent = message;
+      if (authCard) authCard.style.display = 'block';
+      if (appCard) appCard.style.display = 'none';
+    }
+
+    function convertAmount(amount, fromCurrency) {
+      const val = parseFloat(amount) || 0;
+      if (fromCurrency === 'CDF') {
+        const usd = val / EXCHANGE_RATE_CDF;
+        return { cdf: Math.round(val), usd: Number(usd.toFixed(2)), usdt: Number(usd.toFixed(2)) };
+      }
+      const cdf = Math.round(val * EXCHANGE_RATE_CDF);
+      return { cdf, usd: Number(val.toFixed(2)), usdt: Number(val.toFixed(2)) };
+    }
+
+    function updatePaymentBox() {
+      const methodEl = document.getElementById('paymentMethodSelect');
+      const amountEl = document.getElementById('depositAmountInput');
+      const infoBox = document.getElementById('paymentChannelBox');
+      if (!methodEl || !infoBox) return;
+
+      const channel = PAYMENT_CHANNELS[methodEl.value] || PAYMENT_CHANNELS.usdt_trc20;
+      const rawAmount = amountEl ? parseFloat(amountEl.value) || MIN_DEPOSIT_USDT : MIN_DEPOSIT_USDT;
+      const converted = convertAmount(rawAmount, channel.currency === 'CDF' ? 'CDF' : 'USD');
+
+      infoBox.innerHTML = `
+        <div><strong>Méthode :</strong> ${channel.label}</div>
+        <div><strong>Adresse / Numéro :</strong> <code>${channel.account}</code></div>
+        <div><strong>Équivalent :</strong> ${converted.usdt} USDT / $${converted.usd} — <strong>${converted.cdf.toLocaleString('fr-FR')} CDF</strong></div>
+        <small style="display:block;margin-top:6px;">${channel.warning}</small>
+      `;
+    }
+
+    async function refreshSession(existingSession) {
       const statusBox = document.getElementById('statusBox');
       const authCard = document.getElementById('authCard');
       const appCard = document.getElementById('appCard');
 
-      if (session && session.user) {
-        statusBox.textContent = 'Connecté à SMSDirect RDC.';
-        authCard.style.display = 'none';
-        appCard.style.display = 'block';
-        document.getElementById('userEmail').textContent = session.user.email;
-
-        const { data: profile } = await supabaseClient
-          .from('profiles')
-          .select('balance_cdf')
-          .eq('id', session.user.id)
-          .single();
-
-        document.getElementById('userBalance').textContent = profile ? profile.balance_cdf : 0;
-      } else {
-        statusBox.textContent = 'Prêt. Connectez-vous ou créez un compte.';
-        authCard.style.display = 'block';
-        appCard.style.display = 'none';
-      }
-    async function signInWithGoogle() {
-  const statusBox = document.getElementById('statusBox');
-  statusBox.textContent = 'Redirection vers Google...';
-
-  const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: 'https://sms-direct-rdc.onrender.com'
-    }
-  });
-
-  if (error) {
-    statusBox.textContent = 'Erreur : ' + error.message;
-    alert('Erreur Google : ' + error.message);
-  }
-}
-
-supabaseClient.auth.onAuthStateChange((_event, session) => {
-  refreshSession(session);
-});
-
-      
-
-    async function signOutUser() {
-      await supabaseClient.auth.signOut();
-      refreshSession();
-    }
-
-    async function submitDeposit() {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session || !session.user) {
-        alert('Veuillez vous connecter d\'abord.');
+      if (!supabaseClient) {
+        showAuthFallback('Prêt. Connectez-vous avec Google (mode hors-connexion Supabase).');
         return;
       }
 
-      const payload = {
-        user_id: session.user.id,
-        operator: document.getElementById('operatorSelect').value,
-        sender_phone: document.getElementById('senderPhoneInput').value.trim(),
-        transaction_ref: document.getElementById('txRefInput').value.trim(),
-        amount_cdf: Number(document.getElementById('amountInput').value)
-      };
+      try {
+        let session = existingSession;
+        if (!session) {
+          const res = await supabaseClient.auth.getSession();
+          session = res?.data?.session || null;
+        }
 
-      const res = await fetch('/api/deposits', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+        if (session && session.user) {
+          if (statusBox) statusBox.textContent = 'Connecté à SMS Direct.';
+          if (authCard) authCard.style.display = 'none';
+          if (appCard) appCard.style.display = 'block';
+          const emailEl = document.getElementById('userEmail');
+          if (emailEl) emailEl.textContent = session.user.email || '';
 
-      const result = await res.json();
-      const msgBox = document.getElementById('depositMsg');
-      if (!res.ok) {
-        msgBox.innerHTML = '<p style="color:#dc2626;">Erreur : ' + (result.error || 'Échec') + '</p>';
-      } else {
-        msgBox.innerHTML = '<p style="color:#16a34a;">Dépôt enregistré en attente (ID : ' + result.deposit.id + ').</p>';
+          const { data: profile } = await supabaseClient
+            .from('profiles')
+            .select('balance_cdf')
+            .eq('id', session.user.id)
+            .maybeSingle();
+
+          const balEl = document.getElementById('userBalance');
+          if (balEl) balEl.textContent = profile && profile.balance_cdf != null ? profile.balance_cdf : 0;
+          updatePaymentBox();
+        } else {
+          showAuthFallback('Prêt. Connectez-vous avec Google.');
+        }
+      } catch (err) {
+        showAuthFallback('Connexion Supabase limitée : ' + (err?.message || 'réessayez'));
       }
     }
 
-    refreshSession();const EXCHANGE_RATE_CDF = 2850;
-const MIN_DEPOSIT_USDT = 2;
-
-const PAYMENT_CHANNELS = {
-  usdt_trc20: {
-    label: 'USDT — Tron (TRC20)',
-    currency: 'USDT',
-    account: 'TLyLcpCtgvSz1RuhTxdhNEvFyHMv37cZNQ',
-    warning: 'Important : envoyez uniquement des USDT sur TRON (TRC20). Vérifiez bien le réseau avant envoi.'
-  },
-  usdt_bep20: {
-    label: 'USDT — BNB Smart Chain (BEP20)',
-    currency: 'USDT',
-    account: '0xA8c84C2e80af6445f583f8DF8f80A51145Dd0A70',
-    warning: 'Important : envoyez uniquement des USDT sur BNB Smart Chain (BEP20). Vérifiez bien le réseau avant envoi.'
-  },
-  usdt_solana: {
-    label: 'USDT — Solana',
-    currency: 'USDT',
-    account: 'HR9FLrfdcKDdBLQi52PHu88NjcQPp8VJKC2TCwmoK2o9',
-    warning: 'Important : envoyez uniquement des USDT sur Solana. Vérifiez bien le réseau avant envoi.'
-  },
-  pi: {
-    label: 'Pi Network',
-    currency: 'PI',
-    account: 'GBPNIB7Y5G3DQM3I5GZ73WFKIVIV2T5KJRB5RBLK7PE3RX43UNZD3MHV',
-    warning: 'Paiement Pi Network : indiquez votre hash ou référence de transaction après envoi.'
-  },
-  mpesa: {
-    label: 'Vodacom M-Pesa',
-    currency: 'CDF',
-    account: '+243819176715',
-    warning: 'Envoyez le montant exact via M-Pesa puis saisissez la référence de transaction.'
-  },
-  airtel: {
-    label: 'Airtel Money',
-    currency: 'CDF',
-    account: '+243992964774',
-    warning: 'Envoyez le montant exact via Airtel Money puis saisissez la référence de transaction.'
-  }
-};
-
-function convertAmount(amount, fromCurrency) {
-  const val = parseFloat(amount) || 0;
-  if (fromCurrency === 'CDF') {
-    const usd = val / EXCHANGE_RATE_CDF;
-    return { cdf: Math.round(val), usd: Number(usd.toFixed(2)), usdt: Number(usd.toFixed(2)) };
-  }
-  const cdf = Math.round(val * EXCHANGE_RATE_CDF);
-  return { cdf, usd: Number(val.toFixed(2)), usdt: Number(val.toFixed(2)) };
-}
-
-function updatePaymentBox() {
-  const methodEl = document.getElementById('paymentMethodSelect');
-  const amountEl = document.getElementById('depositAmountInput');
-  const infoBox = document.getElementById('paymentChannelBox');
-  if (!methodEl || !infoBox) return;
-
-  const channel = PAYMENT_CHANNELS[methodEl.value] || PAYMENT_CHANNELS.usdt_trc20;
-  const rawAmount = amountEl ? parseFloat(amountEl.value) || MIN_DEPOSIT_USDT : MIN_DEPOSIT_USDT;
-  const converted = convertAmount(rawAmount, channel.currency === 'CDF' ? 'CDF' : 'USD');
-
-  infoBox.innerHTML = `
-    <div><strong>Méthode :</strong> ${channel.label}</div>
-    <div><strong>Adresse / Numéro :</strong> <code>${channel.account}</code></div>
-    <div><strong>Équivalent :</strong> ${converted.usdt} USDT / $${converted.usd} — <strong>${converted.cdf.toLocaleString('fr-FR')} CDF</strong></div>
-    <small style="display:block;margin-top:6px;">${channel.warning}</small>
-  `;
-}
-
-async function submitInternationalDeposit(event) {
-  if (event) event.preventDefault();
-  const statusBox = document.getElementById('statusBox');
-  const depositMsg = document.getElementById('depositMsg');
-  const country = document.getElementById('userCountrySelect')?.value || 'Non précisé';
-  const method = document.getElementById('paymentMethodSelect')?.value || 'usdt_trc20';
-  const rawAmount = parseFloat(document.getElementById('depositAmountInput')?.value || '0');
-  const txRef = document.getElementById('txReferenceInput')?.value?.trim() || '';
-
-  const channel = PAYMENT_CHANNELS[method];
-  const converted = convertAmount(rawAmount, channel.currency === 'CDF' ? 'CDF' : 'USD');
-
-  if (converted.usdt < MIN_DEPOSIT_USDT) {
-    alert(`Minimum : ${MIN_DEPOSIT_USDT} USDT (${(MIN_DEPOSIT_USDT * EXCHANGE_RATE_CDF).toLocaleString('fr-FR')} CDF).`);
-    return;
-  }
-  if (!txRef) {
-    alert('Veuillez saisir le TxHash ou la référence de transaction.');
-    return;
-  }
-
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (!session) {
-    alert('Veuillez vous connecter d’abord.');
-    return;
-  }
-
-  const { error } = await supabaseClient.from('deposits').insert({
-    user_id: session.user.id,
-    country,
-    method,
-    amount_input: rawAmount,
-    amount_usd: converted.usd,
-    amount_cdf: converted.cdf,
-    tx_reference: txRef,
-    status: 'pending'
-  });
-
-  if (error) {
-    if (statusBox) statusBox.textContent = 'Erreur dépôt : ' + error.message;
-    if (depositMsg) depositMsg.textContent = 'Erreur : ' + error.message;
-    alert('Erreur : ' + error.message);
-  } else {
-    if (statusBox) statusBox.textContent = 'Demande de dépôt enregistrée. Validation en cours.';
-    if (depositMsg) depositMsg.textContent = 'Demande envoyée pour vérification.';
-    alert('Demande envoyée pour vérification.');
-    if (document.getElementById('txReferenceInput')) {
-      document.getElementById('txReferenceInput').value = '';
+    async function signInWithGoogle() {
+      const statusBox = document.getElementById('statusBox');
+      if (!supabaseClient) {
+        alert('Supabase non initialisé. Vérifiez la clé et le chargement du script.');
+        return;
+      }
+      if (statusBox) statusBox.textContent = 'Redirection vers Google...';
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) {
+        showAuthFallback('Erreur Google : ' + error.message);
+      }
     }
-  }
-}
 
-document.addEventListener('DOMContentLoaded', () => {
-  updatePaymentBox();
-});
+    async function signOutUser() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      refreshSession(null);
+    }
 
+    async function submitInternationalDeposit(event) {
+      if (event) event.preventDefault();
+      const statusBox = document.getElementById('statusBox');
+      const depositMsg = document.getElementById('depositMsg');
+      const country = document.getElementById('userCountrySelect')?.value || 'Non précisé';
+      const method = document.getElementById('paymentMethodSelect')?.value || 'usdt_trc20';
+      const rawAmount = parseFloat(document.getElementById('depositAmountInput')?.value || '0');
+      const txRef = document.getElementById('txReferenceInput')?.value?.trim() || '';
+
+      const channel = PAYMENT_CHANNELS[method];
+      const converted = convertAmount(rawAmount, channel.currency === 'CDF' ? 'CDF' : 'USD');
+
+      if (converted.usdt < MIN_DEPOSIT_USDT) {
+        alert(`Minimum : ${MIN_DEPOSIT_USDT} USDT (${(MIN_DEPOSIT_USDT * EXCHANGE_RATE_CDF).toLocaleString('fr-FR')} CDF).`);
+        return;
+      }
+      if (!txRef) {
+        alert('Veuillez saisir le TxHash ou la référence de transaction.');
+        return;
+      }
+      if (!supabaseClient) {
+        alert('Supabase non connecté.');
+        return;
+      }
+
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) {
+        alert('Veuillez vous connecter d’abord.');
+        return;
+      }
+
+      const { error } = await supabaseClient.from('deposits').insert({
+        user_id: session.user.id,
+        country,
+        method,
+        amount_input: rawAmount,
+        amount_usd: converted.usd,
+        amount_cdf: converted.cdf,
+        tx_reference: txRef,
+        status: 'pending'
+      });
+
+      if (error) {
+        if (statusBox) statusBox.textContent = 'Erreur dépôt : ' + error.message;
+        if (depositMsg) depositMsg.innerHTML = '<p style="color:#dc2626;">Erreur : ' + error.message + '</p>';
+      } else {
+        if (statusBox) statusBox.textContent = 'Demande de dépôt enregistrée.';
+        if (depositMsg) depositMsg.innerHTML = '<p style="color:#16a34a;">Demande envoyée pour vérification.</p>';
+        document.getElementById('txReferenceInput').value = '';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updatePaymentBox();
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        supabaseClient.auth.onAuthStateChange((_event, session) => refreshSession(session));
+      }
+      refreshSession();
+      setTimeout(() => {
+        const sb = document.getElementById('statusBox');
+        if (sb && sb.textContent.includes('Initialisation')) {
+          showAuthFallback('Prêt. Connectez-vous avec Google.');
+        }
+      }, 3000);
+    });
   </script>
 </body>
 </html>
