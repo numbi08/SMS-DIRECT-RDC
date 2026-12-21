@@ -6,24 +6,91 @@
   <title>SMS Direct</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #f4f6f9; color: #1f2937; }
-    .card { max-width: 640px; margin: 0 auto 16px; background: #ffffff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
-    button { width: 100%; padding: 12px; background: #16a34a; color: #ffffff; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
-    button.secondary { background: #374151; margin-top: 10px; }
-    label { display: block; margin-top: 12px; margin-bottom: 4px; font-weight: bold; font-size: 14px; }
-    select, input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
-    .status { padding: 10px; border-radius: 6px; background: #ecfdf5; color: #065f46; font-size: 14px; }
-    .status.error { background: #fef2f2; color: #991b1b; }
-    .muted { color: #4b5563; font-size: 14px; }
-    .channel-box { margin: 12px 0; padding: 12px; border: 1px solid #ddd; border-radius: 8px; background: #f9fafb; font-size: 14px; }
-    footer { text-align: center; color: #6b7280; font-size: 13px; margin-top: 20px; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #f4f6f9;
+      color: #1f2937;
+    }
+    .card {
+      max-width: 640px;
+      margin: 0 auto 16px;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #374151;
+      margin-top: 10px;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 4px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    select, input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    .status {
+      padding: 10px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-size: 14px;
+      word-break: break-word;
+    }
+    .status.error {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .muted {
+      color: #4b5563;
+      font-size: 14px;
+    }
+    .channel-box {
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #f9fafb;
+      font-size: 14px;
+    }
+    .hidden {
+      display: none !important;
+    }
+    footer {
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      margin-top: 20px;
+    }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>SMS Direct</h1>
     <p class="muted">Numéros temporaires internationaux – Paiements locaux &amp; cryptomonnaies.</p>
-    <div id="statusBox" class="status">Initialisation...</div>
+    <div id="statusBox" class="status">Initialisation (v4)...</div>
   </div>
 
   <div class="card" id="authCard">
@@ -32,7 +99,7 @@
     <button id="googleLoginBtn" type="button" onclick="signInWithGoogle()">Continuer avec Google</button>
   </div>
 
-  <div class="card" id="appCard" style="display:none;">
+  <div class="card hidden" id="appCard">
     <h2>Mon compte</h2>
     <p><strong>Utilisateur :</strong> <span id="userEmail">--</span></p>
     <p><strong>Solde :</strong> <span id="userBalance">0</span> CDF / USD</p>
@@ -81,15 +148,45 @@
     const MIN_DEPOSIT_USDT = 2;
 
     const PAYMENT_CHANNELS = {
-      usdt_trc20: { label: "USDT – Tron (TRC20)", currency: "USDT", account: "TLyLcpCtgvSz1RuhTxdhNEvFyHMv37cZNQ", warning: "Important : envoyez uniquement des USDT sur TRON (TRC20)." },
-      usdt_bep20: { label: "USDT – BNB Smart Chain (BEP20)", currency: "USDT", account: "0xA8c84C2e80af6445f583f8DF8f80A51145Dd0A70", warning: "Important : envoyez uniquement des USDT sur BNB Smart Chain (BEP20)." },
-      usdt_solana: { label: "USDT – Solana", currency: "USDT", account: "HR9FLrfdcKDdBLQi52PHu88NjcQPp8VJKC2TCwmoK2o9", warning: "Important : envoyez uniquement des USDT sur Solana." },
-      mpesa_cd: { label: "M-Pesa RDC", currency: "CDF", account: "Voir instructions M-Pesa RDC", warning: "Indiquez exactement l'ID de transaction M-Pesa." },
-      airtel_cd: { label: "Airtel Money (+243992964774)", currency: "CDF", account: "+243992964774", warning: "Indiquez exactement l'ID de transaction Airtel Money." }
+      usdt_trc20: {
+        label: "USDT – Tron (TRC20)",
+        currency: "USDT",
+        account: "TLyLcpCtgvSz1RuhTxdhNEvFyHMv37cZNQ",
+        warning: "Important : envoyez uniquement des USDT sur TRON (TRC20)."
+      },
+      usdt_bep20: {
+        label: "USDT – BNB Smart Chain (BEP20)",
+        currency: "USDT",
+        account: "0xA8c84C2e80af6445f583f8DF8f80A51145Dd0A70",
+        warning: "Important : envoyez uniquement des USDT sur BNB Smart Chain (BEP20)."
+      },
+      usdt_solana: {
+        label: "USDT – Solana",
+        currency: "USDT",
+        account: "HR9FLrfdcKDdBLQi52PHu88NjcQPp8VJKC2TCwmoK2o9",
+        warning: "Important : envoyez uniquement des USDT sur Solana."
+      },
+      mpesa_cd: {
+        label: "M-Pesa RDC",
+        currency: "CDF",
+        account: "Voir instructions M-Pesa RDC",
+        warning: "Indiquez exactement l'ID de transaction M-Pesa."
+      },
+      airtel_cd: {
+        label: "Airtel Money (+243992964774)",
+        currency: "CDF",
+        account: "+243992964774",
+        warning: "Indiquez exactement l'ID de transaction Airtel Money."
+      }
     };
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: {
+        flowType: "implicit",
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
     });
 
     let currentSession = null;
@@ -100,20 +197,20 @@
       box.className = isError ? "status error" : "status";
     }
 
-    function showAuthenticatedUI(session) {
+    function showDashboard(session) {
       currentSession = session;
-      document.getElementById("authCard").style.display = "none";
-      document.getElementById("appCard").style.display = "block";
-      document.getElementById("userEmail").textContent = session.user.email || session.user.id;
-      setStatus("Connecté avec Google.");
+      document.getElementById("authCard").classList.add("hidden");
+      document.getElementById("appCard").classList.remove("hidden");
+      document.getElementById("userEmail").textContent = (session && session.user && (session.user.email || session.user.id)) || "Utilisateur connecté";
+      setStatus("Connecté : " + ((session && session.user && session.user.email) || "compte actif"));
       updatePaymentBox();
     }
 
-    function showLoggedOutUI(message = "Prêt. Connectez-vous avec Google.") {
+    function showLogin(message = "Prêt (v4). Connectez-vous avec Google.", isError = false) {
       currentSession = null;
-      document.getElementById("appCard").style.display = "none";
-      document.getElementById("authCard").style.display = "block";
-      setStatus(message);
+      document.getElementById("appCard").classList.add("hidden");
+      document.getElementById("authCard").classList.remove("hidden");
+      setStatus(message, isError);
     }
 
     function updatePaymentBox() {
@@ -121,7 +218,7 @@
       const amount = Number(document.getElementById("depositAmountInput").value || 0);
       const ch = PAYMENT_CHANNELS[method];
       const box = document.getElementById("paymentChannelBox");
-      if (!ch) return;
+      if (!ch || !box) return;
       box.innerHTML =
         "<strong>Canal :</strong> " + ch.label + "<br>" +
         "<strong>Destinataire :</strong> " + ch.account + "<br>" +
@@ -133,14 +230,14 @@
       setStatus("Redirection vers Google...");
       const { error } = await sb.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin }
+        options: { redirectTo: window.location.origin + "/" }
       });
-      if (error) setStatus("Erreur Google : " + error.message, true);
+      if (error) showLogin("Erreur Google : " + error.message, true);
     }
 
     async function signOutUser() {
       await sb.auth.signOut();
-      showLoggedOutUI("Déconnecté.");
+      showLogin("Déconnecté.");
     }
 
     async function submitInternationalDeposit() {
@@ -183,43 +280,71 @@
       }
     }
 
-    async function initAuth() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const code = params.get("code");
-        if (code) {
-          const { data, error } = await sb.auth.exchangeCodeForSession(code);
+    async function recoverSessionFromUrl() {
+      const searchParams = new URLSearchParams(window.location.search);
+      const code = searchParams.get("code");
+      if (code) {
+        const { data, error } = await sb.auth.exchangeCodeForSession(code);
+        if (!error && data && data.session) {
           window.history.replaceState({}, document.title, window.location.pathname);
+          return data.session;
+        }
+      }
+
+      const rawHash = (window.location.hash || "").replace(/^#/, "");
+      if (rawHash.includes("access_token=")) {
+        const hashParams = new URLSearchParams(rawHash);
+        const access_token = hashParams.get("access_token");
+        const refresh_token = hashParams.get("refresh_token") || "";
+        if (access_token) {
+          const { data, error } = await sb.auth.setSession({ access_token, refresh_token });
           if (!error && data && data.session) {
-            showAuthenticatedUI(data.session);
-            return;
+            window.history.replaceState({}, document.title, window.location.pathname);
+            return data.session;
           }
         }
+      }
+      return null;
+    }
 
-        const { data: { session }, error } = await sb.auth.getSession();
-        if (error) {
-          showLoggedOutUI("Erreur session : " + error.message);
+    async function boot() {
+      try {
+        if (SUPABASE_ANON_KEY.includes("COLLE_TA_CLE")) {
+          showLogin("Clé Supabase manquante dans index.html.", true);
           return;
         }
-        if (session) {
-          showAuthenticatedUI(session);
+
+        const recovered = await recoverSessionFromUrl();
+        if (recovered) {
+          showDashboard(recovered);
+          return;
+        }
+
+        const { data, error } = await sb.auth.getSession();
+        if (error) {
+          showLogin("Erreur session : " + error.message, true);
+          return;
+        }
+
+        if (data && data.session) {
+          showDashboard(data.session);
         } else {
-          showLoggedOutUI();
+          showLogin("Prêt (v4). Connectez-vous avec Google.");
         }
       } catch (err) {
-        showLoggedOutUI("Erreur initialisation : " + err.message);
+        showLogin("Erreur JS : " + err.message, true);
       }
     }
 
-    sb.auth.onAuthStateChange((_event, session) => {
+    sb.auth.onAuthStateChange((event, session) => {
       if (session) {
-        showAuthenticatedUI(session);
-      } else {
-        showLoggedOutUI();
+        showDashboard(session);
+      } else if (event === "SIGNED_OUT") {
+        showLogin("Déconnecté.");
       }
     });
 
-    initAuth();
+    boot();
   </script>
 </body>
 </html>
