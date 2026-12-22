@@ -226,7 +226,7 @@
           </select>
         </div>
       </div>
-      <div id="statusBox" class="status">Initialisation (v16)...</div>
+      <div id="statusBox" class="status">Initialisation (v17)...</div>
     </header>
 
     <section class="card" id="authCard">
@@ -402,7 +402,7 @@
       </section>
     </main>
 
-    <footer>SMS Direct · Interface v16</footer>
+    <footer>SMS Direct · Interface v17</footer>
   </div>
 
   <script>
@@ -452,7 +452,7 @@
         logoutBtn: "Se déconnecter",
         copyBtn: "Copier le destinataire",
         connected: "Connecté : ",
-        ready: "Prêt (v16). Connectez-vous avec Google.",
+        ready: "Prêt (v17). Connectez-vous avec Google.",
         loggedOut: "Déconnecté.",
         countryLbl: "Pays",
         serviceLbl: "Service",
@@ -495,11 +495,470 @@
         logoutBtn: "Sign out",
         copyBtn: "Copy recipient",
         connected: "Signed in: ",
-        ready: "Ready (v16). Sign in with Google.",
+        ready: "Ready (v17). Sign in with Google.",
         loggedOut: "Signed out.",
         countryLbl: "Country",
         serviceLbl: "Service",
         channelLbl: "Channel",
         recipientLbl: "Recipient",
         amountLbl: "Amount",
-        orderSaved
+        orderSaved: "Order saved.",
+        depositSaved: "Request submitted."
+      }
+    };
+
+    const PRIORITY_WEST_AND_ZA = new Set([
+      "US", "CA", "AU", "NO", "FR", "AE", "BE", "CH",
+      "GB", "DE", "NL", "SE", "DK", "FI", "LU", "IS",
+      "IT", "ES", "PT", "IE", "AT", "GR", "ZA"
+    ]);
+
+    const ECO_PRICES = {
+      CD: 4.50, BJ: 4.00, CI: 4.00, CM: 4.00, NG: 3.50, KE: 3.50,
+      GH: 4.20, SN: 4.00, TG: 4.00, BF: 4.00, ML: 4.00, NE: 4.00,
+      CG: 4.00, GA: 4.20, BI: 4.00, RW: 4.00, TZ: 4.00, UG: 4.00,
+      DZ: 4.00, MA: 4.00, TN: 4.00, EG: 4.00, ET: 4.00, AO: 4.20,
+      MZ: 4.00, ZM: 4.00, ZW: 4.00, MW: 4.00, MG: 4.00, GN: 4.00,
+      IN: 3.00, PK: 3.50, BD: 3.50, VN: 4.00, ID: 3.50, PH: 3.50
+    };
+
+    const COUNTRY_GROUPS = [
+      {
+        label: "Pays prioritaires (Occident & Afrique du Sud ≥ 10 USD)",
+        countries: [
+          { code: "US", name: "États-Unis (+1)" }, { code: "CA", name: "Canada (+1)" },
+          { code: "AU", name: "Australie (+61)" }, { code: "NO", name: "Norvège (+47)" },
+          { code: "FR", name: "France (+33)" }, { code: "AE", name: "Émirats arabes unis / Dubaï (+971)" },
+          { code: "BE", name: "Belgique (+32)" }, { code: "CH", name: "Suisse (+41)" },
+          { code: "ZA", name: "Afrique du Sud (+27)" }, { code: "GB", name: "Royaume-Uni (+44)" },
+          { code: "DE", name: "Allemagne (+49)" }, { code: "NL", name: "Pays-Bas (+31)" },
+          { code: "SE", name: "Suède (+46)" }, { code: "DK", name: "Danemark (+45)" },
+          { code: "FI", name: "Finlande (+358)" }, { code: "LU", name: "Luxembourg (+352)" },
+          { code: "IS", name: "Islande (+354)" }, { code: "IT", name: "Italie (+39)" },
+          { code: "ES", name: "Espagne (+34)" }, { code: "PT", name: "Portugal (+351)" },
+          { code: "IE", name: "Irlande (+353)" }, { code: "AT", name: "Autriche (+43)" },
+          { code: "GR", name: "Grèce (+30)" }
+        ]
+      },
+      {
+        label: "Afrique (53 autres pays)",
+        countries: [
+          { code: "DZ", name: "Algérie (+213)" }, { code: "AO", name: "Angola (+244)" },
+          { code: "BJ", name: "Bénin (+229)" }, { code: "BW", name: "Botswana (+267)" },
+          { code: "BF", name: "Burkina Faso (+226)" }, { code: "BI", name: "Burundi (+257)" },
+          { code: "CM", name: "Cameroun (+237)" }, { code: "CV", name: "Cap-Vert (+238)" },
+          { code: "CF", name: "Centrafrique (+236)" }, { code: "KM", name: "Comores (+269)" },
+          { code: "CG", name: "Congo-Brazzaville (+242)" }, { code: "CI", name: "Côte d'Ivoire (+225)" },
+          { code: "DJ", name: "Djibouti (+253)" }, { code: "EG", name: "Égypte (+20)" },
+          { code: "ER", name: "Érythrée (+291)" }, { code: "SZ", name: "Eswatini (+268)" },
+          { code: "ET", name: "Éthiopie (+251)" }, { code: "GA", name: "Gabon (+241)" },
+          { code: "GM", name: "Gambie (+220)" }, { code: "GH", name: "Ghana (+233)" },
+          { code: "GN", name: "Guinée (+224)" }, { code: "GW", name: "Guinée-Bissau (+245)" },
+          { code: "GQ", name: "Guinée équatoriale (+240)" }, { code: "KE", name: "Kenya (+254)" },
+          { code: "LS", name: "Lesotho (+266)" }, { code: "LR", name: "Liberia (+231)" },
+          { code: "LY", name: "Libye (+218)" }, { code: "MG", name: "Madagascar (+261)" },
+          { code: "MW", name: "Malawi (+265)" }, { code: "ML", name: "Mali (+223)" },
+          { code: "MA", name: "Maroc (+212)" }, { code: "MU", name: "Maurice (+230)" },
+          { code: "MR", name: "Mauritanie (+222)" }, { code: "MZ", name: "Mozambique (+258)" },
+          { code: "NA", name: "Namibie (+264)" }, { code: "NE", name: "Niger (+227)" },
+          { code: "NG", name: "Nigeria (+234)" }, { code: "UG", name: "Ouganda (+256)" },
+          { code: "CD", name: "RD Congo (+243)" }, { code: "RW", name: "Rwanda (+250)" },
+          { code: "ST", name: "Sao Tomé-et-Principe (+239)" }, { code: "SN", name: "Sénégal (+221)" },
+          { code: "SC", name: "Seychelles (+248)" }, { code: "SL", name: "Sierra Leone (+232)" },
+          { code: "SO", name: "Somalie (+252)" }, { code: "SD", name: "Soudan (+249)" },
+          { code: "SS", name: "Soudan du Sud (+211)" }, { code: "TZ", name: "Tanzanie (+255)" },
+          { code: "TD", name: "Tchad (+235)" }, { code: "TG", name: "Togo (+228)" },
+          { code: "TN", name: "Tunisie (+216)" }, { code: "ZM", name: "Zambie (+260)" },
+          { code: "ZW", name: "Zimbabwe (+263)" }
+        ]
+      },
+      {
+        label: "Standard (5 USD minimum)",
+        countries: [
+          { code: "RU", name: "Russie (+7)" }, { code: "CN", name: "Chine (+86)" },
+          { code: "BR", name: "Brésil (+55)" }, { code: "NZ", name: "Nouvelle-Zélande (+64)" },
+          { code: "JP", name: "Japon (+81)" }, { code: "KR", name: "Corée du Sud (+82)" },
+          { code: "SG", name: "Singapour (+65)" }, { code: "MY", name: "Malaisie (+60)" },
+          { code: "SA", name: "Arabie saoudite (+966)" }, { code: "QA", name: "Qatar (+974)" },
+          { code: "TR", name: "Turquie (+90)" }, { code: "PL", name: "Pologne (+48)" }
+        ]
+      },
+      {
+        label: "Asie Éco (< 5 USD)",
+        countries: [
+          { code: "IN", name: "Inde (+91)" }, { code: "PK", name: "Pakistan (+92)" },
+          { code: "BD", name: "Bangladesh (+880)" }, { code: "VN", name: "Vietnam (+84)" },
+          { code: "ID", name: "Indonésie (+62)" }, { code: "PH", name: "Philippines (+63)" }
+        ]
+      }
+    ];
+
+    const COUNTRY_LABELS = {};
+    let TOTAL_COUNTRIES = 0;
+    COUNTRY_GROUPS.forEach((g) => g.countries.forEach((c) => {
+      COUNTRY_LABELS[c.code] = c.name;
+      TOTAL_COUNTRIES += 1;
+    }));
+
+    function getCountryPrice(code, duration = "activation_15m") {
+      const mult = DURATION_MULTIPLIERS[duration] || 1;
+      let baseUsd = 5.00;
+      let tier = "std";
+      if (ECO_PRICES[code]) {
+        baseUsd = ECO_PRICES[code];
+        tier = "eco";
+      } else if (PRIORITY_WEST_AND_ZA.has(code)) {
+        baseUsd = (code === "CH" || code === "NO" || code === "AE") ? 12.00 : 10.00;
+        tier = "vip";
+      }
+      const usd = Number((baseUsd * mult).toFixed(2));
+      return { usd, cdf: Math.round(usd * CDF_PER_USD), tier };
+    }
+
+    const PAYMENT_CHANNELS = {
+      airtel_cd: { label: "Airtel Money (+243992964774)", currency: "CDF", account: "+243992964774" },
+      mpesa_cd: { label: "M-Pesa RDC", currency: "CDF", account: "M-Pesa RDC" },
+      usdt_trc20: { label: "USDT – Tron (TRC20)", currency: "USD", account: "TLyLcpCtgvSz1RuhTxdhNEvFyHMv37cZNQ" },
+      usdt_bep20: { label: "USDT – BNB Smart Chain (BEP20)", currency: "USD", account: "0xA8c84C2e80af6445f583f8DF8f80A51145Dd0A70" },
+      usdt_solana: { label: "USDT – Solana", currency: "USD", account: "HR9FLrfdcKDdBLQi52PHu88NjcQPp8VJKC2TCwmoK2o9" },
+      balance: { label: "Balance / Solde interne", currency: "USD", account: "AUTO" }
+    };
+
+    let currentLang = "fr";
+    try { currentLang = localStorage.getItem("sms_direct_lang") || "fr"; } catch (_) {}
+    let currentSession = null;
+
+    const sb = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { flowType: "implicit", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        })
+      : null;
+
+    function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key; }
+    function norm(str) { return (str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+    function safePlaceholder(id, value) { const el = document.getElementById(id); if (el) el.placeholder = value; }
+
+    function getInitials(label) {
+      const parts = String(label || "U").trim().split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return (parts[0] ? parts[0].slice(0, 2) : "U").toUpperCase();
+    }
+
+    function renderUserProfile(session) {
+      const user = (session && session.user) || {};
+      const meta = user.user_metadata || {};
+      const email = user.email || "--";
+      const fullName = meta.full_name || meta.name || (email !== "--" ? email.split("@")[0] : "Utilisateur");
+      const avatarUrl = meta.avatar_url || meta.picture || "";
+
+      const nameEl = document.getElementById("userFullName");
+      const subEl = document.getElementById("userEmailSub");
+      const emailEl = document.getElementById("userEmail");
+      const avatarEl = document.getElementById("userAvatar");
+      const initialsEl = document.getElementById("userInitials");
+
+      if (nameEl) nameEl.textContent = fullName;
+      if (subEl) subEl.textContent = email;
+      if (emailEl) emailEl.textContent = email;
+      if (initialsEl) initialsEl.textContent = getInitials(fullName);
+
+      if (avatarEl) {
+        if (avatarUrl) {
+          avatarEl.onload = () => {
+            avatarEl.classList.remove("hidden");
+            if (initialsEl) initialsEl.classList.add("hidden");
+          };
+          avatarEl.onerror = () => {
+            avatarEl.classList.add("hidden");
+            if (initialsEl) initialsEl.classList.remove("hidden");
+          };
+          avatarEl.src = avatarUrl;
+        } else {
+          avatarEl.removeAttribute("src");
+          avatarEl.classList.add("hidden");
+          if (initialsEl) initialsEl.classList.remove("hidden");
+        }
+      }
+    }
+
+    function setStatus(message, isError = false) {
+      const box = document.getElementById("statusBox");
+      if (!box) return;
+      box.textContent = message;
+      box.className = isError ? "status error" : "status";
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => setStatus(text));
+      else setStatus(text);
+    }
+
+    function setLanguage(lang) {
+      currentLang = I18N[lang] ? lang : "fr";
+      try { localStorage.setItem("sms_direct_lang", currentLang); } catch (_) {}
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = t("dir");
+      const sel = document.getElementById("langSelect");
+      if (sel) sel.value = currentLang;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (I18N[currentLang] && I18N[currentLang][k]) el.textContent = I18N[currentLang][k];
+      });
+      safePlaceholder("countrySearchInput", t("searchPh"));
+      safePlaceholder("orderTxRefInput", t("orderRefPh"));
+      safePlaceholder("txReferenceInput", t("txRefPh"));
+
+      if (currentSession) {
+        setStatus(t("connected") + ((currentSession.user && (currentSession.user.email || currentSession.user.id)) || ""));
+        updateOrderPreview();
+        updatePaymentBox();
+        loadMyOrders();
+      } else {
+        setStatus(t("ready"));
+      }
+    }
+
+    function filterCountries() {
+      const searchEl = document.getElementById("countrySearchInput");
+      const select = document.getElementById("numberCountrySelect");
+      if (!select) return;
+      const q = norm(searchEl ? searchEl.value : "").trim();
+      const prev = select.value;
+      let count = 0;
+      const html = COUNTRY_GROUPS.map((group) => {
+        const filtered = group.countries.filter((c) => !q || norm(c.name).includes(q) || norm(c.code).includes(q) || norm(group.label).includes(q));
+        count += filtered.length;
+        if (!filtered.length) return "";
+        return `<optgroup label="${group.label}">${filtered.map((c) => `<option value="${c.code}">${c.name}</option>`).join("")}</optgroup>`;
+      }).join("");
+      select.innerHTML = html || `<option value="CD">RD Congo (+243)</option>`;
+      const badge = document.getElementById("countryCountBadge");
+      if (badge) badge.textContent = String(q ? count : TOTAL_COUNTRIES);
+      if (prev && [...select.options].some((o) => o.value === prev)) select.value = prev;
+      updateOrderPreview();
+    }
+
+    function populatePaymentCountries() {
+      const paySelect = document.getElementById("userCountrySelect");
+      if (!paySelect) return;
+      const prev = paySelect.value;
+      paySelect.innerHTML = COUNTRY_GROUPS.map((group) => {
+        const opts = group.countries
+          .map((c) => `<option value="${c.code}"${c.code === "CD" ? " selected" : ""}>${c.name}</option>`)
+          .join("");
+        return `<optgroup label="${group.label}">${opts}</optgroup>`;
+      }).join("");
+      if (prev && [...paySelect.options].some((o) => o.value === prev)) paySelect.value = prev;
+    }
+
+    function showDashboard(session) {
+      currentSession = session;
+      document.getElementById("authCard").classList.add("hidden");
+      document.getElementById("appCard").classList.remove("hidden");
+      renderUserProfile(session);
+      setStatus(t("connected") + ((session && session.user && session.user.email) || ""));
+      filterCountries();
+      populatePaymentCountries();
+      syncDepositDefaults();
+      updatePaymentBox();
+      loadMyOrders();
+    }
+
+    function showLogin(message = "", isError = false) {
+      currentSession = null;
+      document.getElementById("appCard").classList.add("hidden");
+      document.getElementById("authCard").classList.remove("hidden");
+      setStatus(message || t("ready"), isError);
+    }
+
+    function updateOrderPreview() {
+      const countryEl = document.getElementById("numberCountrySelect");
+      const serviceEl = document.getElementById("serviceSelect");
+      const durationEl = document.getElementById("durationSelect");
+      const methodEl = document.getElementById("orderPaymentSelect");
+      const box = document.getElementById("orderPreviewBox");
+      if (!countryEl || !serviceEl || !methodEl || !box) return;
+
+      const country = countryEl.value;
+      const serviceLabel = serviceEl.options[serviceEl.selectedIndex] ? serviceEl.options[serviceEl.selectedIndex].text : serviceEl.value;
+      const duration = durationEl ? durationEl.value : "activation_15m";
+      const durationLabel = (durationEl && durationEl.options[durationEl.selectedIndex]) ? durationEl.options[durationEl.selectedIndex].text : duration;
+      const method = methodEl.value;
+      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
+      const price = getCountryPrice(country, duration);
+      const canCopy = ch.account.startsWith("0x") || ch.account.startsWith("T") || ch.account.startsWith("H") || ch.account.startsWith("+");
+
+      box.innerHTML =
+        `<strong>${t("countryLbl")} :</strong> ${COUNTRY_LABELS[country] || country} · <strong>${t("serviceLbl")} :</strong> ${serviceLabel}<br>` +
+        `<strong>Durée :</strong> ${durationLabel}<br>` +
+        `<span class="price-pill">${price.usd.toFixed(2)} USD · ${price.cdf.toLocaleString("fr-FR")} CDF</span><br><br>` +
+        `<strong>${t("channelLbl")} :</strong> ${ch.label}<br>` +
+        `<strong>${t("recipientLbl")} :</strong> ${ch.account}` +
+        (canCopy ? `<br><button type="button" class="copy-btn" onclick="copyText('${ch.account}')">${t("copyBtn")}</button>` : "");
+    }
+
+    async function buyVirtualNumber() {
+      const msg = document.getElementById("orderMsg");
+      if (!sb || !currentSession) return (msg.innerHTML = `<div class="status light error">Session</div>`);
+      const country = document.getElementById("numberCountrySelect").value;
+      const service = document.getElementById("serviceSelect").value;
+      const duration = document.getElementById("durationSelect") ? document.getElementById("durationSelect").value : "activation_15m";
+      const method = document.getElementById("orderPaymentSelect").value;
+      const txRef = document.getElementById("orderTxRefInput").value.trim();
+      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
+      const price = getCountryPrice(country, duration);
+      if (method !== "balance" && !txRef) return (msg.innerHTML = `<div class="status light error">ID</div>`);
+
+      const { error } = await sb.from("orders").insert({
+        user_id: currentSession.user.id,
+        email: currentSession.user.email,
+        country,
+        service: `${service} (${duration})`,
+        payment_method: method,
+        currency: ch.currency,
+        amount_paid: ch.currency === "CDF" ? price.cdf : price.usd,
+        tx_reference: txRef || "BALANCE",
+        price_usdt: price.usd,
+        status: "pending"
+      });
+      if (error) msg.innerHTML = `<div class="status light error">${error.message}</div>`;
+      else {
+        msg.innerHTML = `<div class="status light">${t("orderSaved")}</div>`;
+        document.getElementById("orderTxRefInput").value = "";
+        loadMyOrders();
+      }
+    }
+
+    async function loadMyOrders() {
+      const list = document.getElementById("ordersList");
+      if (!sb || !currentSession || !list) return;
+      const { data, error } = await sb.from("orders").select("*").eq("user_id", currentSession.user.id).order("created_at", { ascending: false }).limit(10);
+      if (error) return (list.innerHTML = `<span class="muted">orders</span>`);
+      if (!data || !data.length) return (list.innerHTML = `<span class="muted">${t("noOrders")}</span>`);
+      list.innerHTML = data.map((o) => {
+        const badge = o.status === "completed" ? "badge ok" : "badge";
+        return `<div class="order-item"><strong>${COUNTRY_LABELS[o.country] || o.country} — ${o.service || ""}</strong><span class="${badge}">${o.status || "pending"}</span><br>${o.amount_paid || o.price_usdt} ${o.currency || "USD"} · ${o.tx_reference || "—"}<br><strong>${o.phone_number || "..."}</strong> · <strong>${o.sms_code || "..."}</strong></div>`;
+      }).join("");
+    }
+
+    function syncDepositDefaults() {
+      const methodEl = document.getElementById("paymentMethodSelect");
+      const input = document.getElementById("depositAmountInput");
+      if (!methodEl || !input) return;
+      const ch = PAYMENT_CHANNELS[methodEl.value] || PAYMENT_CHANNELS.airtel_cd;
+      const val = Number(input.value || 0);
+      if (ch.currency === "CDF" && val < MIN_DEPOSIT_CDF) input.value = MIN_DEPOSIT_CDF;
+      if (ch.currency === "USD" && val < MIN_DEPOSIT_USD) input.value = MIN_DEPOSIT_USD;
+    }
+
+    function updatePaymentBox() {
+      const methodEl = document.getElementById("paymentMethodSelect");
+      const amountEl = document.getElementById("depositAmountInput");
+      const box = document.getElementById("paymentChannelBox");
+      if (!methodEl || !amountEl || !box) return;
+      const ch = PAYMENT_CHANNELS[methodEl.value] || PAYMENT_CHANNELS.airtel_cd;
+      const amount = Number(amountEl.value || 0);
+      box.innerHTML = `<strong>${t("channelLbl")} :</strong> ${ch.label}<br><strong>${t("recipientLbl")} :</strong> ${ch.account}<br><strong>${t("amountLbl")} :</strong> ${amount.toLocaleString("fr-FR")} ${ch.currency}`;
+    }
+
+    async function signInWithGoogle() {
+      if (!sb) return showLogin("SDK Supabase non chargé.", true);
+      setStatus("Redirection vers Google...");
+      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + "/" } });
+      if (error) showLogin(error.message, true);
+    }
+
+    async function signOutUser() {
+      if (sb) await sb.auth.signOut();
+      showLogin(t("loggedOut"));
+    }
+
+    async function submitInternationalDeposit() {
+      const msg = document.getElementById("depositMsg");
+      if (!currentSession) return (msg.innerHTML = `<div class="status light error">Session</div>`);
+      const country = document.getElementById("userCountrySelect").value;
+      const method = document.getElementById("paymentMethodSelect").value;
+      const amount = Number(document.getElementById("depositAmountInput").value || 0);
+      const ref = document.getElementById("txReferenceInput").value.trim();
+      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
+      if (amount <= 0 || !ref) return (msg.innerHTML = `<div class="status light error">ID</div>`);
+      if (ch.currency === "USD" && amount < MIN_DEPOSIT_USD) return (msg.innerHTML = `<div class="status light error">${MIN_DEPOSIT_USD} USD</div>`);
+      if (ch.currency === "CDF" && amount < MIN_DEPOSIT_CDF) return (msg.innerHTML = `<div class="status light error">${MIN_DEPOSIT_CDF} CDF</div>`);
+
+      try {
+        const res = await fetch("/api/deposits", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_id: currentSession.user.id,
+            email: currentSession.user.email,
+            country,
+            method,
+            currency: ch.currency,
+            amount,
+            tx_reference: ref
+          })
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) return (msg.innerHTML = `<div class="status light error">${body.error || "Erreur dépôt"}</div>`);
+        msg.innerHTML = `<div class="status light">${t("depositSaved")}</div>`;
+        document.getElementById("txReferenceInput").value = "";
+      } catch (err) {
+        msg.innerHTML = `<div class="status light error">${err.message}</div>`;
+      }
+    }
+
+    async function recoverSessionFromUrl() {
+      if (!sb) return null;
+      const code = new URLSearchParams(window.location.search).get("code");
+      if (code) {
+        const { data, error } = await sb.auth.exchangeCodeForSession(code);
+        if (!error && data && data.session) { window.history.replaceState({}, document.title, window.location.pathname); return data.session; }
+      }
+      const rawHash = (window.location.hash || "").replace(/^#/, "");
+      if (rawHash.includes("access_token=")) {
+        const hp = new URLSearchParams(rawHash);
+        const access_token = hp.get("access_token");
+        const refresh_token = hp.get("refresh_token") || "";
+        if (access_token) {
+          const { data, error } = await sb.auth.setSession({ access_token, refresh_token });
+          if (!error && data && data.session) { window.history.replaceState({}, document.title, window.location.pathname); return data.session; }
+        }
+      }
+      return null;
+    }
+
+    async function boot() {
+      try {
+        setLanguage(currentLang);
+        filterCountries();
+        populatePaymentCountries();
+        syncDepositDefaults();
+        updatePaymentBox();
+
+        if (!sb) return showLogin("SDK Supabase non chargé.", true);
+
+        const recovered = await recoverSessionFromUrl();
+        if (recovered) return showDashboard(recovered);
+
+        const { data, error } = await sb.auth.getSession();
+        if (error) return showLogin(error.message, true);
+        if (data && data.session) showDashboard(data.session);
+        else showLogin(t("ready"));
+      } catch (err) {
+        showLogin("Erreur init : " + (err && err.message ? err.message : String(err)), true);
+      }
+    }
+
+    if (sb && sb.auth) {
+      sb.auth.onAuthStateChange((event, session) => {
+        if (session) showDashboard(session);
+        else if (event === "SIGNED_OUT") showLogin(t("loggedOut"));
+      });
+    }
+
+    boot();
+  </script>
+</body>
+</html>
