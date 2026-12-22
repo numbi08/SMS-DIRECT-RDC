@@ -7,50 +7,83 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #eef2f6;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --green: #16a34a;
-      --green-dark: #15803d;
-      --blue: #2563eb;
-      --slate: #334155;
-      --soft: #f8fafc;
+      --bg: #eef2f6; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+      --green: #16a34a; --green-dark: #15803d; --blue: #2563eb; --blue-dark: #1d4ed8;
+      --amber: #d97706; --slate: #334155; --soft: #f8fafc;
     }
     * { box-sizing: border-box; }
     body { font-family: Inter, system-ui, -apple-system, Arial, sans-serif; margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
     .wrap { max-width: 840px; margin: 0 auto; }
-    .hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; border-radius: 16px; padding: 20px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14); margin-bottom: 16px; }
     .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-    .lang-box { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.12); padding: 6px 10px; border-radius: 10px; }
-    .lang-box select { padding: 6px 10px; border-radius: 8px; border: none; font-weight: 600; }
+    .hero-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand-logo-box { width: 58px; height: 58px; border-radius: 16px; background: #ffffff; padding: 3px; box-shadow: 0 6px 18px rgba(2, 6, 23, 0.35); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .brand-logo-box svg { width: 100%; height: 100%; display: block; }
+    .lang-box { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.12); padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.22); }
+    .lang-box label { margin: 0; font-size: 12px; color: #e2e8f0; white-space: nowrap; }
+    .lang-box select { width: auto; padding: 6px 10px; font-size: 13.5px; border-radius: 8px; border: none; background: #ffffff; color: #0f172a; font-weight: 600; }
+    .hero h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .hero p { margin: 4px 0 0; color: #cbd5e1; font-size: 13.5px; }
     .socials-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .social-pill { padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
-    .ad-slot { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 16px; }
-    .ad-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #94a3b8; margin-bottom: 6px; font-weight: 700; }
-    .news-card { display: flex; gap: 10px; align-items: center; text-decoration: none; color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-top: 8px; }
-    .news-card img { width: 76px; height: 54px; object-fit: cover; border-radius: 6px; background: #e2e8f0; }
-    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .social-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #ffffff; text-decoration: none; font-size: 12px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.22); }
+    .social-pill:hover { background: rgba(255, 255, 255, 0.24); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); margin-bottom: 16px; }
+    .ad-slot { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 16px; text-align: center; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+    .ad-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 6px; font-weight: 700; }
+    .sponsor-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; padding: 12px 14px; border-radius: 10px; text-decoration: none; flex-wrap: wrap; }
+    .sponsor-card strong { font-size: 14px; display: block; }
+    .sponsor-card span { font-size: 12px; color: #cbd5e1; }
+    .news-feed-wrap { width: 100%; text-align: left; }
+    .news-feed-title { font-size: 12px; font-weight: 800; color: #1e3a8a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .news-card { display: flex; gap: 10px; align-items: center; text-decoration: none; color: #0f172a; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; margin-top: 8px; text-align: left; }
+    .news-card:hover { border-color: #2563eb; }
+    .news-card img { width: 76px; height: 54px; object-fit: cover; border-radius: 6px; flex-shrink: 0; background: #e2e8f0; }
+    .news-card-title { font-size: 13px; font-weight: 700; line-height: 1.3; color: #0f172a; }
+    .news-card-meta { font-size: 11px; color: #64748b; margin-top: 3px; }
+    .profile-row { display: flex; align-items: center; gap: 12px; margin: 10px 0 12px; padding: 12px; border-radius: 12px; background: var(--soft); border: 1px solid var(--border); }
+    .avatar-wrap { width: 56px; height: 56px; border-radius: 999px; overflow: hidden; border: 2px solid var(--border); background: #1e3a8a; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-name { font-weight: 700; font-size: 16px; color: var(--text); }
+    .profile-sub { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; margin-top: 2px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-top: 10px; }
+    .stat { background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+    .stat-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 15.5px; font-weight: 700; margin-top: 4px; overflow-wrap: anywhere; word-break: break-word; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .section-title { margin: 0; font-size: 17px; }
+    .chip-count { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; }
+    .chip-gold { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-    label { display: block; margin-top: 12px; margin-bottom: 5px; font-weight: 600; font-size: 13.5px; }
-    select, input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #fff; }
-    button { width: 100%; padding: 12px 14px; background: var(--green); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    label { display: block; margin-top: 12px; margin-bottom: 5px; font-weight: 600; font-size: 13.5px; color: #1e293b; }
+    select, input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #ffffff; color: var(--text); }
+    button { width: 100%; padding: 12px 14px; background: var(--green); color: #ffffff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    button:hover { background: var(--green-dark); }
     button.blue { background: var(--blue); }
+    button.blue:hover { background: var(--blue-dark); }
+    button.amber { background: var(--amber); }
     button.secondary { background: var(--slate); }
-    button.link-btn { width: auto; margin-top: 0; padding: 6px 12px; font-size: 12.5px; background: #0f172a; }
+    button.small-btn { width: auto; margin-top: 0; padding: 6px 12px; font-size: 12.5px; background: var(--slate); }
+    button.copy-btn { width: auto; margin-top: 8px; padding: 7px 12px; font-size: 13px; background: #0f172a; }
     .whatsapp-buy-row { display: flex; justify-content: flex-end; margin-top: 14px; }
-    .whatsapp-buy-btn { width: auto; min-width: 260px; padding: 14px 20px; border-radius: 14px; background: linear-gradient(135deg, #128c7e 0%, #25d366 100%); }
-    .box { margin-top: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--soft); font-size: 14px; }
-    .account-partner-box { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
-    .order-item { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; background: var(--soft); font-size: 13.5px; }
-    .sms-code-box { display: inline-block; margin-top: 4px; padding: 4px 10px; border-radius: 8px; background: #dcfce7; color: #166534; font-weight: 800; }
-    .status { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(16,185,129,.16); color: #ecfdf5; font-size: 13.5px; }
-    .status.light { margin-top: 8px; background: #ecfdf5; color: #065f46; }
-    .status.error { background: #fef2f2; color: #991b1b; }
+    .whatsapp-buy-btn { display: inline-flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; width: auto; min-width: 280px; max-width: 100%; margin-top: 0; padding: 16px 22px; border-radius: 16px; background: linear-gradient(135deg, #128c7e 0%, #25d366 100%); color: #ffffff; box-shadow: 0 10px 24px rgba(18, 140, 126, 0.35); text-align: right; }
+    .status { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: rgba(16, 185, 129, 0.16); color: #ecfdf5; border: 1px solid rgba(110, 231, 183, 0.35); font-size: 13.5px; overflow-wrap: anywhere; }
+    .status.light { margin-top: 0; background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .status.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
     .muted { color: var(--muted); font-size: 13.5px; }
+    .box { margin-top: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--soft); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+    .account-partner-box { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .price-pill { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px; background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 13px; }
+    .tier-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #fef3c7; color: #92400e; }
+    .tier-badge.vip { background: #ede9fe; color: #5b21b6; }
+    .tier-badge.eco { background: #dcfce7; color: #166534; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #ffffff; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--soft); font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.03em; }
+    .order-item { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; background: var(--soft); font-size: 13.5px; line-height: 1.5; }
+    .sms-code-box { display: inline-block; margin-top: 4px; padding: 4px 10px; border-radius: 8px; background: #dcfce7; color: #166534; font-weight: 800; letter-spacing: 0.04em; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #fef3c7; color: #92400e; margin-left: 6px; }
+    .badge.ok { background: #d1fae5; color: #065f46; }
     .hidden { display: none !important; }
     footer { text-align: center; color: var(--muted); font-size: 12.5px; margin: 20px 0 8px; }
   </style>
@@ -59,392 +92,450 @@
   <div class="wrap">
     <header class="hero">
       <div class="hero-top">
-        <div>
-          <h1>SMS Direct</h1>
-          <p data-i18n="tagline">Numéros virtuels mondiaux · Airtel Money, M-Pesa &amp; USD</p>
+        <div class="hero-brand">
+          <div class="brand-logo-box" title="Logo officiel 3">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo officiel avec chiffre 3">
+              <defs>
+                <linearGradient id="logoGrad3" x1="12" y1="10" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#16a34a"/>
+                </linearGradient>
+              </defs>
+              <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#logoGrad3)"/>
+              <circle cx="60" cy="60" r="40" stroke="#4ade80" stroke-width="4.5" stroke-dasharray="195 28" stroke-linecap="round"/>
+              <path d="M41 37H76L58 56C71 57 80 65 80 77C80 90 69 97 54 97C44 97 37 93 33 87L42 79C45 83 49 85 55 85C62 85 66 81 66 76C66 70 61 66 52 66H47L61 50H41V37Z" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div>
+            <h1>SMS Direct</h1>
+            <p data-i18n="tagline">Numéros virtuels mondiaux · Airtel Money, M-Pesa &amp; USD</p>
+          </div>
         </div>
         <div class="lang-box">
           <label for="langSelect" data-i18n="langLabel">Langue</label>
           <select id="langSelect" onchange="setLanguage(this.value, true)">
-            <option value="fr">Français</option>
-            <option value="en">English</option>
-            <option value="sw">Kiswahili</option>
-            <option value="ln">Lingala</option>
-            <option value="es">Español</option>
-            <option value="pt">Português</option>
-            <option value="ar">العربية</option>
-            <option value="zh">中文</option>
+            <option value="fr">Français</option><option value="en">English</option><option value="sw">Kiswahili</option>
+            <option value="ln">Lingala</option><option value="es">Español</option><option value="pt">Português</option>
+            <option value="ar">العربية</option><option value="zh">中文</option>
           </select>
         </div>
       </div>
 
-      <nav class="socials-bar">
+      <nav class="socials-bar" aria-label="Réseaux sociaux et médias">
         <a class="social-pill" href="https://numbinday.blogspot.com" target="_blank" rel="noopener noreferrer">Blog Actu</a>
         <a class="social-pill" href="https://www.tiktok.com/@numbinday1" target="_blank" rel="noopener noreferrer">TikTok</a>
+        <a class="social-pill" href="https://www.facebook.com" target="_blank" rel="noopener noreferrer">Facebook</a>
         <a class="social-pill" href="https://www.youtube.com/@NumbindayActu" target="_blank" rel="noopener noreferrer">YouTube</a>
         <a class="social-pill" href="https://x.com/NumbiGuy" target="_blank" rel="noopener noreferrer">X</a>
+        <a class="social-pill" href="https://www.instagram.com/numbinday1" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="social-pill" href="https://www.threads.net/@numbinday1" target="_blank" rel="noopener noreferrer">Threads</a>
+        <a class="social-pill" href="https://truthsocial.com" target="_blank" rel="noopener noreferrer">Truth Social</a>
+        <a class="social-pill" href="https://www.binance.com/square" target="_blank" rel="noopener noreferrer">Binance Square</a>
       </nav>
       <div id="statusBox" class="status">Initialisation (v24)...</div>
     </header>
 
     <section class="card" id="authCard">
-      <h2 class="section-title" data-i18n="loginTitle">Connexion</h2>
+      <div class="section-head"><h2 class="section-title" data-i18n="loginTitle">Connexion</h2></div>
       <p class="muted" data-i18n="loginDesc">Connectez-vous avec votre compte Google pour accéder au tableau de bord.</p>
       <button type="button" onclick="signInWithGoogle()" data-i18n="googleBtn">Continuer avec Google</button>
     </section>
 
     <main class="hidden" id="appCard">
-      <section class="card">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="buyTitle">1. Acheter un numéro étranger</h2>
+      <!-- Place publicitaire 1 (fournisseurs / sponsor, sans formulaire) -->
+      <section class="ad-slot" aria-label="Publicité 1">
+        <div class="ad-label">Publicité</div>
+        <div id="adProviderTop" class="sponsor-card">
+          <div><strong>Espace Sponsor SMS Direct</strong><span>Activation rapide · Mobile Money RDC &amp; USDT</span></div>
         </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><h2 class="section-title">Monétisation &amp; Parrainage</h2><span class="chip-count">10% / commande</span></div>
+        <div id="referredByBanner" class="muted hidden" style="margin-bottom:8px;"></div>
         <div class="grid-2">
+          <div><label for="referralCodeInput">Code parrain</label><input id="referralCodeInput" type="text" readonly /></div>
+          <div><label for="referralLinkInput">Lien d'invitation</label><input id="referralLinkInput" type="text" readonly /></div>
+        </div>
+        <button type="button" class="amber" onclick="copyReferralLink()">Copier mon lien de monétisation</button>
+        <div id="referralMsg" style="margin-top:8px;"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><h2 class="section-title" data-i18n="buyTitle">1. Acheter un numéro étranger</h2><span class="chip-count" id="countryCountBadge">Monde</span></div>
+        <label for="countrySearchInput" data-i18n="searchLabel">Rechercher un pays ou indicatif</label>
+        <input id="countrySearchInput" type="search" placeholder="Ex. Bénin, Côte d'Ivoire, Cameroun, Afrique du Sud, RDC..." oninput="filterCountries()" />
+
+        <div class="grid-2">
+          <div><label for="numberCountrySelect" data-i18n="countryLabel">Pays du numéro virtuel</label><select id="numberCountrySelect" onchange="updateOrderPreview()"></select></div>
           <div>
-            <label for="numberCountrySelect" data-i18n="countryLabel">Pays</label>
-            <select id="numberCountrySelect" onchange="updateOrderPreview()"></select>
-          </div>
-          <div>
-            <label for="serviceSelect" data-i18n="serviceLabel">Service</label>
+            <label for="serviceSelect" data-i18n="serviceLabel">Service à activer</label>
             <select id="serviceSelect" onchange="updateOrderPreview()">
-              <option value="whatsapp" selected>WhatsApp</option>
-              <option value="telegram">Telegram</option>
-              <option value="google">Google / Gmail</option>
+              <option value="whatsapp" selected>WhatsApp</option><option value="telegram">Telegram</option><option value="google">Google / Gmail</option>
+              <option value="tiktok">TikTok</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="other">Autre service</option>
             </select>
           </div>
         </div>
 
         <div class="grid-2">
           <div>
-            <label for="durationSelect">Durée</label>
+            <label for="durationSelect">Durée / Formule</label>
             <select id="durationSelect" onchange="updateOrderPreview()">
-              <option value="activation_15m">Activation SMS (15–20 min)</option>
-              <option value="rental_7d">Location 7 jours (+50%)</option>
-              <option value="rental_30d">Location 30 jours (+100%)</option>
+              <option value="activation_15m">Activation SMS (15–20 min)</option><option value="rental_7d">Location 7 jours (+50%)</option><option value="rental_30d">Location 30 jours (+100%)</option>
             </select>
           </div>
           <div>
             <label for="orderPaymentSelect" data-i18n="orderPayMethod">Moyen de paiement</label>
             <select id="orderPaymentSelect" onchange="updateOrderPreview()">
-              <option value="airtel_cd">Airtel Money RDC (+243992964774)</option>
-              <option value="mpesa_cd">M-Pesa RDC</option>
-              <option value="usdt_trc20">USDT – Tron (TRC20)</option>
-              <option value="balance">Solde interne du compte</option>
+              <option value="airtel_cd">Airtel Money RDC (+243992964774)</option><option value="mpesa_cd">M-Pesa RDC</option>
+              <option value="usdt_trc20">USDT – Tron (TRC20)</option><option value="usdt_bep20">USDT – BNB Smart Chain (BEP20)</option>
+              <option value="usdt_solana">USDT – Solana</option><option value="balance">Solde interne du compte</option>
             </select>
           </div>
         </div>
 
         <div id="orderPreviewBox" class="box"></div>
 
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Catégorie</th><th>Exemples</th><th>Tarif USD</th><th>Tarif CDF</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tier-badge vip">Prioritaire</span></td><td>USA, Canada, France, Belgique, Suisse, Afrique du Sud</td><td><strong>10.00 – 12.00 USD</strong></td><td>25 000 – 30 000 CDF</td></tr>
+              <tr><td><span class="tier-badge">Standard</span></td><td>Russie, Chine, Brésil, Japon, Singapour, Qatar</td><td><strong>5.00 USD</strong></td><td>12 500 CDF</td></tr>
+              <tr><td><span class="tier-badge eco">Éco (&lt; 5$)</span></td><td>RD Congo, Bénin, Côte d'Ivoire, Cameroun, Nigeria, Inde</td><td><strong>3.00 – 4.50 USD</strong></td><td>7 500 – 11 250 CDF</td></tr>
+            </tbody>
+          </table>
+        </div>
+
         <label for="orderTxRefInput" data-i18n="orderRefLabel">Référence / ID de paiement</label>
         <input id="orderTxRefInput" type="text" placeholder="Ex. ID Airtel Money, M-Pesa ou TxHash" />
 
         <div class="whatsapp-buy-row">
           <button type="button" class="whatsapp-buy-btn" onclick="buyWhatsAppNumber()">
-            <span data-i18n="waBuyBtn">Acheter numéro WhatsApp</span> · <span id="whatsappBtnPrice">11 250 CDF · 4.50 USD</span>
+            <span data-i18n="waBuyBtn">Acheter numéro WhatsApp</span>
+            <span id="whatsappBtnPrice">11 250 CDF · 4.50 USD</span>
           </button>
         </div>
-        <div id="orderMsg"></div>
+        <div id="orderMsg" style="margin-top:10px;"></div>
       </section>
 
       <section class="card">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="ordersTitle">2. Mes numéros / commandes</h2>
-          <button type="button" class="link-btn" onclick="loadMyOrders()">Actualiser</button>
-        </div>
+        <div class="section-head"><h2 class="section-title" data-i18n="ordersTitle">2. Mes numéros / commandes</h2><button type="button" class="small-btn" onclick="loadMyOrders()">Actualiser</button></div>
         <div id="ordersList" class="muted">Aucune commande pour le moment.</div>
       </section>
 
-      <!-- Zone journal Blogger uniquement -->
+      <!-- Journal Blogger JSONP (sans formulaire) -->
       <section class="ad-slot" aria-label="Actualités Numbinday Actu">
         <div class="ad-label">Journal — Numbinday Actu</div>
-        <div id="bloggerFeed"></div>
+        <div id="bloggerFeed" style="width:100%;"></div>
       </section>
 
-      <!-- Mon compte + formulaire de partenariat unique en bas de compte -->
-      <section class="card" id="accountCard">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="accountTitle">Mon compte</h2>
+      <section class="card">
+        <div class="section-head"><h2 class="section-title" data-i18n="depositTitle">3. Recharger mon compte</h2></div>
+        <div class="grid-2">
+          <div><label for="userCountrySelect">Pays de paiement</label><select id="userCountrySelect"></select></div>
+          <div>
+            <label for="paymentMethodSelect">Mode de paiement</label>
+            <select id="paymentMethodSelect" onchange="syncDepositDefaults(); updatePaymentBox();">
+              <option value="airtel_cd">Airtel Money (+243992964774)</option><option value="mpesa_cd">M-Pesa RDC</option>
+              <option value="usdt_trc20">USDT – Tron (TRC20)</option><option value="usdt_bep20">USDT – BNB Smart Chain (BEP20)</option>
+              <option value="usdt_solana">USDT – Solana</option>
+            </select>
+          </div>
         </div>
-        <div class="muted" id="accountEmail">--</div>
+        <label for="depositAmountInput">Montant (CDF pour Mobile Money, USD/USDT pour Crypto)</label>
+        <input id="depositAmountInput" type="number" step="1" min="1" value="12500" oninput="updatePaymentBox()" />
+        <div id="paymentChannelBox" class="box"></div>
+        <label for="txReferenceInput">Référence de transaction / TxHash</label>
+        <input id="txReferenceInput" type="text" placeholder="Collez le TxHash ou l'ID de transaction" />
+        <button type="button" onclick="submitInternationalDeposit()">Valider le dépôt</button>
+        <div id="depositMsg" style="margin-top:10px;"></div>
+      </section>
+
+      <!-- Mon compte + UNIQUE formulaire d'achat d'espace publicitaire / partenariat en bas de compte -->
+      <section class="card">
+        <div class="section-head"><h2 class="section-title">Mon compte</h2><span class="chip-gold">Créateur / Standard</span></div>
+        <div class="profile-row">
+          <div class="avatar-wrap"><img id="userAvatar" class="hidden" src="" alt="Photo de profil" referrerpolicy="no-referrer" /><span id="userInitials">U</span></div>
+          <div><div class="profile-name" id="userFullName">--</div><div class="profile-sub" id="userEmailSub">--</div></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Utilisateur</div><div class="stat-val" id="userEmail">--</div></div>
+          <div class="stat"><div class="stat-label">Solde USD</div><div class="stat-val"><span id="userBalance">0.00</span> USD</div></div>
+          <div class="stat"><div class="stat-label">Solde CDF</div><div class="stat-val"><span id="userBalanceCdf">0</span> CDF</div></div>
+          <div class="stat"><div class="stat-label">Commission</div><div class="stat-val"><span id="commissionBalanceUsd">0.00</span> USD · <span id="commissionBalanceCdf">0</span> CDF</div></div>
+        </div>
+        <div class="box">
+          <div class="grid-2">
+            <div><label for="profileNameInput" style="margin-top:0;">Nom affiché</label><input id="profileNameInput" type="text" placeholder="Ex. Numbi nday" /></div>
+            <div><label for="profileAvatarInput" style="margin-top:0;">Téléverser une photo</label><input id="profileAvatarInput" type="file" accept="image/*" onchange="handleAvatarFile(this)" /></div>
+          </div>
+          <button type="button" class="blue" onclick="saveProfileInfo()">Enregistrer le profil</button>
+          <div id="profileMsg" style="margin-top:8px;"></div>
+        </div>
 
         <div class="account-partner-box" id="partnerSection">
-          <h3 class="section-title">Partenariat</h3>
-          <p class="muted">Demande de partenariat mensuel (formulaire unique en bas de compte).</p>
-          <label for="partnerBrandInput">Nom de marque</label>
-          <input id="partnerBrandInput" type="text" placeholder="Ex. Numbinday Actu" />
-          <label for="partnerUrlInput">Lien cible (URL)</label>
-          <input id="partnerUrlInput" type="url" placeholder="https://exemple.com" />
-          <label for="partnerTxRefInput">Référence de paiement / TxHash</label>
-          <input id="partnerTxRefInput" type="text" placeholder="ID transaction ou TxHash" />
+          <h3 class="section-title">Acheter un espace publicitaire / Partenariat (formulaire unique)</h3>
+          <div class="grid-2">
+            <div><label for="partnerPlanSelect">Formule</label><select id="partnerPlanSelect" onchange="updatePartnerPaymentBox()"><option value="50">Standard — 50 USD / mois</option><option value="100">VIP — 100 USD / mois</option></select></div>
+            <div><label for="partnerMethodSelect">Paiement</label><select id="partnerMethodSelect" onchange="updatePartnerPaymentBox()"><option value="airtel_cd">Airtel Money RDC (+243992964774)</option><option value="usdt_trc20">USDT – TRC20</option></select></div>
+          </div>
+          <label for="partnerBrandInput">Nom de marque</label><input id="partnerBrandInput" type="text" placeholder="Ex. Numbinday Actu" />
+          <label for="partnerUrlInput">Lien cible (URL)</label><input id="partnerUrlInput" type="url" placeholder="https://exemple.com" />
+          <div id="partnerPaymentBox" class="box"></div>
+          <label for="partnerTxRefInput">Référence / TxHash</label><input id="partnerTxRefInput" type="text" placeholder="ID transaction ou TxHash" />
           <button type="button" class="blue" onclick="submitPartnerApplication()">Envoyer la demande de partenariat</button>
-          <div id="partnerMsg"></div>
+          <div id="partnerMsg" style="margin-top:8px;"></div>
         </div>
 
-        <button type="button" class="secondary" onclick="signOutUser()" data-i18n="logoutBtn">Se déconnecter</button>
+        <button type="button" class="secondary" onclick="signOutUser()">Se déconnecter</button>
       </section>
     </main>
 
-    <!-- Emplacement publicitaire simple (sans formulaire) -->
-    <section class="ad-slot" aria-label="Publicité">
-      <div class="ad-label">Publicité</div>
-      <div class="muted">Espace publicitaire SMS Direct · <a href="https://numbinday.blogspot.com" target="_blank" rel="noopener noreferrer">numbinday.blogspot.com</a></div>
+    <!-- Place publicitaire 2 (fournisseurs / sponsor, sans formulaire) -->
+    <section class="ad-slot" aria-label="Publicité 2">
+      <div class="ad-label">Publicité / Partenaire</div>
+      <div id="adProviderBottom" class="sponsor-card">
+        <div><strong>SMS Direct Monde</strong><span>Support &amp; actualités sur <a href="https://numbinday.blogspot.com" target="_blank" rel="noopener noreferrer" style="color:#4ade80;">Numbinday Actu</a></span></div>
+      </div>
     </section>
 
-    <footer>SMS Direct · v24</footer>
+    <footer>SMS Direct · Interface v24</footer>
   </div>
 
   <script>
     const SUPABASE_URL = "https://mjcxelfqpywqtnttrsrl.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_pOlQFSmDy4HHmq2LN69xzA_x3qsx3E1";
-    const CDF_PER_USD = 2500;
-    const POLL_INTERVAL_MS = 10000;
-    const BLOGGER_FEED_URL = "https://numbinday.blogspot.com/feeds/posts/default?alt=json&max-results=3";
+    const CDF_PER_USD = 2500, MIN_DEPOSIT_USD = 5, MIN_DEPOSIT_CDF = MIN_DEPOSIT_USD * CDF_PER_USD, POLL_INTERVAL_MS = 10000;
 
-    const SUPPORTED_LANGS = ["fr", "en", "sw", "ln", "es", "pt", "ar", "zh"];
-    const I18N = {
-      fr: { dir: "ltr", tagline: "Numéros virtuels mondiaux · Airtel Money, M-Pesa & USD", langLabel: "Langue", loginTitle: "Connexion", loginDesc: "Connectez-vous avec votre compte Google pour accéder au tableau de bord.", googleBtn: "Continuer avec Google", buyTitle: "1. Acheter un numéro étranger", countryLabel: "Pays", serviceLabel: "Service", orderPayMethod: "Moyen de paiement", orderRefLabel: "Référence / ID de paiement", waBuyBtn: "Acheter numéro WhatsApp", ordersTitle: "2. Mes numéros / commandes", accountTitle: "Mon compte", logoutBtn: "Se déconnecter", ready: "Prêt (v24).", connected: "Connecté : ", loggedOut: "Déconnecté." },
-      en: { dir: "ltr", tagline: "Global virtual numbers · Airtel Money, M-Pesa & USD", langLabel: "Language", loginTitle: "Sign in", loginDesc: "Sign in with Google to access the dashboard.", googleBtn: "Continue with Google", buyTitle: "1. Buy a foreign number", countryLabel: "Country", serviceLabel: "Service", orderPayMethod: "Payment method", orderRefLabel: "Payment reference / ID", waBuyBtn: "Buy WhatsApp number", ordersTitle: "2. My numbers / orders", accountTitle: "My account", logoutBtn: "Sign out", ready: "Ready (v24).", connected: "Signed in: ", loggedOut: "Signed out." },
-      sw: { dir: "ltr", tagline: "Namba pepe za dunia · Airtel Money, M-Pesa & USD", langLabel: "Lugha", loginTitle: "Ingia", loginDesc: "Ingia na Google.", googleBtn: "Endelea na Google", buyTitle: "1. Nunua namba", countryLabel: "Nchi", serviceLabel: "Huduma", orderPayMethod: "Malipo", orderRefLabel: "Rejea", waBuyBtn: "Nunua WhatsApp", ordersTitle: "2. Maagizo yangu", accountTitle: "Akaunti yangu", logoutBtn: "Ondoka", ready: "Tayari (v24).", connected: "Imeunganishwa: ", loggedOut: "Umetoka." },
-      ln: { dir: "ltr", tagline: "Nimero ya mokili mobimba", langLabel: "Lokota", loginTitle: "Kokɔta", loginDesc: "Kokɔta na Google.", googleBtn: "Koba na Google", buyTitle: "1. Kosomba nimero", countryLabel: "Mboka", serviceLabel: "Service", orderPayMethod: "Lifuti", orderRefLabel: "Référence", waBuyBtn: "Somba WhatsApp", ordersTitle: "2. Ba commande", accountTitle: "Compte na ngai", logoutBtn: "Kobima", ready: "Elɛngɛ (v24).", connected: "Ekɔti: ", loggedOut: "Obimi." },
-      es: { dir: "ltr", tagline: "Números virtuales globales", langLabel: "Idioma", loginTitle: "Iniciar sesión", loginDesc: "Inicia sesión con Google.", googleBtn: "Continuar con Google", buyTitle: "1. Comprar número", countryLabel: "País", serviceLabel: "Servicio", orderPayMethod: "Pago", orderRefLabel: "Referencia", waBuyBtn: "Comprar WhatsApp", ordersTitle: "2. Mis pedidos", accountTitle: "Mi cuenta", logoutBtn: "Cerrar sesión", ready: "Listo (v24).", connected: "Conectado: ", loggedOut: "Cerrada." },
-      pt: { dir: "ltr", tagline: "Números virtuais globais", langLabel: "Idioma", loginTitle: "Entrar", loginDesc: "Entre com Google.", googleBtn: "Continuar com Google", buyTitle: "1. Comprar número", countryLabel: "País", serviceLabel: "Serviço", orderPayMethod: "Pagamento", orderRefLabel: "Referência", waBuyBtn: "Comprar WhatsApp", ordersTitle: "2. Meus pedidos", accountTitle: "Minha conta", logoutBtn: "Sair", ready: "Pronto (v24).", connected: "Conectado: ", loggedOut: "Desconectado." },
-      ar: { dir: "rtl", tagline: "أرقام افتراضية عالمية", langLabel: "اللغة", loginTitle: "تسجيل الدخول", loginDesc: "سجّل الدخول عبر Google.", googleBtn: "المتابعة مع Google", buyTitle: "1. شراء رقم", countryLabel: "الدولة", serviceLabel: "الخدمة", orderPayMethod: "الدفع", orderRefLabel: "المرجع", waBuyBtn: "شراء واتساب", ordersTitle: "2. طلباتي", accountTitle: "حسابي", logoutBtn: "تسجيل الخروج", ready: "جاهز (v24).", connected: "متصل: ", loggedOut: "تم الخروج." },
-      zh: { dir: "ltr", tagline: "全球虚拟号码", langLabel: "语言", loginTitle: "登录", loginDesc: "使用 Google 登录。", googleBtn: "使用 Google 继续", buyTitle: "1. 购买号码", countryLabel: "国家", serviceLabel: "服务", orderPayMethod: "支付", orderRefLabel: "参考号", waBuyBtn: "购买 WhatsApp", ordersTitle: "2. 我的订单", accountTitle: "我的账户", logoutBtn: "退出", ready: "就绪 (v24).", connected: "已登录：", loggedOut: "已退出。" }
+    // Codes fournisseurs publicitaires (remplis adsenseClient / slotTopHtml / slotBottomHtml si besoin)
+    const AD_PROVIDERS = {
+      adsenseClient: "",
+      slotTopHtml: "",
+      slotBottomHtml: ""
     };
 
-    const COUNTRIES = [
-      { code: "CD", name: "RD Congo (+243)", usd: 4.5 },
-      { code: "BJ", name: "Bénin (+229)", usd: 4.0 },
-      { code: "CI", name: "Côte d'Ivoire (+225)", usd: 4.0 },
-      { code: "CM", name: "Cameroun (+237)", usd: 4.0 },
-      { code: "NG", name: "Nigeria (+234)", usd: 3.5 },
-      { code: "ZA", name: "Afrique du Sud (+27)", usd: 10.0 },
-      { code: "FR", name: "France (+33)", usd: 10.0 },
-      { code: "US", name: "États-Unis (+1)", usd: 10.0 }
+    const PAYMENT_CHANNELS = {
+      airtel_cd: { label: "Airtel Money (+243992964774)", currency: "CDF", account: "+243992964774" },
+      mpesa_cd: { label: "M-Pesa RDC", currency: "CDF", account: "M-Pesa RDC" },
+      usdt_trc20: { label: "USDT – Tron (TRC20)", currency: "USD", account: "TLyLcpCtgvSz1RuhTxdhNEvFyHMv37cZNQ" },
+      usdt_bep20: { label: "USDT – BNB Smart Chain (BEP20)", currency: "USD", account: "0xA8c84C2e80af6445f583f8DF8f80A51145Dd0A70" },
+      usdt_solana: { label: "USDT – Solana", currency: "USD", account: "HR9FLrfdcKDdBLQi52PHu88NjcQPp8VJKC2TCwmoK2o9" },
+      balance: { label: "Balance / Solde interne", currency: "USD", account: "AUTO" }
+    };
+    const DURATION_MULTIPLIERS = { activation_15m: 1, rental_7d: 1.5, rental_30d: 2 };
+    const PRIORITY_WEST_AND_ZA = new Set(["US","CA","AU","NO","FR","AE","BE","CH","GB","DE","NL","SE","DK","FI","LU","IS","IT","ES","PT","IE","AT","GR","ZA"]);
+    const ECO_PRICES = { CD: 4.5, BJ: 4, CI: 4, CM: 4, NG: 3.5, KE: 3.5, GH: 4.2, SN: 4, TG: 4, IN: 3, PK: 3.5, VN: 4 };
+    const COUNTRY_GROUPS = [
+      { label: "Prioritaires", countries: [{ code: "US", name: "États-Unis (+1)" }, { code: "CA", name: "Canada (+1)" }, { code: "FR", name: "France (+33)" }, { code: "BE", name: "Belgique (+32)" }, { code: "CH", name: "Suisse (+41)" }, { code: "ZA", name: "Afrique du Sud (+27)" }] },
+      { label: "Afrique", countries: [{ code: "CD", name: "RD Congo (+243)" }, { code: "BJ", name: "Bénin (+229)" }, { code: "CI", name: "Côte d'Ivoire (+225)" }, { code: "CM", name: "Cameroun (+237)" }, { code: "NG", name: "Nigeria (+234)" }, { code: "KE", name: "Kenya (+254)" }, { code: "GH", name: "Ghana (+233)" }, { code: "SN", name: "Sénégal (+221)" }, { code: "TG", name: "Togo (+228)" }] },
+      { label: "Monde & Éco", countries: [{ code: "RU", name: "Russie (+7)" }, { code: "CN", name: "Chine (+86)" }, { code: "BR", name: "Brésil (+55)" }, { code: "IN", name: "Inde (+91)" }, { code: "PK", name: "Pakistan (+92)" }, { code: "VN", name: "Vietnam (+84)" }] }
     ];
-
-    function detectDeviceLanguage() {
-      const list = [...(navigator.languages || []), navigator.language].filter(Boolean);
-      for (const raw of list) {
-        const code = String(raw).toLowerCase().split("-")[0];
-        if (SUPPORTED_LANGS.includes(code)) return code;
-      }
-      return "fr";
-    }
-
+    const COUNTRY_LABELS = {};
+    COUNTRY_GROUPS.forEach((g) => g.countries.forEach((c) => { COUNTRY_LABELS[c.code] = c.name; }));
+    const SUPPORTED_LANGS = ["fr", "en", "sw", "ln", "es", "pt", "ar", "zh"];
     let currentLang = (() => {
-      try {
-        const saved = localStorage.getItem("sms_direct_lang_manual");
-        if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
-      } catch (_) {}
-      return detectDeviceLanguage();
+      try { const m = localStorage.getItem("sms_direct_lang_manual"); if (m && SUPPORTED_LANGS.includes(m)) return m; } catch (_) {}
+      const code = String(navigator.language || "fr").toLowerCase().split("-")[0];
+      return SUPPORTED_LANGS.includes(code) ? code : "fr";
     })();
-
-    let currentSession = null;
-    let pollTimerId = null;
-
-    const sb = (window.supabase && typeof window.supabase.createClient === "function")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-          auth: { flowType: "implicit", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-        })
-      : null;
-
-    function t(k) { return (I18N[currentLang] && I18N[currentLang][k]) || I18N.fr[k] || k; }
-    function setStatus(msg, isError = false) {
-      const box = document.getElementById("statusBox");
-      if (!box) return;
-      box.textContent = msg;
-      box.className = isError ? "status error" : "status";
-    }
-
-    function setLanguage(lang, isManual = false) {
-      currentLang = I18N[lang] ? lang : "fr";
-      if (isManual) { try { localStorage.setItem("sms_direct_lang_manual", currentLang); } catch (_) {} }
-      document.documentElement.lang = currentLang;
-      document.documentElement.dir = t("dir");
-      const sel = document.getElementById("langSelect");
-      if (sel) sel.value = currentLang;
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const k = el.getAttribute("data-i18n");
-        if (I18N[currentLang][k]) el.textContent = I18N[currentLang][k];
-      });
-      setStatus(currentSession ? t("connected") + (currentSession.user?.email || "") : t("ready"));
-      updateOrderPreview();
-    }
-
-    function populateCountries() {
-      const sel = document.getElementById("numberCountrySelect");
-      if (!sel) return;
-      sel.innerHTML = COUNTRIES.map((c) => `<option value="${c.code}">${c.name} — ${c.usd.toFixed(2)} USD</option>`).join("");
-      updateOrderPreview();
-    }
-
-    function getPrice() {
-      const code = document.getElementById("numberCountrySelect")?.value || "CD";
-      const dur = document.getElementById("durationSelect")?.value || "activation_15m";
-      const mult = dur === "rental_7d" ? 1.5 : dur === "rental_30d" ? 2 : 1;
-      const base = (COUNTRIES.find((c) => c.code === code)?.usd) || 5;
-      const usd = Number((base * mult).toFixed(2));
+    let currentSession = null, pendingAvatarDataUrl = "", pollTimerId = null;
+    const sb = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: "implicit", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+    const norm = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const getRefBy = () => { try { return localStorage.getItem("sms_direct_ref_by") || ""; } catch (_) { return ""; } };
+    function getCountryPrice(code, dur = "activation_15m") {
+      const base = ECO_PRICES[code] ?? (PRIORITY_WEST_AND_ZA.has(code) ? 10 : 5);
+      const usd = Number((base * (DURATION_MULTIPLIERS[dur] || 1)).toFixed(2));
       return { usd, cdf: Math.round(usd * CDF_PER_USD) };
     }
-
-    function updateOrderPreview() {
-      const p = getPrice();
-      const btnPrice = document.getElementById("whatsappBtnPrice");
-      if (btnPrice) btnPrice.textContent = `${p.cdf.toLocaleString("fr-FR")} CDF · ${p.usd.toFixed(2)} USD`;
-      const box = document.getElementById("orderPreviewBox");
-      if (box) box.innerHTML = `<strong>Tarif :</strong> ${p.usd.toFixed(2)} USD · ${p.cdf.toLocaleString("fr-FR")} CDF`;
+    function setStatus(msg, isError = false) { const b = document.getElementById("statusBox"); if (b) { b.textContent = msg; b.className = isError ? "status error" : "status"; } }
+    function setLanguage(lang, manual = false) {
+      currentLang = SUPPORTED_LANGS.includes(lang) ? lang : "fr";
+      if (manual) { try { localStorage.setItem("sms_direct_lang_manual", currentLang); } catch (_) {} }
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      const s = document.getElementById("langSelect"); if (s) s.value = currentLang;
     }
-
+    function filterCountries() {
+      const q = norm(document.getElementById("countrySearchInput")?.value || "").trim();
+      const sel = document.getElementById("numberCountrySelect"); if (!sel) return;
+      sel.innerHTML = COUNTRY_GROUPS.map((g) => {
+        const list = g.countries.filter((c) => !q || norm(c.name).includes(q) || norm(c.code).includes(q));
+        return list.length ? `<optgroup label="${g.label}">${list.map((c) => { const p = getCountryPrice(c.code); return `<option value="${c.code}">${c.name} — ${p.usd.toFixed(2)} USD / ${p.cdf.toLocaleString("fr-FR")} CDF</option>`; }).join("")}</optgroup>` : "";
+      }).join("");
+      updateOrderPreview();
+    }
+    function populatePaymentCountries() {
+      const sel = document.getElementById("userCountrySelect"); if (!sel) return;
+      sel.innerHTML = COUNTRY_GROUPS.map((g) => `<optgroup label="${g.label}">${g.countries.map((c) => `<option value="${c.code}"${c.code === "CD" ? " selected" : ""}>${c.name}</option>`).join("")}</optgroup>`).join("");
+    }
+    function updateOrderPreview() {
+      const code = document.getElementById("numberCountrySelect")?.value || "CD";
+      const dur = document.getElementById("durationSelect")?.value || "activation_15m";
+      const method = document.getElementById("orderPaymentSelect")?.value || "airtel_cd";
+      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
+      const p = getCountryPrice(code, dur);
+      const bp = document.getElementById("whatsappBtnPrice"); if (bp) bp.textContent = `${p.cdf.toLocaleString("fr-FR")} CDF · ${p.usd.toFixed(2)} USD`;
+      const box = document.getElementById("orderPreviewBox");
+      if (box) box.innerHTML = `<strong>Pays :</strong> ${COUNTRY_LABELS[code] || code} · <span class="price-pill">${p.usd.toFixed(2)} USD · ${p.cdf.toLocaleString("fr-FR")} CDF</span><br><strong>Canal :</strong> ${ch.label} · <strong>Destinataire :</strong> ${ch.account}`;
+    }
     async function buyWhatsAppNumber() {
-      const msg = document.getElementById("orderMsg");
-      if (!currentSession || !sb) return;
-      const p = getPrice();
-      const country = document.getElementById("numberCountrySelect").value;
-      const duration = document.getElementById("durationSelect").value;
-      const method = document.getElementById("orderPaymentSelect").value;
-      const txRef = document.getElementById("orderTxRefInput").value.trim();
-      if (method !== "balance" && !txRef) {
-        msg.innerHTML = `<div class="status light error">Référence de paiement requise.</div>`;
-        return;
-      }
-
+      const msg = document.getElementById("orderMsg"); if (!sb || !currentSession) return;
+      const code = document.getElementById("numberCountrySelect").value, dur = document.getElementById("durationSelect").value;
+      const method = document.getElementById("orderPaymentSelect").value, txRef = document.getElementById("orderTxRefInput").value.trim();
+      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd, p = getCountryPrice(code, dur);
+      if (method !== "balance" && !txRef) { msg.innerHTML = `<div class="status light error">Référence requise.</div>`; return; }
       if (currentSession.access_token) {
         try {
-          const res = await fetch("/api/orders/whatsapp-auto", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${currentSession.access_token}` },
-            body: JSON.stringify({ country, duration, payment_method: method, currency: "USD", amount_paid: p.usd, price_usdt: p.usd, tx_reference: txRef || "BALANCE" })
-          });
-          if (res.ok) {
-            msg.innerHTML = `<div class="status light">Numéro réservé automatiquement. Le code SMS arrivera ici.</div>`;
-            document.getElementById("orderTxRefInput").value = "";
-            loadMyOrders();
-            return;
-          }
+          const r = await fetch("/api/orders/whatsapp-auto", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${currentSession.access_token}` }, body: JSON.stringify({ country: code, duration: dur, payment_method: method, currency: ch.currency, amount_paid: ch.currency === "CDF" ? p.cdf : p.usd, price_usdt: p.usd, tx_reference: txRef || "BALANCE", referred_by: getRefBy() || null }) });
+          if (r.ok) { msg.innerHTML = `<div class="status light">Numéro réservé automatiquement. Le code SMS arrivera ici.</div>`; document.getElementById("orderTxRefInput").value = ""; loadMyOrders(); return; }
         } catch (_) {}
       }
-
-      const { error } = await sb.from("orders").insert({
-        user_id: currentSession.user.id,
-        email: currentSession.user.email,
-        country,
-        service: `whatsapp (${duration})`,
-        payment_method: method,
-        currency: "USD",
-        amount_paid: p.usd,
-        price_usdt: p.usd,
-        tx_reference: txRef || "BALANCE",
-        status: "pending"
-      });
-      msg.innerHTML = error
-        ? `<div class="status light error">${error.message}</div>`
-        : `<div class="status light">Commande enregistrée.</div>`;
+      const { error } = await sb.from("orders").insert({ user_id: currentSession.user.id, email: currentSession.user.email, country: code, service: `whatsapp (${dur})`, payment_method: method, currency: ch.currency, amount_paid: ch.currency === "CDF" ? p.cdf : p.usd, price_usdt: p.usd, tx_reference: txRef || "BALANCE", referred_by: getRefBy() || null, status: "pending" });
+      msg.innerHTML = error ? `<div class="status light error">${error.message}</div>` : `<div class="status light">Commande enregistrée.</div>`;
       loadMyOrders();
     }
-
     async function loadMyOrders() {
-      const list = document.getElementById("ordersList");
-      if (!sb || !currentSession || !list) return;
+      const list = document.getElementById("ordersList"); if (!sb || !currentSession || !list) return;
       const { data } = await sb.from("orders").select("*").eq("user_id", currentSession.user.id).order("created_at", { ascending: false }).limit(10);
-      if (!data || !data.length) { list.textContent = "Aucune commande pour le moment."; return; }
-
+      if (!data?.length) { list.textContent = "Aucune commande pour le moment."; return; }
       for (const o of data) {
         if (!o.sms_code && o.provider_order_id && currentSession.access_token) {
-          try {
-            const r = await fetch(`/api/orders/${encodeURIComponent(o.id)}/poll-sms`, {
-              headers: { Authorization: `Bearer ${currentSession.access_token}` }
-            });
-            if (r.ok) {
-              const j = await r.json().catch(() => ({}));
-              if (j.sms_code) { o.sms_code = j.sms_code; o.status = "completed"; }
-            }
-          } catch (_) {}
+          try { const r = await fetch(`/api/orders/${encodeURIComponent(o.id)}/poll-sms`, { headers: { Authorization: `Bearer ${currentSession.access_token}` } }); if (r.ok) { const j = await r.json(); if (j.sms_code) { o.sms_code = j.sms_code; o.status = "completed"; } } } catch (_) {}
         }
       }
-
-      list.innerHTML = data.map((o) => `
-        <div class="order-item">
-          <strong>${o.country} — ${o.service || ""}</strong> (${o.status || "pending"})<br>
-          ${o.phone_number ? `Numéro : <strong>${o.phone_number}</strong>` : "Numéro en attente…"}
-          ${o.sms_code ? `<div class="sms-code-box">Code SMS : ${o.sms_code}</div>` : ""}
-        </div>
-      `).join("");
+      list.innerHTML = data.map((o) => `<div class="order-item"><strong>${COUNTRY_LABELS[o.country] || o.country} — ${o.service || ""}</strong><span class="badge ${o.status === "completed" ? "ok" : ""}">${o.status || "pending"}</span><br>${o.phone_number ? `Numéro : <strong>${o.phone_number}</strong>` : "Numéro en attente…"}${o.sms_code ? `<div class="sms-code-box">Code SMS : ${o.sms_code}</div>` : ""}</div>`).join("");
     }
-
-    async function loadBloggerFeed() {
-      const el = document.getElementById("bloggerFeed");
-      if (!el) return;
-      try {
-        const res = await fetch(BLOGGER_FEED_URL);
-        const data = await res.json();
-        const entries = data?.feed?.entry || [];
-        if (!entries.length) throw new Error("empty");
-        el.innerHTML = entries.map((item) => {
-          const title = item.title?.$t || "Article";
-          const href = (item.link || []).find((l) => l.rel === "alternate")?.href || "https://numbinday.blogspot.com";
-          const thumb = item.media$thumbnail?.url?.replace("/s72-c/", "/w320-h180-c/") || "";
-          return `<a class="news-card" href="${href}" target="_blank" rel="noopener noreferrer">${thumb ? `<img src="${thumb}" alt="" />` : ""}<div><strong>${title}</strong><div class="muted">Numbinday Actu</div></div></a>`;
-        }).join("");
-      } catch (_) {
-        el.innerHTML = `<a class="news-card" href="https://numbinday.blogspot.com" target="_blank" rel="noopener noreferrer"><div><strong>Lire Numbinday Actu</strong><div class="muted">numbinday.blogspot.com</div></div></a>`;
-      }
+    function syncDepositDefaults() {
+      const ch = PAYMENT_CHANNELS[document.getElementById("paymentMethodSelect")?.value] || PAYMENT_CHANNELS.airtel_cd;
+      const inp = document.getElementById("depositAmountInput"); if (!inp) return;
+      if (ch.currency === "CDF" && Number(inp.value) < MIN_DEPOSIT_CDF) inp.value = MIN_DEPOSIT_CDF;
+      if (ch.currency === "USD" && Number(inp.value) < MIN_DEPOSIT_USD) inp.value = MIN_DEPOSIT_USD;
     }
-
+    function updatePaymentBox() {
+      const ch = PAYMENT_CHANNELS[document.getElementById("paymentMethodSelect")?.value] || PAYMENT_CHANNELS.airtel_cd;
+      const amt = Number(document.getElementById("depositAmountInput")?.value || 0);
+      const box = document.getElementById("paymentChannelBox");
+      if (box) box.innerHTML = `<strong>Canal :</strong> ${ch.label} · <strong>Destinataire :</strong> ${ch.account} · <strong>Montant :</strong> ${amt.toLocaleString("fr-FR")} ${ch.currency}`;
+    }
+    async function submitInternationalDeposit() {
+      const msg = document.getElementById("depositMsg"); if (!currentSession) return;
+      const country = document.getElementById("userCountrySelect").value, method = document.getElementById("paymentMethodSelect").value;
+      const amount = Number(document.getElementById("depositAmountInput").value || 0), ref = document.getElementById("txReferenceInput").value.trim();
+      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
+      if (amount <= 0 || !ref) { msg.innerHTML = `<div class="status light error">Référence requise.</div>`; return; }
+      const r = await fetch("/api/deposits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: currentSession.user.id, email: currentSession.user.email, country, method, currency: ch.currency, amount, tx_reference: ref, referred_by: getRefBy() || null }) });
+      msg.innerHTML = r.ok ? `<div class="status light">Demande envoyée.</div>` : `<div class="status light error">Erreur dépôt.</div>`;
+    }
+    function renderUserProfile(session) {
+      const u = session.user || {}, meta = u.user_metadata || {};
+      const name = meta.full_name || meta.name || (u.email || "Utilisateur").split("@")[0];
+      document.getElementById("userFullName").textContent = name;
+      document.getElementById("userEmailSub").textContent = u.email || "--";
+      document.getElementById("userEmail").textContent = u.email || "--";
+      document.getElementById("profileNameInput").value = name;
+      document.getElementById("userInitials").textContent = name.slice(0, 2).toUpperCase();
+      const refCode = "SMS-" + String(u.id || "USER").replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase();
+      document.getElementById("referralCodeInput").value = refCode;
+      document.getElementById("referralLinkInput").value = `${window.location.origin}/?ref=${encodeURIComponent(refCode)}`;
+      const cUsd = Number(meta.commission_usd || 0);
+      document.getElementById("commissionBalanceUsd").textContent = cUsd.toFixed(2);
+      document.getElementById("commissionBalanceCdf").textContent = Math.round(cUsd * CDF_PER_USD).toLocaleString("fr-FR");
+    }
+    async function handleAvatarFile(input) {
+      const f = input?.files?.[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { pendingAvatarDataUrl = reader.result; const img = document.getElementById("userAvatar"); img.src = pendingAvatarDataUrl; img.classList.remove("hidden"); };
+      reader.readAsDataURL(f);
+    }
+    async function saveProfileInfo() {
+      const fullName = document.getElementById("profileNameInput").value.trim(); if (!fullName || !sb) return;
+      const payload = { full_name: fullName };
+      if (pendingAvatarDataUrl && pendingAvatarDataUrl.length < 180000) payload.avatar_url = pendingAvatarDataUrl;
+      await sb.auth.updateUser({ data: payload });
+      document.getElementById("profileMsg").innerHTML = `<div class="status light">Profil enregistré.</div>`;
+    }
+    function copyReferralLink() {
+      const v = document.getElementById("referralLinkInput")?.value || "";
+      navigator.clipboard?.writeText?.(v);
+      document.getElementById("referralMsg").innerHTML = `<div class="status light">Lien copié : ${v}</div>`;
+    }
+    function updatePartnerPaymentBox() {
+      const plan = Number(document.getElementById("partnerPlanSelect")?.value || 50);
+      const ch = PAYMENT_CHANNELS[document.getElementById("partnerMethodSelect")?.value] || PAYMENT_CHANNELS.airtel_cd;
+      const box = document.getElementById("partnerPaymentBox");
+      if (box) box.innerHTML = `<strong>Destinataire :</strong> ${ch.account} · <strong>Montant :</strong> ${ch.currency === "CDF" ? (plan * CDF_PER_USD).toLocaleString("fr-FR") + " CDF" : plan + " USD"}`;
+    }
     async function submitPartnerApplication() {
+      const brand = document.getElementById("partnerBrandInput").value.trim(), url = document.getElementById("partnerUrlInput").value.trim(), txRef = document.getElementById("partnerTxRefInput").value.trim();
+      const plan = Number(document.getElementById("partnerPlanSelect")?.value || 50);
+      const method = document.getElementById("partnerMethodSelect")?.value || "airtel_cd";
+      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
       const msg = document.getElementById("partnerMsg");
-      const brand = document.getElementById("partnerBrandInput").value.trim();
-      const url = document.getElementById("partnerUrlInput").value.trim();
-      const txRef = document.getElementById("partnerTxRefInput").value.trim();
-      if (!brand || !url || !txRef) {
-        msg.innerHTML = `<div class="status light error">Complétez tous les champs.</div>`;
-        return;
+      if (!brand || !url || !txRef) { msg.innerHTML = `<div class="status light error">Complétez tous les champs.</div>`; return; }
+      const payload = { user_id: currentSession?.user?.id || null, email: currentSession?.user?.email || null, brand_name: brand, target_url: url, plan_usd: plan, payment_method: method, currency: ch.currency, amount_paid: ch.currency === "CDF" ? plan * CDF_PER_USD : plan, tx_reference: txRef, status: "pending" };
+      try {
+        const r = await fetch("/api/partners", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (r.ok) { msg.innerHTML = `<div class="status light">Demande envoyée (${plan} USD/mois).</div>`; return; }
+      } catch (_) {}
+      if (sb) await sb.from("partner_requests").insert(payload);
+      msg.innerHTML = `<div class="status light">Demande envoyée (${plan} USD/mois).</div>`;
+    }
+    function mountAdProviders() {
+      const topEl = document.getElementById("adProviderTop");
+      const bottomEl = document.getElementById("adProviderBottom");
+      if (AD_PROVIDERS.adsenseClient && !document.getElementById("adsenseLib")) {
+        const s = document.createElement("script");
+        s.id = "adsenseLib";
+        s.async = true;
+        s.crossOrigin = "anonymous";
+        s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(AD_PROVIDERS.adsenseClient)}`;
+        document.head.appendChild(s);
       }
-      if (sb) {
-        const { error } = await sb.from("partner_requests").insert({
-          user_id: currentSession?.user?.id || null,
-          email: currentSession?.user?.email || null,
-          brand_name: brand,
-          target_url: url,
-          tx_reference: txRef,
-          status: "pending"
-        });
-        if (!error) { msg.innerHTML = `<div class="status light">Demande envoyée.</div>`; return; }
-      }
-      msg.innerHTML = `<div class="status light">Demande enregistrée (${txRef}).</div>`;
+      if (topEl && AD_PROVIDERS.slotTopHtml) topEl.innerHTML = AD_PROVIDERS.slotTopHtml;
+      if (bottomEl && AD_PROVIDERS.slotBottomHtml) bottomEl.innerHTML = AD_PROVIDERS.slotBottomHtml;
+      try {
+        if (window.adsbygoogle && (AD_PROVIDERS.slotTopHtml || AD_PROVIDERS.slotBottomHtml)) {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        }
+      } catch (_) {}
     }
-
-    async function signInWithGoogle() {
-      if (!sb) return;
-      await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + "/" } });
+    function loadBloggerFeed() {
+      const el = document.getElementById("bloggerFeed"); if (!el) return;
+      const fallbackHtml = `<a class="news-card" href="https://numbinday.blogspot.com" target="_blank" rel="noopener noreferrer"><div><div class="news-card-title">Lire Numbinday Actu</div><div class="news-card-meta">numbinday.blogspot.com</div></div></a>`;
+      window.__renderBloggerFeed = (data) => {
+        const entries = data?.feed?.entry || [];
+        if (!entries.length) { el.innerHTML = fallbackHtml; return; }
+        el.innerHTML = `<div class="news-feed-wrap"><div class="news-feed-title">À la une — Numbinday Actu</div>${entries.slice(0, 4).map((item) => {
+          const title = item.title?.$t || "Article", href = (item.link || []).find((l) => l.rel === "alternate")?.href || "https://numbinday.blogspot.com";
+          const rawThumb = item.media$thumbnail?.url || "";
+          const thumb = rawThumb ? rawThumb.replace("/s72-c/", "/w320-h180-c/") : "";
+          const pub = item.published?.$t ? new Date(item.published.$t).toLocaleDateString(currentLang || "fr") : "";
+          return `<a class="news-card" href="${href}" target="_blank" rel="noopener noreferrer">${thumb ? `<img src="${thumb}" alt="" loading="lazy" />` : ""}<div><div class="news-card-title">${title}</div><div class="news-card-meta">Numbinday Actu${pub ? " · " + pub : ""}</div></div></a>`;
+        }).join("")}</div>`;
+      };
+      document.getElementById("bloggerJsonpScript")?.remove();
+      const s = document.createElement("script");
+      s.id = "bloggerJsonpScript";
+      s.src = "https://numbinday.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=4&callback=__renderBloggerFeed";
+      s.onerror = () => { el.innerHTML = fallbackHtml; };
+      document.body.appendChild(s);
     }
-
-    async function signOutUser() {
-      if (pollTimerId) clearInterval(pollTimerId);
-      if (sb) await sb.auth.signOut();
-      currentSession = null;
-      document.getElementById("appCard").classList.add("hidden");
-      document.getElementById("authCard").classList.remove("hidden");
-      setStatus(t("loggedOut"));
-    }
-
+    async function signInWithGoogle() { await sb?.auth?.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + "/" } }); }
+    async function signOutUser() { if (pollTimerId) clearInterval(pollTimerId); await sb?.auth?.signOut(); currentSession = null; document.getElementById("appCard").classList.add("hidden"); document.getElementById("authCard").classList.remove("hidden"); setStatus("Déconnecté."); }
     async function boot() {
-      populateCountries();
-      setLanguage(currentLang, false);
-      loadBloggerFeed();
+      setLanguage(currentLang, false); filterCountries(); populatePaymentCountries(); syncDepositDefaults(); updatePaymentBox(); updatePartnerPaymentBox(); mountAdProviders(); loadBloggerFeed();
       if (!sb) return;
       const { data } = await sb.auth.getSession();
       if (data?.session) {
         currentSession = data.session;
-        document.getElementById("accountEmail").textContent = data.session.user?.email || "--";
         document.getElementById("authCard").classList.add("hidden");
         document.getElementById("appCard").classList.remove("hidden");
-        setStatus(t("connected") + (data.session.user?.email || ""));
+        renderUserProfile(data.session);
+        setStatus("Connecté : " + (data.session.user?.email || ""));
         loadMyOrders();
         pollTimerId = setInterval(() => { if (currentSession) loadMyOrders(); }, POLL_INTERVAL_MS);
       }
     }
-
     boot();
   </script>
 </body>
