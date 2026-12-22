@@ -75,6 +75,53 @@
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
       margin-bottom: 16px;
     }
+    .ad-slot {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      text-align: center;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .ad-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .sponsor-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      flex-wrap: wrap;
+    }
+    .sponsor-card strong { font-size: 14px; display: block; }
+    .sponsor-card span { font-size: 12px; color: #cbd5e1; }
+    .sponsor-cta {
+      background: #22c55e;
+      color: #052e16;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
     .profile-row {
       display: flex;
       align-items: center;
@@ -280,6 +327,13 @@
         </div>
       </section>
 
+      <!-- EMPLACEMENT PUBLICITAIRE 1 : HAUT (SOUS MON COMPTE) -->
+      <section class="ad-slot" id="ad-slot-top" aria-label="Publicité">
+        <div class="ad-label">Publicité / Sponsor</div>
+        <!-- COLLE TON CODE ADSTERRA / MONETAG / ADSENSE (TOP) ICI -->
+        <div id="sponsor-top" style="width:100%;"></div>
+      </section>
+
       <section class="card">
         <div class="section-head">
           <h2 class="section-title">Monétisation &amp; Parrainage</h2>
@@ -398,6 +452,13 @@
         <div id="ordersList" class="muted">Aucune commande pour le moment.</div>
       </section>
 
+      <!-- EMPLACEMENT PUBLICITAIRE 2 : MILIEU (ENTRE COMMANDES ET RECHARGE) -->
+      <section class="ad-slot" id="ad-slot-middle" aria-label="Publicité">
+        <div class="ad-label">Publicité / Sponsor</div>
+        <!-- COLLE TON CODE ADSTERRA / MONETAG / ADSENSE (MIDDLE) ICI -->
+        <div id="sponsor-middle" style="width:100%;"></div>
+      </section>
+
       <section class="card">
         <div class="section-head"><h2 class="section-title" data-i18n="depositTitle">3. Recharger mon compte</h2></div>
         <div class="grid-2">
@@ -438,6 +499,13 @@
       </section>
     </main>
 
+    <!-- EMPLACEMENT PUBLICITAIRE 3 : BAS DE PAGE -->
+    <section class="ad-slot" id="ad-slot-bottom" aria-label="Publicité">
+      <div class="ad-label">Publicité / Partenaire</div>
+      <!-- COLLE TON CODE ADSTERRA / MONETAG / ADSENSE (BOTTOM) ICI -->
+      <div id="sponsor-bottom" style="width:100%;"></div>
+    </section>
+
     <footer>SMS Direct · Interface v18</footer>
   </div>
 
@@ -448,6 +516,41 @@
     const MIN_DEPOSIT_USD = 5;
     const MIN_DEPOSIT_CDF = MIN_DEPOSIT_USD * CDF_PER_USD;
     const AFFILIATE_RATE = 0.10;
+
+    // ENCARTS SPONSORISÉS DIRECTS (remplace les liens/textes par ceux de tes partenaires)
+    const SPONSOR_BANNERS = {
+      top: {
+        title: "Annoncez ici — Espace Sponsor SMS Direct",
+        subtitle: "Touchez des utilisateurs actifs Mobile Money & Crypto chaque jour.",
+        cta: "Nous contacter",
+        url: "https://numbinday.blogspot.com"
+      },
+      middle: {
+        title: "Numbinday Actu — Actualités Crypto & Tech",
+        subtitle: "Suivez l'actualité crypto, économie et opportunités en ligne.",
+        cta: "Découvrir",
+        url: "https://numbinday.blogspot.com"
+      },
+      bottom: {
+        title: "Devenez partenaire SMS Direct",
+        subtitle: "Bannière fixe mensuelle (10 à 50 USD / mois) sans intermédiaire.",
+        cta: "Réserver",
+        url: "https://numbinday.blogspot.com"
+      }
+    };
+
+    function renderSponsorBanners() {
+      ["top", "middle", "bottom"].forEach((slot) => {
+        const el = document.getElementById(`sponsor-${slot}`);
+        const cfg = SPONSOR_BANNERS[slot];
+        if (!el || !cfg || !cfg.url) return;
+        el.innerHTML =
+          `<a class="sponsor-card" href="${cfg.url}" target="_blank" rel="noopener noreferrer">` +
+          `<div><strong>${cfg.title}</strong><span>${cfg.subtitle}</span></div>` +
+          `<span class="sponsor-cta">${cfg.cta}</span>` +
+          `</a>`;
+      });
+    }
 
     const DURATION_MULTIPLIERS = {
       activation_15m: 1,
@@ -1057,6 +1160,7 @@
 
     async function boot() {
       try {
+        renderSponsorBanners();
         setLanguage(currentLang);
         filterCountries();
         populatePaymentCountries();
