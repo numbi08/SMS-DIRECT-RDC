@@ -45,6 +45,19 @@
       flex-wrap: wrap;
     }
     .hero-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand-logo-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 3px;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.35);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-logo-box svg { width: 100%; height: 100%; display: block; }
     .lang-box {
       display: flex;
       align-items: center;
@@ -199,6 +212,7 @@
     button.blue:hover { background: var(--blue-dark); }
     button.amber { background: var(--amber); }
     button.secondary { background: var(--slate); }
+    button.small-btn { width: auto; margin-top: 0; padding: 6px 12px; font-size: 12.5px; background: var(--slate); }
     button.copy-btn { width: auto; margin-top: 8px; padding: 7px 12px; font-size: 13px; background: #0f172a; }
     .status {
       margin-top: 14px;
@@ -233,6 +247,16 @@
     th { background: var(--soft); font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.03em; }
     tr:last-child td { border-bottom: none; }
     .order-item { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; background: var(--soft); font-size: 13.5px; line-height: 1.5; }
+    .sms-code-box {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
     .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #fef3c7; color: #92400e; margin-left: 6px; }
     .badge.ok { background: #d1fae5; color: #065f46; }
     .hidden { display: none !important; }
@@ -244,13 +268,31 @@
     <header class="hero">
       <div class="hero-top">
         <div class="hero-brand">
-          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-            <rect width="44" height="44" rx="12" fill="#22C55E" fill-opacity="0.18"/>
-            <path d="M11 14.5C11 12.567 12.567 11 14.5 11H29.5C31.433 11 33 12.567 33 14.5V25.5C33 27.433 31.433 29 29.5 29H19.5L13.5 34V29H14.5C12.567 29 11 27.433 11 25.5V14.5Z" stroke="#4ADE80" stroke-width="2.4" stroke-linejoin="round"/>
-            <circle cx="18" cy="20" r="1.6" fill="#FFFFFF"/>
-            <circle cx="22" cy="20" r="1.6" fill="#FFFFFF"/>
-            <circle cx="26" cy="20" r="1.6" fill="#FFFFFF"/>
-          </svg>
+          <!-- LOGO OFFICIEL ORIGINAL (CHIFFRE 3 AU MILIEU) -->
+          <div class="brand-logo-box" title="Logo officiel 3">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo officiel avec chiffre 3">
+              <defs>
+                <linearGradient id="logoGrad3" x1="12" y1="10" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0f172a"/>
+                  <stop offset="55%" stop-color="#1d4ed8"/>
+                  <stop offset="100%" stop-color="#16a34a"/>
+                </linearGradient>
+                <linearGradient id="ringAccent3" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#4ade80"/>
+                  <stop offset="100%" stop-color="#38bdf8"/>
+                </linearGradient>
+              </defs>
+              <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#logoGrad3)"/>
+              <!-- Anneau géométrique + 3 arcs de signal -->
+              <circle cx="60" cy="60" r="40" stroke="url(#ringAccent3)" stroke-width="4.5" stroke-dasharray="195 28" stroke-linecap="round"/>
+              <path d="M92 24C98 30 102 38 104 46" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>
+              <path d="M16 74C18 82 22 90 28 96" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+              <!-- Chiffre 3 stylisé au centre -->
+              <path d="M41 37H76L58 56C71 57 80 65 80 77C80 90 69 97 54 97C44 97 37 93 33 87L42 79C45 83 49 85 55 85C62 85 66 81 66 76C66 70 61 66 52 66H47L61 50H41V37Z" fill="#ffffff"/>
+              <!-- Point d'ancrage bas -->
+              <circle cx="60" cy="107" r="3.5" fill="#4ade80"/>
+            </svg>
+          </div>
           <div>
             <h1>SMS Direct</h1>
             <p data-i18n="tagline">Numéros virtuels mondiaux · Airtel Money, M-Pesa &amp; USD</p>
@@ -265,7 +307,7 @@
           </select>
         </div>
       </div>
-      <div id="statusBox" class="status">Initialisation (v18)...</div>
+      <div id="statusBox" class="status">Initialisation (v19)...</div>
     </header>
 
     <section class="card" id="authCard">
@@ -327,10 +369,9 @@
         </div>
       </section>
 
-      <!-- EMPLACEMENT PUBLICITAIRE 1 : HAUT (SOUS MON COMPTE) -->
+      <!-- EMPLACEMENT PUBLICITAIRE 1 : HAUT -->
       <section class="ad-slot" id="ad-slot-top" aria-label="Publicité">
         <div class="ad-label">Publicité / Sponsor</div>
-        <!-- COLLE TON CODE ADSTERRA / MONETAG / ADSENSE (TOP) ICI -->
         <div id="sponsor-top" style="width:100%;"></div>
       </section>
 
@@ -340,6 +381,7 @@
           <span class="chip-count">10% / commande</span>
         </div>
         <p class="muted">Partage ton lien d'invitation pour gagner une commission sur les recharges et commandes de tes filleuls.</p>
+        <div id="referredByBanner" class="muted hidden" style="margin-bottom:8px;"></div>
         <div class="grid-2">
           <div>
             <label for="referralCodeInput">Code parrain</label>
@@ -448,14 +490,17 @@
       </section>
 
       <section class="card">
-        <div class="section-head"><h2 class="section-title" data-i18n="ordersTitle">2. Mes numéros / commandes</h2></div>
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="ordersTitle">2. Mes numéros / commandes</h2>
+          <button type="button" class="small-btn" onclick="loadMyOrders()">Actualiser</button>
+        </div>
+        <div id="autoPollInfo" class="muted" style="margin-bottom:6px;">Vérification automatique des codes SMS toutes les 10s.</div>
         <div id="ordersList" class="muted">Aucune commande pour le moment.</div>
       </section>
 
-      <!-- EMPLACEMENT PUBLICITAIRE 2 : MILIEU (ENTRE COMMANDES ET RECHARGE) -->
+      <!-- EMPLACEMENT PUBLICITAIRE 2 : MILIEU -->
       <section class="ad-slot" id="ad-slot-middle" aria-label="Publicité">
         <div class="ad-label">Publicité / Sponsor</div>
-        <!-- COLLE TON CODE ADSTERRA / MONETAG / ADSENSE (MIDDLE) ICI -->
         <div id="sponsor-middle" style="width:100%;"></div>
       </section>
 
@@ -502,11 +547,10 @@
     <!-- EMPLACEMENT PUBLICITAIRE 3 : BAS DE PAGE -->
     <section class="ad-slot" id="ad-slot-bottom" aria-label="Publicité">
       <div class="ad-label">Publicité / Partenaire</div>
-      <!-- COLLE TON CODE ADSTERRA / MONETAG / ADSENSE (BOTTOM) ICI -->
       <div id="sponsor-bottom" style="width:100%;"></div>
     </section>
 
-    <footer>SMS Direct · Interface v18</footer>
+    <footer>SMS Direct · Interface v19</footer>
   </div>
 
   <script>
@@ -516,8 +560,8 @@
     const MIN_DEPOSIT_USD = 5;
     const MIN_DEPOSIT_CDF = MIN_DEPOSIT_USD * CDF_PER_USD;
     const AFFILIATE_RATE = 0.10;
+    const POLL_INTERVAL_MS = 10000;
 
-    // ENCARTS SPONSORISÉS DIRECTS (remplace les liens/textes par ceux de tes partenaires)
     const SPONSOR_BANNERS = {
       top: {
         title: "Annoncez ici — Espace Sponsor SMS Direct",
@@ -552,11 +596,7 @@
       });
     }
 
-    const DURATION_MULTIPLIERS = {
-      activation_15m: 1,
-      rental_7d: 1.5,
-      rental_30d: 2
-    };
+    const DURATION_MULTIPLIERS = { activation_15m: 1, rental_7d: 1.5, rental_30d: 2 };
 
     const I18N = {
       fr: {
@@ -592,15 +632,15 @@
         logoutBtn: "Se déconnecter",
         copyBtn: "Copier le destinataire",
         connected: "Connecté : ",
-        ready: "Prêt (v18). Connectez-vous avec Google.",
+        ready: "Prêt (v19). Connectez-vous avec Google.",
         loggedOut: "Déconnecté.",
         countryLbl: "Pays",
         serviceLbl: "Service",
         channelLbl: "Canal",
         recipientLbl: "Destinataire",
         amountLbl: "Montant",
-        orderSaved: "Commande enregistrée.",
-        depositSaved: "Demande envoyée."
+        orderSaved: "Commande enregistrée. Vérification automatique activée.",
+        depositSaved: "Demande envoyée. En attente de validation."
       },
       en: {
         dir: "ltr",
@@ -635,15 +675,15 @@
         logoutBtn: "Sign out",
         copyBtn: "Copy recipient",
         connected: "Signed in: ",
-        ready: "Ready (v18). Sign in with Google.",
+        ready: "Ready (v19). Sign in with Google.",
         loggedOut: "Signed out.",
         countryLbl: "Country",
         serviceLbl: "Service",
         channelLbl: "Channel",
         recipientLbl: "Recipient",
         amountLbl: "Amount",
-        orderSaved: "Order saved.",
-        depositSaved: "Request submitted."
+        orderSaved: "Order saved. Auto-check enabled.",
+        depositSaved: "Request submitted. Awaiting validation."
       }
     };
 
@@ -762,6 +802,7 @@
     try { currentLang = localStorage.getItem("sms_direct_lang") || "fr"; } catch (_) {}
     let currentSession = null;
     let pendingAvatarDataUrl = "";
+    let pollTimerId = null;
 
     const sb = (window.supabase && typeof window.supabase.createClient === "function")
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -772,6 +813,23 @@
     function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key; }
     function norm(str) { return (str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
     function safePlaceholder(id, value) { const el = document.getElementById(id); if (el) el.placeholder = value; }
+
+    function getReferredByCode() {
+      try { return localStorage.getItem("sms_direct_ref_by") || ""; } catch (_) { return ""; }
+    }
+
+    function captureReferralFromUrl() {
+      const refParam = new URLSearchParams(window.location.search).get("ref");
+      if (refParam) {
+        try { localStorage.setItem("sms_direct_ref_by", refParam.trim().toUpperCase()); } catch (_) {}
+      }
+      const refBy = getReferredByCode();
+      const banner = document.getElementById("referredByBanner");
+      if (banner && refBy) {
+        banner.textContent = `Invité par le code parrain : ${refBy}`;
+        banner.classList.remove("hidden");
+      }
+    }
 
     function getInitials(label) {
       const parts = String(label || "U").trim().split(/\s+/).filter(Boolean);
@@ -981,6 +1039,20 @@
       if (prev && [...paySelect.options].some((o) => o.value === prev)) paySelect.value = prev;
     }
 
+    function startAutoPolling() {
+      stopAutoPolling();
+      pollTimerId = setInterval(() => {
+        if (currentSession) loadMyOrders();
+      }, POLL_INTERVAL_MS);
+    }
+
+    function stopAutoPolling() {
+      if (pollTimerId) {
+        clearInterval(pollTimerId);
+        pollTimerId = null;
+      }
+    }
+
     function showDashboard(session) {
       currentSession = session;
       document.getElementById("authCard").classList.add("hidden");
@@ -992,10 +1064,12 @@
       syncDepositDefaults();
       updatePaymentBox();
       loadMyOrders();
+      startAutoPolling();
     }
 
     function showLogin(message = "", isError = false) {
       currentSession = null;
+      stopAutoPolling();
       document.getElementById("appCard").classList.add("hidden");
       document.getElementById("authCard").classList.remove("hidden");
       setStatus(message || t("ready"), isError);
@@ -1037,7 +1111,7 @@
       const txRef = document.getElementById("orderTxRefInput").value.trim();
       const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
       const price = getCountryPrice(country, duration);
-      if (method !== "balance" && !txRef) return (msg.innerHTML = `<div class="status light error">ID</div>`);
+      if (method !== "balance" && !txRef) return (msg.innerHTML = `<div class="status light error">Entrez l'ID de paiement ou le TxHash.</div>`);
 
       const { error } = await sb.from("orders").insert({
         user_id: currentSession.user.id,
@@ -1049,6 +1123,7 @@
         amount_paid: ch.currency === "CDF" ? price.cdf : price.usd,
         tx_reference: txRef || "BALANCE",
         price_usdt: price.usd,
+        referred_by: getReferredByCode() || null,
         status: "pending"
       });
       if (error) msg.innerHTML = `<div class="status light error">${error.message}</div>`;
@@ -1067,7 +1142,9 @@
       if (!data || !data.length) return (list.innerHTML = `<span class="muted">${t("noOrders")}</span>`);
       list.innerHTML = data.map((o) => {
         const badge = o.status === "completed" ? "badge ok" : "badge";
-        return `<div class="order-item"><strong>${COUNTRY_LABELS[o.country] || o.country} — ${o.service || ""}</strong><span class="${badge}">${o.status || "pending"}</span><br>${o.amount_paid || o.price_usdt} ${o.currency || "USD"} · ${o.tx_reference || "—"}<br><strong>${o.phone_number || "..."}</strong> · <strong>${o.sms_code || "..."}</strong></div>`;
+        const phoneHtml = o.phone_number ? `<strong>Numéro :</strong> ${o.phone_number}` : `<span class="muted">Numéro en attente…</span>`;
+        const codeHtml = o.sms_code ? `<div class="sms-code-box">Code SMS : ${o.sms_code}</div>` : `<span class="muted"> · Code SMS en attente…</span>`;
+        return `<div class="order-item"><strong>${COUNTRY_LABELS[o.country] || o.country} — ${o.service || ""}</strong><span class="${badge}">${o.status || "pending"}</span><br>${o.amount_paid || o.price_usdt} ${o.currency || "USD"} · ${o.tx_reference || "—"}<br>${phoneHtml}${codeHtml}</div>`;
       }).join("");
     }
 
@@ -1099,6 +1176,7 @@
     }
 
     async function signOutUser() {
+      stopAutoPolling();
       if (sb) await sb.auth.signOut();
       showLogin(t("loggedOut"));
     }
@@ -1111,9 +1189,9 @@
       const amount = Number(document.getElementById("depositAmountInput").value || 0);
       const ref = document.getElementById("txReferenceInput").value.trim();
       const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
-      if (amount <= 0 || !ref) return (msg.innerHTML = `<div class="status light error">ID</div>`);
-      if (ch.currency === "USD" && amount < MIN_DEPOSIT_USD) return (msg.innerHTML = `<div class="status light error">${MIN_DEPOSIT_USD} USD</div>`);
-      if (ch.currency === "CDF" && amount < MIN_DEPOSIT_CDF) return (msg.innerHTML = `<div class="status light error">${MIN_DEPOSIT_CDF} CDF</div>`);
+      if (amount <= 0 || !ref) return (msg.innerHTML = `<div class="status light error">Entrez l'ID de transaction.</div>`);
+      if (ch.currency === "USD" && amount < MIN_DEPOSIT_USD) return (msg.innerHTML = `<div class="status light error">${MIN_DEPOSIT_USD} USD minimum.</div>`);
+      if (ch.currency === "CDF" && amount < MIN_DEPOSIT_CDF) return (msg.innerHTML = `<div class="status light error">${MIN_DEPOSIT_CDF} CDF minimum.</div>`);
 
       try {
         const res = await fetch("/api/deposits", {
@@ -1126,7 +1204,8 @@
             method,
             currency: ch.currency,
             amount,
-            tx_reference: ref
+            tx_reference: ref,
+            referred_by: getReferredByCode() || null
           })
         });
         const body = await res.json().catch(() => ({}));
@@ -1160,6 +1239,7 @@
 
     async function boot() {
       try {
+        captureReferralFromUrl();
         renderSponsorBanners();
         setLanguage(currentLang);
         filterCountries();
@@ -1192,3 +1272,7 @@
   </script>
 </body>
 </html>
+
+      
+      
+    
