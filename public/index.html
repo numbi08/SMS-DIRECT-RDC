@@ -193,7 +193,7 @@
           </select>
         </div>
       </div>
-      <div id="statusBox" class="status">Initialisation (v13)...</div>
+      <div id="statusBox" class="status">Initialisation (v14)...</div>
     </header>
 
     <section class="card" id="authCard">
@@ -250,15 +250,27 @@
           </div>
         </div>
 
-        <label for="orderPaymentSelect" data-i18n="orderPayMethod">Moyen de paiement</label>
-        <select id="orderPaymentSelect" onchange="updateOrderPreview()">
-          <option value="airtel_cd">Airtel Money RDC (+243992964774)</option>
-          <option value="mpesa_cd">M-Pesa RDC</option>
-          <option value="usdt_trc20">USDT – Tron (TRC20)</option>
-          <option value="usdt_bep20">USDT – BNB Smart Chain (BEP20)</option>
-          <option value="usdt_solana">USDT – Solana</option>
-          <option value="balance">Solde interne du compte</option>
-        </select>
+        <div class="grid-2">
+          <div>
+            <label for="durationSelect">Durée / Formule</label>
+            <select id="durationSelect" onchange="updateOrderPreview()">
+              <option value="activation_15m">Activation SMS (15–20 min)</option>
+              <option value="rental_7d">Location 7 jours (+50%)</option>
+              <option value="rental_30d">Location 30 jours (+100%)</option>
+            </select>
+          </div>
+          <div>
+            <label for="orderPaymentSelect" data-i18n="orderPayMethod">Moyen de paiement</label>
+            <select id="orderPaymentSelect" onchange="updateOrderPreview()">
+              <option value="airtel_cd">Airtel Money RDC (+243992964774)</option>
+              <option value="mpesa_cd">M-Pesa RDC</option>
+              <option value="usdt_trc20">USDT – Tron (TRC20)</option>
+              <option value="usdt_bep20">USDT – BNB Smart Chain (BEP20)</option>
+              <option value="usdt_solana">USDT – Solana</option>
+              <option value="balance">Solde interne du compte</option>
+            </select>
+          </div>
+        </div>
 
         <div id="orderPreviewBox" class="box"></div>
 
@@ -276,20 +288,20 @@
               <tr>
                 <td><span class="tier-badge vip">Prioritaire</span></td>
                 <td>USA, Canada, Australie, Norvège, France, Dubaï, Belgique, Suisse, Afrique du Sud</td>
-                <td><strong>10.00 – 15.00 USD</strong></td>
-                <td>25 000 – 37 500 CDF</td>
+                <td><strong>10.00 – 12.00 USD</strong></td>
+                <td>25 000 – 30 000 CDF</td>
               </tr>
               <tr>
                 <td><span class="tier-badge">Standard</span></td>
                 <td>Russie, Chine, Brésil, Nouvelle-Zélande, Japon, Corée du Sud, Singapour, Qatar</td>
-                <td><strong>5.00 – 8.00 USD</strong></td>
-                <td>12 500 – 20 000 CDF</td>
+                <td><strong>5.00 USD</strong></td>
+                <td>12 500 CDF</td>
               </tr>
               <tr>
                 <td><span class="tier-badge eco">Éco (&lt; 5$)</span></td>
                 <td>RD Congo, Nigeria, Kenya, Inde, Pakistan, Vietnam, Indonésie, Philippines</td>
-                <td><strong>2.50 – 4.50 USD</strong></td>
-                <td>6 250 – 11 250 CDF</td>
+                <td><strong>3.00 – 4.50 USD</strong></td>
+                <td>7 500 – 11 250 CDF</td>
               </tr>
             </tbody>
           </table>
@@ -312,14 +324,7 @@
         <div class="grid-2">
           <div>
             <label for="userCountrySelect" data-i18n="payCountryLabel">Pays de paiement</label>
-            <select id="userCountrySelect">
-              <option value="CD" selected>RD Congo (+243)</option>
-              <option value="BJ">Bénin (+229)</option>
-              <option value="NG">Nigeria (+234)</option>
-              <option value="CI">Côte d'Ivoire (+225)</option>
-              <option value="CM">Cameroun (+237)</option>
-              <option value="FR">France (+33)</option>
-            </select>
+            <select id="userCountrySelect"></select>
           </div>
           <div>
             <label for="paymentMethodSelect" data-i18n="payMethodLabel">Mode de paiement</label>
@@ -354,7 +359,7 @@
       </section>
     </main>
 
-    <footer>SMS Direct · Interface v13</footer>
+    <footer>SMS Direct · Interface v14</footer>
   </div>
 
   <script>
@@ -363,6 +368,12 @@
     const CDF_PER_USD = 2500;
     const MIN_DEPOSIT_USD = 5;
     const MIN_DEPOSIT_CDF = MIN_DEPOSIT_USD * CDF_PER_USD;
+
+    const DURATION_MULTIPLIERS = {
+      activation_15m: 1,
+      rental_7d: 1.5,
+      rental_30d: 2
+    };
 
     const I18N = {
       fr: {
@@ -398,7 +409,7 @@
         logoutBtn: "Se déconnecter",
         copyBtn: "Copier le destinataire",
         connected: "Connecté : ",
-        ready: "Prêt (v13). Connectez-vous avec Google.",
+        ready: "Prêt (v14). Connectez-vous avec Google.",
         loggedOut: "Déconnecté.",
         countryLbl: "Pays",
         serviceLbl: "Service",
@@ -441,7 +452,7 @@
         logoutBtn: "Sign out",
         copyBtn: "Copy recipient",
         connected: "Signed in: ",
-        ready: "Ready (v13). Sign in with Google.",
+        ready: "Ready (v14). Sign in with Google.",
         loggedOut: "Signed out.",
         countryLbl: "Country",
         serviceLbl: "Service",
@@ -525,17 +536,19 @@
       TOTAL_COUNTRIES += 1;
     }));
 
-    function getCountryPrice(code) {
+    function getCountryPrice(code, duration = "activation_15m") {
+      const mult = DURATION_MULTIPLIERS[duration] || 1;
+      let baseUsd = 5.00;
+      let tier = "std";
       if (ECO_ASIA_AFRICA_PRICES[code]) {
-        const usd = ECO_ASIA_AFRICA_PRICES[code].usd;
-        return { usd, cdf: Math.round(usd * CDF_PER_USD), tier: "eco" };
+        baseUsd = ECO_ASIA_AFRICA_PRICES[code].usd;
+        tier = "eco";
+      } else if (PRIORITY_WEST_AND_ZA.has(code)) {
+        baseUsd = (code === "CH" || code === "NO" || code === "AE") ? 12.00 : 10.00;
+        tier = "vip";
       }
-      if (PRIORITY_WEST_AND_ZA.has(code)) {
-        const usd = (code === "CH" || code === "NO" || code === "AE") ? 12.00 : 10.00;
-        return { usd, cdf: Math.round(usd * CDF_PER_USD), tier: "vip" };
-      }
-      const usd = 5.00;
-      return { usd, cdf: Math.round(usd * CDF_PER_USD), tier: "std" };
+      const usd = Number((baseUsd * mult).toFixed(2));
+      return { usd, cdf: Math.round(usd * CDF_PER_USD), tier };
     }
 
     const PAYMENT_CHANNELS = {
@@ -619,6 +632,19 @@
       updateOrderPreview();
     }
 
+    function populatePaymentCountries() {
+      const paySelect = document.getElementById("userCountrySelect");
+      if (!paySelect) return;
+      const prev = paySelect.value;
+      paySelect.innerHTML = COUNTRY_GROUPS.map((group) => {
+        const opts = group.countries
+          .map((c) => `<option value="${c.code}"${c.code === "CD" ? " selected" : ""}>${c.name}</option>`)
+          .join("");
+        return `<optgroup label="${group.label}">${opts}</optgroup>`;
+      }).join("");
+      if (prev && [...paySelect.options].some((o) => o.value === prev)) paySelect.value = prev;
+    }
+
     function showDashboard(session) {
       currentSession = session;
       document.getElementById("authCard").classList.add("hidden");
@@ -626,6 +652,7 @@
       document.getElementById("userEmail").textContent = (session && session.user && (session.user.email || session.user.id)) || "--";
       setStatus(t("connected") + ((session && session.user && session.user.email) || ""));
       filterCountries();
+      populatePaymentCountries();
       syncDepositDefaults();
       updatePaymentBox();
       loadMyOrders();
@@ -641,19 +668,23 @@
     function updateOrderPreview() {
       const countryEl = document.getElementById("numberCountrySelect");
       const serviceEl = document.getElementById("serviceSelect");
+      const durationEl = document.getElementById("durationSelect");
       const methodEl = document.getElementById("orderPaymentSelect");
       const box = document.getElementById("orderPreviewBox");
       if (!countryEl || !serviceEl || !methodEl || !box) return;
 
       const country = countryEl.value;
       const serviceLabel = serviceEl.options[serviceEl.selectedIndex].text;
+      const duration = durationEl ? durationEl.value : "activation_15m";
+      const durationLabel = durationEl ? durationEl.options[durationEl.selectedIndex].text : "";
       const method = methodEl.value;
       const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
-      const price = getCountryPrice(country);
+      const price = getCountryPrice(country, duration);
       const canCopy = ch.account.startsWith("0x") || ch.account.startsWith("T") || ch.account.startsWith("H") || ch.account.startsWith("+");
 
       box.innerHTML =
         `<strong>${t("countryLbl")} :</strong> ${COUNTRY_LABELS[country] || country} · <strong>${t("serviceLbl")} :</strong> ${serviceLabel}<br>` +
+        `<strong>Durée :</strong> ${durationLabel}<br>` +
         `<span class="price-pill">${price.usd.toFixed(2)} USD · ${price.cdf.toLocaleString("fr-FR")} CDF</span><br><br>` +
         `<strong>${t("channelLbl")} :</strong> ${ch.label}<br>` +
         `<strong>${t("recipientLbl")} :</strong> ${ch.account}` +
@@ -665,17 +696,18 @@
       if (!sb || !currentSession) return (msg.innerHTML = `<div class="status light error">Session</div>`);
       const country = document.getElementById("numberCountrySelect").value;
       const service = document.getElementById("serviceSelect").value;
+      const duration = document.getElementById("durationSelect") ? document.getElementById("durationSelect").value : "activation_15m";
       const method = document.getElementById("orderPaymentSelect").value;
       const txRef = document.getElementById("orderTxRefInput").value.trim();
       const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
-      const price = getCountryPrice(country);
+      const price = getCountryPrice(country, duration);
       if (method !== "balance" && !txRef) return (msg.innerHTML = `<div class="status light error">ID</div>`);
 
       const { error } = await sb.from("orders").insert({
         user_id: currentSession.user.id,
         email: currentSession.user.email,
         country,
-        service,
+        service: `${service} (${duration})`,
         payment_method: method,
         currency: ch.currency,
         amount_paid: ch.currency === "CDF" ? price.cdf : price.usd,
@@ -794,6 +826,7 @@
       try {
         setLanguage(currentLang);
         filterCountries();
+        populatePaymentCountries();
         syncDepositDefaults();
         updatePaymentBox();
 
