@@ -16,6 +16,7 @@
       --green-dark: #15803d;
       --blue: #2563eb;
       --blue-dark: #1d4ed8;
+      --amber: #d97706;
       --slate: #334155;
       --soft: #f8fafc;
     }
@@ -27,7 +28,7 @@
       background: var(--bg);
       color: var(--text);
     }
-    .wrap { max-width: 820px; margin: 0 auto; }
+    .wrap { max-width: 840px; margin: 0 auto; }
     .hero {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #ffffff;
@@ -85,8 +86,8 @@
       border: 1px solid var(--border);
     }
     .avatar-wrap {
-      width: 52px;
-      height: 52px;
+      width: 56px;
+      height: 56px;
       border-radius: 999px;
       overflow: hidden;
       border: 2px solid var(--border);
@@ -99,17 +100,12 @@
       font-size: 18px;
       flex-shrink: 0;
     }
-    .avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .profile-name { font-weight: 700; font-size: 16px; color: var(--text); }
     .profile-sub { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; margin-top: 2px; }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 12px;
       margin-top: 10px;
     }
@@ -125,6 +121,7 @@
     .section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .section-title { margin: 0; font-size: 17px; }
     .chip-count { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; }
+    .chip-gold { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
     label { display: block; margin-top: 12px; margin-bottom: 5px; font-weight: 600; font-size: 13.5px; color: #1e293b; }
     select, input {
@@ -153,6 +150,7 @@
     button:hover { background: var(--green-dark); }
     button.blue { background: var(--blue); }
     button.blue:hover { background: var(--blue-dark); }
+    button.amber { background: var(--amber); }
     button.secondary { background: var(--slate); }
     button.copy-btn { width: auto; margin-top: 8px; padding: 7px 12px; font-size: 13px; background: #0f172a; }
     .status {
@@ -217,16 +215,10 @@
           <select id="langSelect" onchange="setLanguage(this.value)">
             <option value="fr">Français</option>
             <option value="en">English</option>
-            <option value="sw">Kiswahili</option>
-            <option value="ln">Lingála</option>
-            <option value="ar">العربية</option>
-            <option value="zh">中文</option>
-            <option value="pt">Português</option>
-            <option value="es">Español</option>
           </select>
         </div>
       </div>
-      <div id="statusBox" class="status">Initialisation (v17)...</div>
+      <div id="statusBox" class="status">Initialisation (v18)...</div>
     </header>
 
     <section class="card" id="authCard">
@@ -237,7 +229,11 @@
 
     <main class="hidden" id="appCard">
       <section class="card">
-        <div class="section-head"><h2 class="section-title" data-i18n="accountTitle">Mon compte</h2></div>
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="accountTitle">Mon compte</h2>
+          <span class="chip-gold" id="accountTierBadge">Créateur / Standard</span>
+        </div>
+
         <div class="profile-row">
           <div class="avatar-wrap">
             <img id="userAvatar" class="hidden" src="" alt="Photo de profil" referrerpolicy="no-referrer" />
@@ -248,6 +244,7 @@
             <div class="profile-sub" id="userEmailSub">--</div>
           </div>
         </div>
+
         <div class="stats">
           <div class="stat">
             <div class="stat-label" data-i18n="userLabel">Utilisateur</div>
@@ -261,7 +258,46 @@
             <div class="stat-label" data-i18n="balanceCdfLabel">Solde CDF</div>
             <div class="stat-val"><span id="userBalanceCdf">0</span> CDF</div>
           </div>
+          <div class="stat">
+            <div class="stat-label">Commission affilié</div>
+            <div class="stat-val"><span id="affiliateRate">10%</span></div>
+          </div>
         </div>
+
+        <div class="box" style="margin-top:12px;">
+          <div class="grid-2">
+            <div>
+              <label for="profileNameInput" style="margin-top:0;">Nom affiché</label>
+              <input id="profileNameInput" type="text" placeholder="Ex. Numbi nday" />
+            </div>
+            <div>
+              <label for="profileAvatarInput" style="margin-top:0;">Téléverser une photo</label>
+              <input id="profileAvatarInput" type="file" accept="image/*" onchange="handleAvatarFile(this)" />
+            </div>
+          </div>
+          <button type="button" class="blue" onclick="saveProfileInfo()">Enregistrer le profil</button>
+          <div id="profileMsg" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Monétisation &amp; Parrainage</h2>
+          <span class="chip-count">10% / commande</span>
+        </div>
+        <p class="muted">Partage ton lien d'invitation pour gagner une commission sur les recharges et commandes de tes filleuls.</p>
+        <div class="grid-2">
+          <div>
+            <label for="referralCodeInput">Code parrain</label>
+            <input id="referralCodeInput" type="text" readonly />
+          </div>
+          <div>
+            <label for="referralLinkInput">Lien d'invitation</label>
+            <input id="referralLinkInput" type="text" readonly />
+          </div>
+        </div>
+        <button type="button" class="amber" onclick="copyReferralLink()">Copier mon lien de monétisation</button>
+        <div id="referralMsg" style="margin-top:8px;"></div>
       </section>
 
       <section class="card">
@@ -402,7 +438,7 @@
       </section>
     </main>
 
-    <footer>SMS Direct · Interface v17</footer>
+    <footer>SMS Direct · Interface v18</footer>
   </div>
 
   <script>
@@ -411,6 +447,7 @@
     const CDF_PER_USD = 2500;
     const MIN_DEPOSIT_USD = 5;
     const MIN_DEPOSIT_CDF = MIN_DEPOSIT_USD * CDF_PER_USD;
+    const AFFILIATE_RATE = 0.10;
 
     const DURATION_MULTIPLIERS = {
       activation_15m: 1,
@@ -452,7 +489,7 @@
         logoutBtn: "Se déconnecter",
         copyBtn: "Copier le destinataire",
         connected: "Connecté : ",
-        ready: "Prêt (v17). Connectez-vous avec Google.",
+        ready: "Prêt (v18). Connectez-vous avec Google.",
         loggedOut: "Déconnecté.",
         countryLbl: "Pays",
         serviceLbl: "Service",
@@ -495,7 +532,7 @@
         logoutBtn: "Sign out",
         copyBtn: "Copy recipient",
         connected: "Signed in: ",
-        ready: "Ready (v17). Sign in with Google.",
+        ready: "Ready (v18). Sign in with Google.",
         loggedOut: "Signed out.",
         countryLbl: "Country",
         serviceLbl: "Service",
@@ -603,16 +640,10 @@
     function getCountryPrice(code, duration = "activation_15m") {
       const mult = DURATION_MULTIPLIERS[duration] || 1;
       let baseUsd = 5.00;
-      let tier = "std";
-      if (ECO_PRICES[code]) {
-        baseUsd = ECO_PRICES[code];
-        tier = "eco";
-      } else if (PRIORITY_WEST_AND_ZA.has(code)) {
-        baseUsd = (code === "CH" || code === "NO" || code === "AE") ? 12.00 : 10.00;
-        tier = "vip";
-      }
+      if (ECO_PRICES[code]) baseUsd = ECO_PRICES[code];
+      else if (PRIORITY_WEST_AND_ZA.has(code)) baseUsd = (code === "CH" || code === "NO" || code === "AE") ? 12.00 : 10.00;
       const usd = Number((baseUsd * mult).toFixed(2));
-      return { usd, cdf: Math.round(usd * CDF_PER_USD), tier };
+      return { usd, cdf: Math.round(usd * CDF_PER_USD) };
     }
 
     const PAYMENT_CHANNELS = {
@@ -627,6 +658,7 @@
     let currentLang = "fr";
     try { currentLang = localStorage.getItem("sms_direct_lang") || "fr"; } catch (_) {}
     let currentSession = null;
+    let pendingAvatarDataUrl = "";
 
     const sb = (window.supabase && typeof window.supabase.createClient === "function")
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -644,34 +676,39 @@
       return (parts[0] ? parts[0].slice(0, 2) : "U").toUpperCase();
     }
 
+    function readLocalProfile(userId) {
+      if (!userId) return null;
+      try {
+        const raw = localStorage.getItem(`sms_direct_profile_${userId}`);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
     function renderUserProfile(session) {
       const user = (session && session.user) || {};
       const meta = user.user_metadata || {};
+      const localProf = readLocalProfile(user.id) || {};
       const email = user.email || "--";
-      const fullName = meta.full_name || meta.name || (email !== "--" ? email.split("@")[0] : "Utilisateur");
-      const avatarUrl = meta.avatar_url || meta.picture || "";
+      const fullName = localProf.full_name || meta.full_name || meta.name || (email !== "--" ? email.split("@")[0] : "Utilisateur");
+      const avatarUrl = pendingAvatarDataUrl || localProf.avatar_url || meta.avatar_url || meta.picture || "";
 
       const nameEl = document.getElementById("userFullName");
       const subEl = document.getElementById("userEmailSub");
       const emailEl = document.getElementById("userEmail");
+      const inputEl = document.getElementById("profileNameInput");
       const avatarEl = document.getElementById("userAvatar");
       const initialsEl = document.getElementById("userInitials");
 
       if (nameEl) nameEl.textContent = fullName;
       if (subEl) subEl.textContent = email;
       if (emailEl) emailEl.textContent = email;
+      if (inputEl && document.activeElement !== inputEl) inputEl.value = fullName;
       if (initialsEl) initialsEl.textContent = getInitials(fullName);
 
       if (avatarEl) {
         if (avatarUrl) {
-          avatarEl.onload = () => {
-            avatarEl.classList.remove("hidden");
-            if (initialsEl) initialsEl.classList.add("hidden");
-          };
-          avatarEl.onerror = () => {
-            avatarEl.classList.add("hidden");
-            if (initialsEl) initialsEl.classList.remove("hidden");
-          };
+          avatarEl.onload = () => { avatarEl.classList.remove("hidden"); if (initialsEl) initialsEl.classList.add("hidden"); };
+          avatarEl.onerror = () => { avatarEl.classList.add("hidden"); if (initialsEl) initialsEl.classList.remove("hidden"); };
           avatarEl.src = avatarUrl;
         } else {
           avatarEl.removeAttribute("src");
@@ -679,6 +716,95 @@
           if (initialsEl) initialsEl.classList.remove("hidden");
         }
       }
+
+      const refCode = "SMS-" + String(user.id || "USER").replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase();
+      const refCodeEl = document.getElementById("referralCodeInput");
+      const refLinkEl = document.getElementById("referralLinkInput");
+      if (refCodeEl) refCodeEl.value = refCode;
+      if (refLinkEl) refLinkEl.value = `${window.location.origin}/?ref=${encodeURIComponent(refCode)}`;
+      const rateEl = document.getElementById("affiliateRate");
+      if (rateEl) rateEl.textContent = `${Math.round(AFFILIATE_RATE * 100)}%`;
+    }
+
+    function readImageAsDataUrl(file, maxSize = 256) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAvatarFile(input) {
+      const msg = document.getElementById("profileMsg");
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      try {
+        pendingAvatarDataUrl = await readImageAsDataUrl(file, 256);
+        renderUserProfile(currentSession);
+        if (msg) msg.innerHTML = `<div class="status light">Aperçu prêt. Cliquez sur Enregistrer le profil.</div>`;
+      } catch (err) {
+        if (msg) msg.innerHTML = `<div class="status light error">${err.message || "Image invalide"}</div>`;
+      }
+    }
+
+    async function saveProfileInfo() {
+      const msg = document.getElementById("profileMsg");
+      const nameInput = document.getElementById("profileNameInput");
+      const fullName = (nameInput && nameInput.value.trim()) || "";
+      if (!fullName) {
+        if (msg) msg.innerHTML = `<div class="status light error">Entrez un nom.</div>`;
+        return;
+      }
+
+      const user = (currentSession && currentSession.user) || {};
+      const meta = user.user_metadata || {};
+      const existingLocal = readLocalProfile(user.id) || {};
+      const avatarUrl = pendingAvatarDataUrl || existingLocal.avatar_url || meta.avatar_url || meta.picture || "";
+
+      if (user.id) {
+        try {
+          localStorage.setItem(`sms_direct_profile_${user.id}`, JSON.stringify({ full_name: fullName, avatar_url: avatarUrl }));
+        } catch (_) {}
+      }
+
+      if (sb && sb.auth && currentSession) {
+        const payload = { full_name: fullName };
+        if (pendingAvatarDataUrl && pendingAvatarDataUrl.length < 180000) payload.avatar_url = pendingAvatarDataUrl;
+        const { data, error } = await sb.auth.updateUser({ data: payload });
+        if (error) {
+          if (msg) msg.innerHTML = `<div class="status light error">${error.message} (sauvegardé en local)</div>`;
+        } else if (data && data.user) {
+          currentSession = { ...currentSession, user: data.user };
+          if (msg) msg.innerHTML = `<div class="status light">Profil enregistré.</div>`;
+        }
+      }
+
+      pendingAvatarDataUrl = "";
+      renderUserProfile(currentSession);
+    }
+
+    function copyReferralLink() {
+      const linkEl = document.getElementById("referralLinkInput");
+      const msgEl = document.getElementById("referralMsg");
+      const val = (linkEl && linkEl.value) || "";
+      if (!val) return;
+      const done = () => { if (msgEl) msgEl.innerHTML = `<div class="status light">Lien copié : ${val}</div>`; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(done).catch(done);
+      else done();
     }
 
     function setStatus(message, isError = false) {
