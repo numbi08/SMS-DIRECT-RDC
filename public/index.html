@@ -20,7 +20,6 @@
       --chip-standard-text: #b45309;
       --chip-eco: #d1fae5;
       --chip-eco-text: #047857;
-      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; }
@@ -30,40 +29,25 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text-light);
-      padding: 24px 16px 128px;
+      padding: 20px 14px 128px;
     }
 
-    .wrap { max-width: 680px; margin: 0 auto; }
+    .wrap { max-width: 780px; margin: 0 auto; }
 
-    .kicker {
-      color: var(--accent);
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.7rem, 4.5vw, 2.35rem);
-      line-height: 1.15;
-      font-weight: 800;
-    }
-
-    .subtitle {
-      margin: 0 0 22px;
-      color: var(--muted-light);
-      font-size: 0.98rem;
-    }
-
-    .top-meta {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
       font-size: 0.85rem;
       color: var(--muted-light);
     }
@@ -76,17 +60,73 @@
       font-weight: 700;
     }
 
-    .badge.err {
-      background: rgba(239, 68, 68, 0.2);
-      color: #fca5a5;
+    .badge.err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 4px 12px 4px 4px;
+      font-size: 0.85rem;
+      font-weight: 700;
     }
 
-    .tier-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 22px;
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #0b1338;
+      border: 1px solid var(--accent);
     }
+
+    .kicker {
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+      line-height: 1.15;
+      font-weight: 800;
+    }
+
+    h2 { margin: 0 0 8px; font-size: 1.2rem; }
+
+    .subtitle { margin: 0 0 14px; color: var(--muted-light); font-size: 0.95rem; }
+
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+    .tab-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .tier-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
 
     .tier-card {
       width: 100%;
@@ -94,17 +134,15 @@
       background: var(--surface);
       color: var(--text-dark);
       border-radius: 16px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       border: 3px solid transparent;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      gap: 14px;
     }
 
-    .tier-card:hover { transform: translateY(-1px); }
     .tier-card.active { border-color: var(--accent); }
 
     .chip {
@@ -115,217 +153,410 @@
       padding: 4px 10px;
       border-radius: 8px;
       text-transform: uppercase;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .chip-prioritaire { background: var(--chip-prioritaire); color: var(--chip-prioritaire-text); }
     .chip-standard { background: var(--chip-standard); color: var(--chip-standard-text); }
     .chip-eco { background: var(--chip-eco); color: var(--chip-eco-text); }
 
-    .countries {
-      color: var(--muted-dark);
-      font-size: 0.94rem;
-      line-height: 1.4;
-      max-width: 400px;
+    .countries { color: var(--muted-dark); font-size: 0.9rem; line-height: 1.4; max-width: 460px; }
+    .price-box { text-align: right; white-space: nowrap; }
+    .price-usd { font-size: 1.35rem; font-weight: 900; }
+    .price-cdf { font-size: 0.85rem; color: var(--muted-dark); margin-top: 3px; }
+
+    .all-countries-box {
+      background: #0b1338;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
     }
 
-    .price-box { text-align: right; white-space: nowrap; }
-    .price-usd { font-size: 1.45rem; font-weight: 900; line-height: 1.1; }
-    .price-cdf { font-size: 0.88rem; color: var(--muted-dark); margin-top: 4px; }
+    .country-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
-    .panel {
+    .country-chip {
+      border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      padding: 20px;
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .country-chip.selected {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      font-weight: 800;
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-    @media (max-width: 600px) {
+    @media (max-width: 620px) {
       .grid-2 { grid-template-columns: 1fr; }
       .tier-card { flex-direction: column; }
       .price-box { text-align: left; }
     }
 
-    label {
-      display: block;
-      font-size: 0.84rem;
-      color: var(--muted-light);
-      margin-bottom: 6px;
-    }
+    label { display: block; font-size: 0.82rem; color: var(--muted-light); margin-bottom: 5px; }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: #0b1338;
-      color: #ffffff;
-      font-size: 0.96rem;
-      margin-bottom: 12px;
+      color: #fff;
+      font-size: 0.94rem;
+      margin-bottom: 11px;
     }
 
-    .submit-btn {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 12px;
+    .submit-btn, .secondary-btn, .mini-btn {
       border: none;
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 900;
-      font-size: 1.02rem;
+      border-radius: 12px;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .submit-btn:hover { background: var(--accent-dark); color: #ffffff; }
-    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .submit-btn { width: 100%; padding: 12px 14px; background: var(--accent); color: #052e16; }
+    .submit-btn:hover { background: var(--accent-dark); color: #fff; }
+    .secondary-btn { width: 100%; padding: 11px 14px; background: rgba(255, 255, 255, 0.14); color: #fff; margin-top: 8px; }
+    .mini-btn { padding: 6px 11px; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 0.82rem; }
 
-    .error-text {
-      color: #fca5a5;
-      font-size: 0.9rem;
-      margin-top: 10px;
-      min-height: 20px;
+    .ad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 620px) { .ad-grid { grid-template-columns: 1fr; } }
+
+    .ad-slot {
+      background: #0b1338;
+      border: 1px dashed rgba(52, 211, 153, 0.45);
+      border-radius: 14px;
+      padding: 12px;
     }
 
+    .ad-slot img, .ad-slot video {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 8px;
+      background: #05091f;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .chat-box {
+      max-height: 240px;
+      overflow-y: auto;
+      background: #0b1338;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .msg { padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; background: rgba(255, 255, 255, 0.08); font-size: 0.9rem; }
+    .msg.user { background: rgba(52, 211, 153, 0.18); }
+
     .otp-box {
-      margin-top: 16px;
-      padding: 16px;
+      margin-top: 14px;
+      padding: 14px;
       border-radius: 14px;
       background: #0b1338;
       border: 1px dashed var(--accent);
     }
 
-    .otp-code {
-      font-size: 1.9rem;
-      font-weight: 900;
-      letter-spacing: 0.18em;
-      color: var(--accent);
-      margin-top: 6px;
+    .otp-code { font-size: 1.8rem; font-weight: 900; letter-spacing: 0.18em; color: var(--accent); margin-top: 4px; }
+    .status-msg { color: #a7f3d0; font-size: 0.88rem; margin-top: 8px; }
+    .error-msg { color: #fca5a5; font-size: 0.88rem; margin-top: 8px; }
+
+    .blog-item {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #0b1338;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 9px;
     }
+
+    .blog-item a { color: var(--accent); font-weight: 700; text-decoration: none; }
 
     .sticky-cta {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(7, 13, 45, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 10px 16px 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(7, 13, 45, 0.95); backdrop-filter: blur(8px);
+      padding: 10px 14px 14px; border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .sticky-inner { max-width: 680px; margin: 0 auto; text-align: center; }
-    .pay-line { font-size: 0.85rem; color: var(--muted-light); margin-bottom: 8px; }
-
+    .sticky-inner { max-width: 780px; margin: 0 auto; text-align: center; }
+    .pay-line { font-size: 0.84rem; color: var(--muted-light); margin-bottom: 6px; }
     .cta-btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #052e16;
-      padding: 12px 16px;
-      cursor: pointer;
-      font-weight: 900;
+      width: 100%; border: none; border-radius: 12px;
+      background: var(--accent); color: #052e16;
+      padding: 11px 14px; cursor: pointer; font-weight: 900;
     }
-
-    .cta-main { font-size: 1.15rem; display: block; }
-    .cta-sub { font-size: 0.84rem; display: block; opacity: 0.9; }
+    .cta-main { font-size: 1.1rem; display: block; }
+    .cta-sub { font-size: 0.82rem; display: block; opacity: 0.9; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="top-meta">
-      <span id="health-badge" class="badge">Vérification...</span>
-      <span id="rate-label">2 500 CDF / USD</span>
+    <div class="top-bar">
+      <div class="top-meta">
+        <span id="health-badge" class="badge">Vérification...</span>
+        <span id="rate-label">2 500 CDF / USD</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <select id="lang-select" aria-label="Langue" style="width:auto; margin:0; padding:6px 10px; font-size:0.85rem;"></select>
+        <button type="button" class="tab-btn" data-tab="profile-panel" id="profile-pill-btn">
+          <span class="profile-pill">
+            <img id="header-avatar" class="avatar" alt="Profil" />
+            <span id="header-name">Invité</span>
+          </span>
+        </button>
+      </div>
     </div>
 
     <div class="kicker">SMS DIRECT</div>
-    <h1>Achetez un numéro WhatsApp</h1>
-    <p class="subtitle">Numéro étranger temporaire · activation SMS 15 à 20 minutes</p>
+    <h1 id="hero-title">Achetez un numéro WhatsApp</h1>
+    <p class="subtitle" id="hero-subtitle">Numéro étranger temporaire · activation SMS 15 à 20 minutes</p>
 
-    <div class="tier-list" id="tier-list">
-      <button type="button" class="tier-card" data-tier="prioritaire" data-country="US" data-min-usd="10" data-max-usd="12">
-        <div>
-          <span class="chip chip-prioritaire">Prioritaire</span>
-          <div class="countries">USA · Canada · France · Belgique · Suisse · Afrique du Sud</div>
-        </div>
-        <div class="price-box">
-          <div class="price-usd">10 – 12 $</div>
-          <div class="price-cdf" data-cdf-range="10-12">25 000 – 30 000 CDF</div>
-        </div>
-      </button>
-
-      <button type="button" class="tier-card" data-tier="standard" data-country="RU" data-min-usd="5" data-max-usd="5">
-        <div>
-          <span class="chip chip-standard">Standard</span>
-          <div class="countries">Russie · Chine · Brésil · Japon · Singapour · Qatar</div>
-        </div>
-        <div class="price-box">
-          <div class="price-usd">5 $</div>
-          <div class="price-cdf" data-cdf-range="5-5">12 500 CDF</div>
-        </div>
-      </button>
-
-      <button type="button" class="tier-card active" data-tier="eco" data-country="CD" data-min-usd="3" data-max-usd="4.5">
-        <div>
-          <span class="chip chip-eco">Éco</span>
-          <div class="countries">RD Congo · Bénin · Côte d'Ivoire · Cameroun · Nigeria · Inde</div>
-        </div>
-        <div class="price-box">
-          <div class="price-usd">3 – 4,50 $</div>
-          <div class="price-cdf" data-cdf-range="3-4.5">7 500 – 11 250 CDF</div>
-        </div>
-      </button>
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" data-tab="order-panel" id="tab-order">Numéros &amp; Commande</button>
+      <button type="button" class="tab-btn" data-tab="support-panel" id="tab-support">Support direct</button>
+      <button type="button" class="tab-btn" data-tab="ads-panel" id="tab-ads">Publicité &amp; Régies</button>
+      <button type="button" class="tab-btn" data-tab="partner-panel" id="tab-partner">Partenariat</button>
+      <button type="button" class="tab-btn" data-tab="blog-panel" id="tab-blog">Blog Blogger</button>
     </div>
 
-    <div class="panel" id="order-section">
-      <form id="order-form">
-        <div class="grid-2">
+    <!-- COMMANDES + TOUS LES PAYS VISIBLES + ACTUALITÉS BLOGGER -->
+    <section id="order-panel">
+      <div class="tier-list" id="tier-list">
+        <button type="button" class="tier-card" data-tier="prioritaire" data-country="US" data-min-usd="10" data-max-usd="12">
           <div>
-            <label for="tier">Palier sélectionné</label>
-            <select id="tier" name="tier">
-              <option value="eco" selected>Éco (3 – 4,50 $)</option>
-              <option value="standard">Standard (5 $)</option>
-              <option value="prioritaire">Prioritaire (10 – 12 $)</option>
-            </select>
+            <span class="chip chip-prioritaire">Prioritaire</span>
+            <div class="countries">USA · Canada · France · Belgique · Suisse · Afrique du Sud</div>
           </div>
+          <div class="price-box">
+            <div class="price-usd">10 – 12 $</div>
+            <div class="price-cdf" data-cdf-range="10-12">25 000 – 30 000 CDF</div>
+          </div>
+        </button>
+
+        <button type="button" class="tier-card" data-tier="standard" data-country="RU" data-min-usd="5" data-max-usd="5">
           <div>
-            <label for="service">Service</label>
-            <select id="service" name="service">
-              <option value="whatsapp" selected>WhatsApp</option>
-              <option value="telegram">Telegram</option>
-            </select>
+            <span class="chip chip-standard">Standard</span>
+            <div class="countries">Russie · Chine · Brésil · Japon · Singapour · Qatar</div>
           </div>
-        </div>
+          <div class="price-box">
+            <div class="price-usd">5 $</div>
+            <div class="price-cdf" data-cdf-range="5-5">12 500 CDF</div>
+          </div>
+        </button>
 
-        <div class="grid-2">
+        <button type="button" class="tier-card active" data-tier="eco" data-country="CD" data-min-usd="3" data-max-usd="4.5">
           <div>
-            <label for="country">Pays du numéro</label>
-            <select id="country" name="country" required></select>
+            <span class="chip chip-eco">Éco</span>
+            <div class="countries">RD Congo · Bénin · Côte d'Ivoire · Cameroun · Nigeria · Inde</div>
           </div>
-          <div>
-            <label for="phone">Numéro client / secours</label>
-            <input id="phone" name="phone" placeholder="+243..." required />
+          <div class="price-box">
+            <div class="price-usd">3 – 4,50 $</div>
+            <div class="price-cdf" data-cdf-range="3-4.5">7 500 – 11 250 CDF</div>
           </div>
-        </div>
-
-        <label for="reference">Référence de dépôt validé (Airtel Money / M-Pesa / USDT)</label>
-        <input id="reference" name="reference" placeholder="EX: TXN-123456" required />
-
-        <button id="submit-btn" class="submit-btn" type="submit">Activer le numéro WhatsApp</button>
-        <div id="error-msg" class="error-text"></div>
-      </form>
-
-      <div id="order-panel" class="otp-box" style="display:none;">
-        <div>Commande : <strong id="order-id">—</strong></div>
-        <div>Palier : <strong id="order-tier">—</strong> · ETA : <strong id="order-eta">20 min</strong></div>
-        <div>Pays : <strong id="order-country">—</strong> · Numéro attribué : <strong id="assigned-phone">—</strong></div>
-        <div>Statut : <strong id="order-status">waiting_sms</strong></div>
-        <div>Code OTP WhatsApp :</div>
-        <div id="otp-code" class="otp-code">------</div>
+        </button>
       </div>
-    </div>
+
+      <div class="all-countries-box">
+        <strong id="all-countries-label">Tous les pays disponibles (cliquer pour sélectionner) :</strong>
+        <div class="country-chips" id="all-countries-chips"></div>
+      </div>
+
+      <div class="panel">
+        <form id="order-form">
+          <div class="grid-2">
+            <div>
+              <label for="tier">Palier sélectionné</label>
+              <select id="tier" name="tier">
+                <option value="eco" selected>Éco (3 – 4,50 $)</option>
+                <option value="standard">Standard (5 $)</option>
+                <option value="prioritaire">Prioritaire (10 – 12 $)</option>
+              </select>
+            </div>
+            <div>
+              <label for="service">Service</label>
+              <select id="service" name="service">
+                <option value="whatsapp" selected>WhatsApp</option>
+                <option value="telegram">Telegram</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="country">Pays du numéro</label>
+              <select id="country" name="country" required></select>
+            </div>
+            <div>
+              <label for="payment_method">Mode de paiement</label>
+              <select id="payment_method" name="payment_method" required>
+                <option value="usdt" selected>USDT (TRC20 / BEP20)</option>
+                <option value="airtel_money">Airtel Money</option>
+                <option value="mpesa">M-Pesa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="phone">Numéro client / secours</label>
+              <input id="phone" name="phone" placeholder="+243..." required />
+            </div>
+            <div>
+              <label for="reference">Référence / Hash de dépôt</label>
+              <input id="reference" name="reference" placeholder="TXN-123456 ou Hash USDT" required />
+            </div>
+          </div>
+
+          <button id="submit-btn" class="submit-btn" type="submit">Activer le numéro WhatsApp</button>
+          <div id="error-msg" class="error-msg"></div>
+        </form>
+
+        <div id="order-result" class="otp-box" style="display:none;">
+          <div>Commande : <strong id="order-id">—</strong> · Paiement : <strong id="order-pay">—</strong></div>
+          <div>Palier : <strong id="order-tier">—</strong> · Pays : <strong id="order-country">—</strong></div>
+          <div>Numéro attribué : <strong id="assigned-phone">—</strong> · Statut : <strong id="order-status">waiting_sms</strong></div>
+          <div id="otp-code" class="otp-code">------</div>
+        </div>
+      </div>
+
+      <!-- ACTUALITÉS BLOGGER VISIBLES DIRECTEMENT -->
+      <div class="panel" id="home-blog-section">
+        <div class="section-head">
+          <div>
+            <strong>Actualités — Numbinday Actu</strong>
+            <div style="font-size:0.82rem; color:var(--muted-light);">
+              <a href="https://numbinday.blogspot.com" target="_blank" rel="noopener" style="color:var(--accent); text-decoration:none;">numbinday.blogspot.com</a>
+            </div>
+          </div>
+          <button type="button" class="mini-btn" id="refresh-blog-home">Actualiser</button>
+        </div>
+        <div id="blog-feed-home">Chargement des derniers articles...</div>
+      </div>
+
+      <!-- APERÇU PUB IMAGE + VIDÉO -->
+      <div class="ad-grid">
+        <div class="ad-slot">
+          <strong>Publicité Image</strong>
+          <img id="ad-image-preview" alt="Publicité image" />
+        </div>
+        <div class="ad-slot">
+          <strong>Publicité Vidéo</strong>
+          <video id="ad-video-preview" controls muted playsinline></video>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFIL + PHOTO -->
+    <section id="profile-panel" class="panel" style="display:none;">
+      <h2>Profil utilisateur</h2>
+      <div class="grid-2">
+        <div>
+          <label for="profile-name">Nom complet</label>
+          <input id="profile-name" placeholder="Ex: Numbi Nday Guy" />
+        </div>
+        <div>
+          <label for="profile-photo">Télécharger une photo de profil</label>
+          <input id="profile-photo" type="file" accept="image/*" />
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+        <img id="profile-preview" class="avatar" style="width:64px; height:64px;" alt="Aperçu profil" />
+        <span id="profile-saved-msg" class="status-msg"></span>
+      </div>
+      <button type="button" class="submit-btn" id="save-profile-btn">Enregistrer le profil</button>
+    </section>
+
+    <!-- SUPPORT DIRECT -->
+    <section id="support-panel" class="panel" style="display:none;">
+      <h2>Support direct avec l'équipe</h2>
+      <div class="chat-box" id="support-chat"></div>
+      <form id="support-form">
+        <input id="support-input" placeholder="Écrivez votre message à l'équipe..." required />
+        <button type="submit" class="submit-btn">Envoyer au support</button>
+      </form>
+      <a class="secondary-btn" style="display:block; text-align:center; text-decoration:none;"
+         href="https://wa.me/243000000000?text=Bonjour%20%C3%A9quipe%20SMS%20Direct" target="_blank" rel="noopener">
+        Discuter sur WhatsApp (remplacer le numéro équipe)
+      </a>
+    </section>
+
+    <!-- RÉGIES PUBLICITAIRES + PUB IMAGE & VIDÉO -->
+    <section id="ads-panel" class="panel" style="display:none;">
+      <h2>Configuration régies publicitaires, image &amp; vidéo</h2>
+      <form id="ads-config-form">
+        <div class="grid-2">
+          <div>
+            <label for="adsense-client">Google AdSense (ca-pub-...)</label>
+            <input id="adsense-client" placeholder="ca-pub-XXXXXXXXXXXXXXXX" />
+          </div>
+          <div>
+            <label for="propeller-zone">PropellerAds Zone ID</label>
+            <input id="propeller-zone" placeholder="1234567" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="adsterra-key">Adsterra Key / Script URL</label>
+            <input id="adsterra-key" placeholder="https://..." />
+          </div>
+          <div>
+            <label for="monetag-zone">Monetag Zone ID</label>
+            <input id="monetag-zone" placeholder="8901234" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="ad-image-url">URL Publicité Image</label>
+            <input id="ad-image-url" placeholder="https://.../banner.jpg" />
+          </div>
+          <div>
+            <label for="ad-video-url">URL Publicité Vidéo (MP4 / WebM)</label>
+            <input id="ad-video-url" placeholder="https://.../promo.mp4" />
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Sauvegarder &amp; charger les régies</button>
+        <div id="ads-config-msg" class="status-msg"></div>
+      </form>
+    </section>
+
+    <!-- PARTENARIAT -->
+    <section id="partner-panel" class="panel" style="display:none;">
+      <h2>Formulaire de partenariat</h2>
+      <form id="partner-form">
+        <div class="grid-2">
+          <div><label for="partner-name">Nom / Organisation</label><input id="partner-name" required /></div>
+          <div><label for="partner-contact">WhatsApp / Email</label><input id="partner-contact" required /></div>
+        </div>
+        <label for="partner-details">Détails</label>
+        <textarea id="partner-details" rows="3" required></textarea>
+        <button type="submit" class="submit-btn">Envoyer la demande</button>
+        <div id="partner-msg" class="status-msg"></div>
+      </form>
+    </section>
+
+    <!-- BLOG BLOGGER (ONGLET DÉDIÉ) -->
+    <section id="blog-panel" class="panel" style="display:none;">
+      <div class="section-head">
+        <h2>Numbinday Actu (Blogger)</h2>
+        <button type="button" class="mini-btn" id="refresh-blog-tab">Actualiser</button>
+      </div>
+      <div id="blog-feed-tab">Chargement...</div>
+    </section>
   </div>
 
   <div class="sticky-cta">
@@ -341,66 +572,120 @@
   <script>
     "use strict";
 
+    const LANGUAGES = [
+      ["fr", "Français"], ["en", "English"], ["sw", "Kiswahili"], ["ln", "Lingala"],
+      ["es", "Español"], ["pt", "Português"], ["ar", "العربية"], ["zh", "中文"],
+      ["ru", "Русский"], ["de", "Deutsch"], ["it", "Italiano"], ["ja", "日本語"],
+      ["ko", "한국어"], ["tr", "Türkçe"], ["hi", "हिन्दी"], ["nl", "Nederlands"],
+      ["pl", "Polski"], ["vi", "Tiếng Việt"], ["id", "Bahasa Indonesia"], ["th", "ไทย"]
+    ];
+
+    const I18N = {
+      fr: { title: "Achetez un numéro WhatsApp", sub: "Numéro étranger temporaire · activation SMS 15 à 20 minutes" },
+      en: { title: "Buy a WhatsApp Number", sub: "Temporary foreign number · SMS activation in 15 to 20 minutes" },
+      sw: { title: "Nunua Nambari ya WhatsApp", sub: "Nambari ya muda · uanzishaji SMS dakika 15–20" },
+      ln: { title: "Somba nimero ya WhatsApp", sub: "Nimero ya ntango mokuse · SMS na miniti 15–20" },
+      es: { title: "Compra un número de WhatsApp", sub: "Número temporal · activación SMS en 15 a 20 minutos" },
+      pt: { title: "Compre um número WhatsApp", sub: "Número temporário · ativação SMS em 15 a 20 minutos" },
+      ar: { title: "اشترِ رقم واتساب", sub: "رقم مؤقت · تفعيل عبر SMS خلال 15 إلى 20 دقيقة" },
+      zh: { title: "购买 WhatsApp 号码", sub: "临时号码 · 15–20 分钟激活" },
+      ru: { title: "Купить номер WhatsApp", sub: "Временный номер · активация по SMS за 15–20 минут" },
+      de: { title: "WhatsApp-Nummer kaufen", sub: "Temporäre Nummer · SMS-Aktivierung in 15–20 Min." },
+      it: { title: "Acquista un numero WhatsApp", sub: "Numero temporaneo · attivazione SMS in 15–20 min" },
+      ja: { title: "WhatsApp番号を購入", sub: "一時番号 · 15〜20分でSMS認証" },
+      ko: { title: "WhatsApp 번호 구매", sub: "임시 번호 · 15~20분 내 SMS 인증" },
+      tr: { title: "WhatsApp Numarası Al", sub: "Geçici numara · 15–20 dakikada SMS" },
+      hi: { title: "WhatsApp नंबर खरीदें", sub: "अस्थायी नंबर · 15–20 मिनट में SMS" },
+      nl: { title: "Koop een WhatsApp-nummer", sub: "Tijdelijk nummer · SMS-activatie in 15–20 min" },
+      pl: { title: "Kup numer WhatsApp", sub: "Numer tymczasowy · aktywacja SMS w 15–20 min" },
+      vi: { title: "Mua số WhatsApp", sub: "Số tạm thời · kích hoạt SMS 15–20 phút" },
+      id: { title: "Beli Nomor WhatsApp", sub: "Nomor sementara · aktivasi SMS 15–20 menit" },
+      th: { title: "ซื้อเบอร์ WhatsApp", sub: "เบอร์ชั่วคราว · ยืนยัน SMS ใน 15–20 นาที" }
+    };
+
     const TIER_COUNTRIES = {
       prioritaire: [
-        { code: "US", name: "USA (US)" },
-        { code: "CA", name: "Canada (CA)" },
-        { code: "FR", name: "France (FR)" },
-        { code: "BE", name: "Belgique (BE)" },
-        { code: "CH", name: "Suisse (CH)" },
-        { code: "ZA", name: "Afrique du Sud (ZA)" },
+        { code: "US", name: "USA" }, { code: "CA", name: "Canada" }, { code: "FR", name: "France" },
+        { code: "BE", name: "Belgique" }, { code: "CH", name: "Suisse" }, { code: "ZA", name: "Afrique du Sud" }
       ],
       standard: [
-        { code: "RU", name: "Russie (RU)" },
-        { code: "CN", name: "Chine (CN)" },
-        { code: "BR", name: "Brésil (BR)" },
-        { code: "JP", name: "Japon (JP)" },
-        { code: "SG", name: "Singapour (SG)" },
-        { code: "QA", name: "Qatar (QA)" },
+        { code: "RU", name: "Russie" }, { code: "CN", name: "Chine" }, { code: "BR", name: "Brésil" },
+        { code: "JP", name: "Japon" }, { code: "SG", name: "Singapour" }, { code: "QA", name: "Qatar" }
       ],
       eco: [
-        { code: "CD", name: "RD Congo (CD)" },
-        { code: "BJ", name: "Bénin (BJ)" },
-        { code: "CI", name: "Côte d'Ivoire (CI)" },
-        { code: "CM", name: "Cameroun (CM)" },
-        { code: "NG", name: "Nigeria (NG)" },
-        { code: "IN", name: "Inde (IN)" },
-      ],
+        { code: "CD", name: "RD Congo" }, { code: "BJ", name: "Bénin" }, { code: "CI", name: "Côte d'Ivoire" },
+        { code: "CM", name: "Cameroun" }, { code: "NG", name: "Nigeria" }, { code: "IN", name: "Inde" }
+      ]
     };
+
+    const ALL_COUNTRIES = [
+      ...TIER_COUNTRIES.prioritaire.map((c) => ({ ...c, tier: "prioritaire" })),
+      ...TIER_COUNTRIES.standard.map((c) => ({ ...c, tier: "standard" })),
+      ...TIER_COUNTRIES.eco.map((c) => ({ ...c, tier: "eco" }))
+    ];
 
     let cdfPerUsd = 2500;
     let activePollTimer = null;
-
-    const healthBadge = document.getElementById("health-badge");
-    const rateLabel = document.getElementById("rate-label");
     const tierCards = Array.from(document.querySelectorAll(".tier-card"));
     const tierSelect = document.getElementById("tier");
     const countrySelect = document.getElementById("country");
-    const orderForm = document.getElementById("order-form");
-    const submitBtn = document.getElementById("submit-btn");
-    const errorMsg = document.getElementById("error-msg");
-    const orderPanel = document.getElementById("order-panel");
-    const orderIdEl = document.getElementById("order-id");
-    const orderTierEl = document.getElementById("order-tier");
-    const orderEtaEl = document.getElementById("order-eta");
-    const orderCountryEl = document.getElementById("order-country");
-    const assignedPhoneEl = document.getElementById("assigned-phone");
-    const orderStatusEl = document.getElementById("order-status");
-    const otpCodeEl = document.getElementById("otp-code");
-    const ctaMain = document.getElementById("cta-main");
-    const scrollCta = document.getElementById("scroll-cta");
+    const chipsContainer = document.getElementById("all-countries-chips");
+
+    // Langues (20)
+    const langSelect = document.getElementById("lang-select");
+    LANGUAGES.forEach(([code, label]) => {
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = label;
+      langSelect.appendChild(opt);
+    });
+    function applyLang(code) {
+      const pack = I18N[code] || I18N.fr;
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+      document.getElementById("hero-title").textContent = pack.title;
+      document.getElementById("hero-subtitle").textContent = pack.sub;
+      localStorage.setItem("smsdirect_lang", code);
+    }
+    langSelect.addEventListener("change", () => applyLang(langSelect.value));
+
+    // Onglets
+    const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+    const sectionIds = ["order-panel", "profile-panel", "support-panel", "ads-panel", "partner-panel", "blog-panel"];
+    function openTab(id) {
+      tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
+      sectionIds.forEach((sid) => {
+        document.getElementById(sid).style.display = sid === id ? "block" : "none";
+      });
+      if (id === "blog-panel") loadBloggerFeed(["blog-feed-tab"]);
+    }
+    tabBtns.forEach((btn) => btn.addEventListener("click", () => openTab(btn.dataset.tab)));
+
+    // Tous les pays visibles + synchro
+    function renderAllCountries(selectedCode) {
+      chipsContainer.innerHTML = "";
+      ALL_COUNTRIES.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "country-chip" + (c.code === selectedCode ? " selected" : "");
+        btn.textContent = `${c.name} (${c.code})`;
+        btn.addEventListener("click", () => selectTier(c.tier, c.code));
+        chipsContainer.appendChild(btn);
+      });
+    }
 
     function populateCountries(tierKey, preferredCode) {
       const list = TIER_COUNTRIES[tierKey] || TIER_COUNTRIES.eco;
       countrySelect.innerHTML = "";
-      for (const item of list) {
+      list.forEach((c) => {
         const opt = document.createElement("option");
-        opt.value = item.code;
-        opt.textContent = item.name;
+        opt.value = c.code;
+        opt.textContent = `${c.name} (${c.code})`;
         countrySelect.appendChild(opt);
-      }
-      const match = list.find((c) => c.code === preferredCode);
-      countrySelect.value = match ? match.code : list[0].code;
+      });
+      const code = list.some((c) => c.code === preferredCode) ? preferredCode : list[0].code;
+      countrySelect.value = code;
+      renderAllCountries(code);
     }
 
     function formatCdf(usd) {
@@ -408,154 +693,265 @@
     }
 
     function refreshPrices() {
-      rateLabel.textContent = `${cdfPerUsd.toLocaleString("fr-FR")} CDF / USD`;
+      document.getElementById("rate-label").textContent = `${cdfPerUsd.toLocaleString("fr-FR")} CDF / USD`;
       document.querySelectorAll("[data-cdf-range]").forEach((el) => {
-        const [minStr, maxStr] = el.dataset.cdfRange.split("-");
-        const minUsd = Number(minStr);
-        const maxUsd = Number(maxStr);
-        el.textContent = minUsd === maxUsd
-          ? formatCdf(minUsd)
-          : `${formatCdf(minUsd).replace(" CDF", "")} – ${formatCdf(maxUsd)}`;
+        const [minS, maxS] = el.dataset.cdfRange.split("-");
+        const minU = Number(minS), maxU = Number(maxS);
+        el.textContent = minU === maxU ? formatCdf(minU) : `${formatCdf(minU).replace(" CDF", "")} – ${formatCdf(maxU)}`;
       });
-
-      const activeCard = tierCards.find((c) => c.classList.contains("active")) || tierCards[2];
-      const minUsd = Number(activeCard.dataset.minUsd || 3);
-      ctaMain.textContent = `À partir de ${String(minUsd).replace(".", ",")} $ · ${formatCdf(minUsd)}`;
+      const active = tierCards.find((c) => c.classList.contains("active")) || tierCards[2];
+      const minU = Number(active.dataset.minUsd || 3);
+      document.getElementById("cta-main").textContent = `À partir de ${String(minU).replace(".", ",")} $ · ${formatCdf(minU)}`;
     }
 
     function selectTier(tierKey, preferredCode) {
       tierSelect.value = tierKey;
-      let cardCountry = preferredCode;
+      let code = preferredCode;
       tierCards.forEach((card) => {
-        const isMatch = card.dataset.tier === tierKey;
-        card.classList.toggle("active", isMatch);
-        if (isMatch && !cardCountry) {
-          cardCountry = card.dataset.country;
-        }
+        const match = card.dataset.tier === tierKey;
+        card.classList.toggle("active", match);
+        if (match && !code) code = card.dataset.country;
       });
-      populateCountries(tierKey, cardCountry);
+      populateCountries(tierKey, code);
       refreshPrices();
     }
 
+    tierCards.forEach((c) => c.addEventListener("click", () => selectTier(c.dataset.tier, c.dataset.country)));
+    tierSelect.addEventListener("change", () => selectTier(tierSelect.value));
+    countrySelect.addEventListener("change", () => renderAllCountries(countrySelect.value));
+    document.getElementById("scroll-cta").addEventListener("click", () => {
+      openTab("order-panel");
+      document.getElementById("order-form").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Profil + photo
+    let pendingAvatarDataUrl = localStorage.getItem("smsdirect_avatar") || "";
+    const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='%230b1338'/><circle cx='32' cy='24' r='12' fill='%2334d399'/><path d='M12 56c3-11 14-16 20-16s17 5 20 16' fill='%2334d399'/></svg>";
+
+    function renderProfile() {
+      const name = localStorage.getItem("smsdirect_name") || "Invité";
+      const avatar = pendingAvatarDataUrl || defaultAvatar;
+      document.getElementById("header-name").textContent = name;
+      document.getElementById("profile-name").value = name === "Invité" ? "" : name;
+      document.getElementById("header-avatar").src = avatar;
+      document.getElementById("profile-preview").src = avatar;
+    }
+
+    document.getElementById("profile-photo").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAvatarDataUrl = String(reader.result || "");
+        document.getElementById("profile-preview").src = pendingAvatarDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("save-profile-btn").addEventListener("click", () => {
+      const name = document.getElementById("profile-name").value.trim() || "Invité";
+      localStorage.setItem("smsdirect_name", name);
+      if (pendingAvatarDataUrl) localStorage.setItem("smsdirect_avatar", pendingAvatarDataUrl);
+      renderProfile();
+      document.getElementById("profile-saved-msg").textContent = "Profil enregistré.";
+    });
+
+    // Support direct
+    const supportChat = document.getElementById("support-chat");
+    function renderChat() {
+      const msgs = JSON.parse(localStorage.getItem("smsdirect_support") || '[{"from":"team","text":"Bonjour, comment pouvons-nous vous aider ?"}]');
+      supportChat.innerHTML = msgs.map((m) => `<div class="msg ${m.from === "user" ? "user" : ""}"><strong>${m.from === "user" ? "Vous" : "Équipe"}:</strong> ${m.text}</div>`).join("");
+      supportChat.scrollTop = supportChat.scrollHeight;
+    }
+    document.getElementById("support-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("support-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const msgs = JSON.parse(localStorage.getItem("smsdirect_support") || "[]");
+      msgs.push({ from: "user", text });
+      localStorage.setItem("smsdirect_support", JSON.stringify(msgs));
+      input.value = "";
+      renderChat();
+    });
+
+    // Régies publicitaires + image + vidéo
+    function applyAdsConfig() {
+      const cfg = JSON.parse(localStorage.getItem("smsdirect_ads") || "{}");
+      ["adsense-client", "propeller-zone", "adsterra-key", "monetag-zone", "ad-image-url", "ad-video-url"].forEach((id) => {
+        if (cfg[id]) document.getElementById(id).value = cfg[id];
+      });
+      const img = document.getElementById("ad-image-preview");
+      const vid = document.getElementById("ad-video-preview");
+      if (cfg["ad-image-url"]) img.src = cfg["ad-image-url"];
+      if (cfg["ad-video-url"]) vid.src = cfg["ad-video-url"];
+
+      if (cfg["adsense-client"] && !document.getElementById("adsense-script")) {
+        const s = document.createElement("script");
+        s.id = "adsense-script";
+        s.async = true;
+        s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cfg["adsense-client"])}`;
+        s.crossOrigin = "anonymous";
+        document.head.appendChild(s);
+      }
+      if (cfg["adsterra-key"] && /^https?:\/\//i.test(cfg["adsterra-key"]) && !document.getElementById("adsterra-script")) {
+        const s = document.createElement("script");
+        s.id = "adsterra-script";
+        s.src = cfg["adsterra-key"];
+        document.body.appendChild(s);
+      }
+    }
+
+    document.getElementById("ads-config-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cfg = {};
+      ["adsense-client", "propeller-zone", "adsterra-key", "monetag-zone", "ad-image-url", "ad-video-url"].forEach((id) => {
+        cfg[id] = document.getElementById(id).value.trim();
+      });
+      localStorage.setItem("smsdirect_ads", JSON.stringify(cfg));
+      applyAdsConfig();
+      document.getElementById("ads-config-msg").textContent = "Configuration publicitaire sauvegardée.";
+    });
+
+    // Partenariat
+    document.getElementById("partner-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("partner-msg").textContent = "Demande enregistrée.";
+    });
+
+    // Blogger (accueil + onglet)
+    function loadBloggerFeed(targetIds = ["blog-feed-home", "blog-feed-tab"]) {
+      const targets = targetIds.map((id) => document.getElementById(id)).filter(Boolean);
+      if (!targets.length) return;
+
+      const cb = "renderBlog_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      let done = false;
+
+      const fallbackHtml =
+        '<div class="blog-item">Flux indisponible pour le moment. <a href="https://numbinday.blogspot.com" target="_blank" rel="noopener">Lire Numbinday Actu</a></div>';
+
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        targets.forEach((el) => { el.innerHTML = fallbackHtml; });
+      }, 6000);
+
+      window[cb] = (data) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+
+        const entries = (data && data.feed && data.feed.entry) || [];
+        const html = entries.length
+          ? entries.slice(0, 5).map((entry) => {
+              const title = (entry.title && entry.title.$t) || "Article";
+              const link = ((entry.link || []).find((l) => l.rel === "alternate") || {}).href || "https://numbinday.blogspot.com";
+              const date = entry.published && entry.published.$t
+                ? new Date(entry.published.$t).toLocaleDateString("fr-FR")
+                : "";
+              return `<div class="blog-item"><a href="${link}" target="_blank" rel="noopener">${title}</a>${date ? ` <small style="color:var(--muted-light);">· ${date}</small>` : ""}</div>`;
+            }).join("")
+          : '<div class="blog-item"><a href="https://numbinday.blogspot.com" target="_blank" rel="noopener">Ouvrir Numbinday Actu</a></div>';
+
+        targets.forEach((el) => { el.innerHTML = html; });
+      };
+
+      const s = document.createElement("script");
+      s.src = `https://numbinday.blogspot.com/feeds/posts/default?alt=json-in-script&callback=${cb}`;
+      s.onerror = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        targets.forEach((el) => { el.innerHTML = fallbackHtml; });
+      };
+      document.body.appendChild(s);
+    }
+
+    document.getElementById("refresh-blog-home").addEventListener("click", () => loadBloggerFeed(["blog-feed-home"]));
+    document.getElementById("refresh-blog-tab").addEventListener("click", () => loadBloggerFeed(["blog-feed-tab"]));
+
+    // Commande + polling OTP
+    document.getElementById("order-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("error-msg");
+      errEl.textContent = "";
+      const payload = {
+        tier: tierSelect.value,
+        service: document.getElementById("service").value,
+        country: countrySelect.value,
+        payment_method: document.getElementById("payment_method").value,
+        phone: document.getElementById("phone").value.trim(),
+        reference: document.getElementById("reference").value.trim()
+      };
+      try {
+        const res = await fetch("/api/orders/whatsapp-auto", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.order) {
+          errEl.textContent = data.error || "Commande refusée.";
+          return;
+        }
+        const o = data.order;
+        document.getElementById("order-result").style.display = "block";
+        document.getElementById("order-id").textContent = o.id;
+        document.getElementById("order-pay").textContent = payload.payment_method.toUpperCase();
+        document.getElementById("order-tier").textContent = (o.tier || payload.tier).toUpperCase();
+        document.getElementById("order-country").textContent = o.country || payload.country;
+        document.getElementById("assigned-phone").textContent = o.phone || payload.phone;
+        document.getElementById("order-status").textContent = o.status || "waiting_sms";
+        document.getElementById("otp-code").textContent = o.otp_code || "------";
+
+        if (activePollTimer) clearInterval(activePollTimer);
+        activePollTimer = setInterval(async () => {
+          try {
+            const r = await fetch(`/api/orders/${encodeURIComponent(o.id)}/otp`);
+            const d = await r.json();
+            if (r.ok && d.order) {
+              document.getElementById("order-status").textContent = d.order.status || "";
+              if (d.order.otp_code) {
+                document.getElementById("otp-code").textContent = d.order.otp_code;
+                clearInterval(activePollTimer);
+              }
+            }
+          } catch (_err) {}
+        }, 8000);
+      } catch (_err) {
+        errEl.textContent = "Erreur réseau.";
+      }
+    });
+
     async function checkHealth() {
+      const badge = document.getElementById("health-badge");
       try {
         const res = await fetch("/health");
         const data = await res.json();
         if (res.ok && data.ok) {
           cdfPerUsd = Number(data.cdf_per_usd || 2500);
-          healthBadge.textContent = "En ligne (200 OK)";
-          healthBadge.classList.remove("err");
+          badge.textContent = "En ligne (200 OK)";
+          badge.classList.remove("err");
         } else {
-          healthBadge.textContent = "Dégradé";
-          healthBadge.classList.add("err");
+          badge.textContent = "Dégradé";
+          badge.classList.add("err");
         }
-      } catch (_err) {
-        healthBadge.textContent = "Hors ligne";
-        healthBadge.classList.add("err");
+      } catch (_e) {
+        badge.textContent = "Hors ligne";
+        badge.classList.add("err");
       }
       refreshPrices();
     }
 
-    function startOtpPolling(orderId, onUpdate) {
-      if (activePollTimer) {
-        clearInterval(activePollTimer);
-        activePollTimer = null;
-      }
-
-      let attempts = 0;
-      const maxAttempts = 150;
-
-      const pollOnce = async () => {
-        attempts += 1;
-        try {
-          const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/otp`);
-          const data = await res.json();
-          if (res.ok && data.order) {
-            onUpdate(data.order);
-            if (data.order.otp_code || data.order.status === "completed") {
-              clearInterval(activePollTimer);
-              activePollTimer = null;
-            }
-          }
-        } catch (_err) {}
-
-        if (attempts >= maxAttempts && activePollTimer) {
-          clearInterval(activePollTimer);
-          activePollTimer = null;
-        }
-      };
-
-      pollOnce();
-      activePollTimer = setInterval(pollOnce, 8000);
-      return activePollTimer;
-    }
-
-    tierCards.forEach((card) => {
-      card.addEventListener("click", () => selectTier(card.dataset.tier, card.dataset.country));
-    });
-
-    tierSelect.addEventListener("change", () => selectTier(tierSelect.value));
-
-    scrollCta.addEventListener("click", () => {
-      document.getElementById("order-section").scrollIntoView({ behavior: "smooth" });
-    });
-
-    orderForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      errorMsg.textContent = "";
-      submitBtn.disabled = true;
-
-      const payload = {
-        tier: tierSelect.value,
-        service: document.getElementById("service").value,
-        country: countrySelect.value,
-        phone: document.getElementById("phone").value.trim(),
-        reference: document.getElementById("reference").value.trim(),
-      };
-
-      try {
-        const res = await fetch("/api/orders/whatsapp-auto", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-
-        if (!res.ok || !data.ok || !data.order) {
-          errorMsg.textContent = data.error || "Commande refusée.";
-          return;
-        }
-
-        const order = data.order;
-        orderPanel.style.display = "block";
-        orderIdEl.textContent = order.id;
-        orderTierEl.textContent = (order.tier || payload.tier).toUpperCase();
-        orderEtaEl.textContent = `${order.estimated_eta_minutes || 20} min`;
-        orderCountryEl.textContent = order.country || payload.country;
-        assignedPhoneEl.textContent = order.phone || payload.phone;
-        orderStatusEl.textContent = order.status || "waiting_sms";
-        otpCodeEl.textContent = order.otp_code || "------";
-
-        startOtpPolling(order.id, (updated) => {
-          orderCountryEl.textContent = updated.country || order.country || payload.country;
-          assignedPhoneEl.textContent = updated.phone || order.phone || "";
-          orderStatusEl.textContent = updated.status || "";
-          if (updated.estimated_eta_minutes) {
-            orderEtaEl.textContent = `${updated.estimated_eta_minutes} min`;
-          }
-          if (updated.otp_code) {
-            otpCodeEl.textContent = updated.otp_code;
-          }
-        });
-      } catch (_err) {
-        errorMsg.textContent = "Erreur réseau lors de la création de commande.";
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
-
+    const savedLang = localStorage.getItem("smsdirect_lang") || "fr";
+    langSelect.value = savedLang;
+    applyLang(savedLang);
+    renderProfile();
+    renderChat();
+    applyAdsConfig();
     selectTier("eco", "CD");
     checkHealth();
+    loadBloggerFeed(["blog-feed-home"]);
   </script>
 </body>
 </html>
