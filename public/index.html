@@ -301,8 +301,8 @@
 
         <div class="grid-2">
           <div>
-            <label for="country">Pays (code ISO)</label>
-            <input id="country" name="country" value="CD" maxlength="2" required />
+            <label for="country">Pays du numéro</label>
+            <select id="country" name="country" required></select>
           </div>
           <div>
             <label for="phone">Numéro client / secours</label>
@@ -320,7 +320,7 @@
       <div id="order-panel" class="otp-box" style="display:none;">
         <div>Commande : <strong id="order-id">—</strong></div>
         <div>Palier : <strong id="order-tier">—</strong> · ETA : <strong id="order-eta">20 min</strong></div>
-        <div>Numéro attribué : <strong id="assigned-phone">—</strong></div>
+        <div>Pays : <strong id="order-country">—</strong> · Numéro attribué : <strong id="assigned-phone">—</strong></div>
         <div>Statut : <strong id="order-status">waiting_sms</strong></div>
         <div>Code OTP WhatsApp :</div>
         <div id="otp-code" class="otp-code">------</div>
@@ -341,6 +341,33 @@
   <script>
     "use strict";
 
+    const TIER_COUNTRIES = {
+      prioritaire: [
+        { code: "US", name: "USA (US)" },
+        { code: "CA", name: "Canada (CA)" },
+        { code: "FR", name: "France (FR)" },
+        { code: "BE", name: "Belgique (BE)" },
+        { code: "CH", name: "Suisse (CH)" },
+        { code: "ZA", name: "Afrique du Sud (ZA)" },
+      ],
+      standard: [
+        { code: "RU", name: "Russie (RU)" },
+        { code: "CN", name: "Chine (CN)" },
+        { code: "BR", name: "Brésil (BR)" },
+        { code: "JP", name: "Japon (JP)" },
+        { code: "SG", name: "Singapour (SG)" },
+        { code: "QA", name: "Qatar (QA)" },
+      ],
+      eco: [
+        { code: "CD", name: "RD Congo (CD)" },
+        { code: "BJ", name: "Bénin (BJ)" },
+        { code: "CI", name: "Côte d'Ivoire (CI)" },
+        { code: "CM", name: "Cameroun (CM)" },
+        { code: "NG", name: "Nigeria (NG)" },
+        { code: "IN", name: "Inde (IN)" },
+      ],
+    };
+
     let cdfPerUsd = 2500;
     let activePollTimer = null;
 
@@ -348,7 +375,7 @@
     const rateLabel = document.getElementById("rate-label");
     const tierCards = Array.from(document.querySelectorAll(".tier-card"));
     const tierSelect = document.getElementById("tier");
-    const countryInput = document.getElementById("country");
+    const countrySelect = document.getElementById("country");
     const orderForm = document.getElementById("order-form");
     const submitBtn = document.getElementById("submit-btn");
     const errorMsg = document.getElementById("error-msg");
@@ -356,11 +383,25 @@
     const orderIdEl = document.getElementById("order-id");
     const orderTierEl = document.getElementById("order-tier");
     const orderEtaEl = document.getElementById("order-eta");
+    const orderCountryEl = document.getElementById("order-country");
     const assignedPhoneEl = document.getElementById("assigned-phone");
     const orderStatusEl = document.getElementById("order-status");
     const otpCodeEl = document.getElementById("otp-code");
     const ctaMain = document.getElementById("cta-main");
     const scrollCta = document.getElementById("scroll-cta");
+
+    function populateCountries(tierKey, preferredCode) {
+      const list = TIER_COUNTRIES[tierKey] || TIER_COUNTRIES.eco;
+      countrySelect.innerHTML = "";
+      for (const item of list) {
+        const opt = document.createElement("option");
+        opt.value = item.code;
+        opt.textContent = item.name;
+        countrySelect.appendChild(opt);
+      }
+      const match = list.find((c) => c.code === preferredCode);
+      countrySelect.value = match ? match.code : list[0].code;
+    }
 
     function formatCdf(usd) {
       return `${Math.round(usd * cdfPerUsd).toLocaleString("fr-FR")} CDF`;
@@ -382,15 +423,17 @@
       ctaMain.textContent = `À partir de ${String(minUsd).replace(".", ",")} $ · ${formatCdf(minUsd)}`;
     }
 
-    function selectTier(tierKey, syncCountry = true) {
+    function selectTier(tierKey, preferredCode) {
       tierSelect.value = tierKey;
+      let cardCountry = preferredCode;
       tierCards.forEach((card) => {
         const isMatch = card.dataset.tier === tierKey;
         card.classList.toggle("active", isMatch);
-        if (isMatch && syncCountry && card.dataset.country) {
-          countryInput.value = card.dataset.country;
+        if (isMatch && !cardCountry) {
+          cardCountry = card.dataset.country;
         }
       });
+      populateCountries(tierKey, cardCountry);
       refreshPrices();
     }
 
@@ -448,10 +491,10 @@
     }
 
     tierCards.forEach((card) => {
-      card.addEventListener("click", () => selectTier(card.dataset.tier, true));
+      card.addEventListener("click", () => selectTier(card.dataset.tier, card.dataset.country));
     });
 
-    tierSelect.addEventListener("change", () => selectTier(tierSelect.value, false));
+    tierSelect.addEventListener("change", () => selectTier(tierSelect.value));
 
     scrollCta.addEventListener("click", () => {
       document.getElementById("order-section").scrollIntoView({ behavior: "smooth" });
@@ -465,16 +508,16 @@
       const payload = {
         tier: tierSelect.value,
         service: document.getElementById("service").value,
-        country: countryInput.value.trim().toUpperCase(),
+        country: countrySelect.value,
         phone: document.getElementById("phone").value.trim(),
-        reference: document.getElementById("reference").value.trim()
+        reference: document.getElementById("reference").value.trim(),
       };
 
       try {
         const res = await fetch("/api/orders/whatsapp-auto", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
         });
         const data = await res.json();
 
@@ -488,11 +531,13 @@
         orderIdEl.textContent = order.id;
         orderTierEl.textContent = (order.tier || payload.tier).toUpperCase();
         orderEtaEl.textContent = `${order.estimated_eta_minutes || 20} min`;
+        orderCountryEl.textContent = order.country || payload.country;
         assignedPhoneEl.textContent = order.phone || payload.phone;
         orderStatusEl.textContent = order.status || "waiting_sms";
         otpCodeEl.textContent = order.otp_code || "------";
 
         startOtpPolling(order.id, (updated) => {
+          orderCountryEl.textContent = updated.country || order.country || payload.country;
           assignedPhoneEl.textContent = updated.phone || order.phone || "";
           orderStatusEl.textContent = updated.status || "";
           if (updated.estimated_eta_minutes) {
@@ -509,6 +554,7 @@
       }
     });
 
+    selectTier("eco", "CD");
     checkHealth();
   </script>
 </body>
