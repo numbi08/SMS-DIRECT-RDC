@@ -135,6 +135,12 @@
       font-weight: 800;
       white-space: nowrap;
     }
+    .ad-iframe {
+      width: 100%;
+      border: 0;
+      min-height: 90px;
+      display: block;
+    }
     .profile-row {
       display: flex;
       align-items: center;
@@ -268,7 +274,6 @@
     <header class="hero">
       <div class="hero-top">
         <div class="hero-brand">
-          <!-- LOGO OFFICIEL ORIGINAL (CHIFFRE 3 AU MILIEU) -->
           <div class="brand-logo-box" title="Logo officiel 3">
             <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo officiel avec chiffre 3">
               <defs>
@@ -283,13 +288,10 @@
                 </linearGradient>
               </defs>
               <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#logoGrad3)"/>
-              <!-- Anneau géométrique + 3 arcs de signal -->
               <circle cx="60" cy="60" r="40" stroke="url(#ringAccent3)" stroke-width="4.5" stroke-dasharray="195 28" stroke-linecap="round"/>
               <path d="M92 24C98 30 102 38 104 46" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>
               <path d="M16 74C18 82 22 90 28 96" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-              <!-- Chiffre 3 stylisé au centre -->
               <path d="M41 37H76L58 56C71 57 80 65 80 77C80 90 69 97 54 97C44 97 37 93 33 87L42 79C45 83 49 85 55 85C62 85 66 81 66 76C66 70 61 66 52 66H47L61 50H41V37Z" fill="#ffffff"/>
-              <!-- Point d'ancrage bas -->
               <circle cx="60" cy="107" r="3.5" fill="#4ade80"/>
             </svg>
           </div>
@@ -307,7 +309,7 @@
           </select>
         </div>
       </div>
-      <div id="statusBox" class="status">Initialisation (v19)...</div>
+      <div id="statusBox" class="status">Initialisation (v20)...</div>
     </header>
 
     <section class="card" id="authCard">
@@ -550,7 +552,7 @@
       <div id="sponsor-bottom" style="width:100%;"></div>
     </section>
 
-    <footer>SMS Direct · Interface v19</footer>
+    <footer>SMS Direct · Interface v20</footer>
   </div>
 
   <script>
@@ -562,32 +564,93 @@
     const AFFILIATE_RATE = 0.10;
     const POLL_INTERVAL_MS = 10000;
 
-    const SPONSOR_BANNERS = {
+    // CONFIGURATION DES OPÉRATEURS PUBLICITAIRES (remplis tes clés/zones dès validation)
+    const AD_PROVIDERS = {
+      adsterra: {
+        // Exemple : bannière 320x50 -> key: "TON_KEY_ADSTERRA", domain: "www.highperformanceformat.com"
+        bannerKey: "",
+        domain: "www.highperformanceformat.com"
+      },
+      monetag: {
+        // Exemple : zoneId de ta bannière/vignette Monetag
+        zoneId: "",
+        scriptSrc: "https://al5sm.com/tag.min.js"
+      }
+    };
+
+    const AD_SLOT_CONFIG = {
       top: {
+        provider: "sponsor", // "sponsor" | "adsterra" | "monetag"
         title: "Annoncez ici — Espace Sponsor SMS Direct",
         subtitle: "Touchez des utilisateurs actifs Mobile Money & Crypto chaque jour.",
         cta: "Nous contacter",
-        url: "https://numbinday.blogspot.com"
+        url: "https://numbinday.blogspot.com",
+        height: 92
       },
       middle: {
+        provider: "sponsor",
         title: "Numbinday Actu — Actualités Crypto & Tech",
         subtitle: "Suivez l'actualité crypto, économie et opportunités en ligne.",
         cta: "Découvrir",
-        url: "https://numbinday.blogspot.com"
+        url: "https://numbinday.blogspot.com",
+        height: 92
       },
       bottom: {
+        provider: "sponsor",
         title: "Devenez partenaire SMS Direct",
-        subtitle: "Bannière fixe mensuelle (10 à 50 USD / mois) sans intermédiaire.",
+        subtitle: "Bannière fixe mensuelle (50 à 100 USD / mois) sans intermédiaire.",
         cta: "Réserver",
-        url: "https://numbinday.blogspot.com"
+        url: "https://numbinday.blogspot.com",
+        height: 108
       }
     };
+
+    function buildAdsterraHtml(width, height) {
+      const key = (AD_PROVIDERS.adsterra.bannerKey || "").trim();
+      if (!key) return "";
+      const domain = AD_PROVIDERS.adsterra.domain || "www.highperformanceformat.com";
+      return `<!doctype html><html><body style="margin:0;display:flex;justify-content:center;align-items:center;background:transparent;">
+        <script>atOptions={'key':'${key}','format':'iframe','height':${height},'width':${width},'params':{}};<\/script>
+        <script src="https://${domain}/${key}/invoke.js"><\/script>
+      </body></html>`;
+    }
+
+    function buildMonetagHtml() {
+      const zoneId = (AD_PROVIDERS.monetag.zoneId || "").trim();
+      if (!zoneId) return "";
+      const src = AD_PROVIDERS.monetag.scriptSrc || "https://al5sm.com/tag.min.js";
+      return `<!doctype html><html><body style="margin:0;display:flex;justify-content:center;align-items:center;background:transparent;">
+        <script src="${src}" data-zone="${zoneId}" async data-cfasync="false"><\/script>
+      </body></html>`;
+    }
 
     function renderSponsorBanners() {
       ["top", "middle", "bottom"].forEach((slot) => {
         const el = document.getElementById(`sponsor-${slot}`);
-        const cfg = SPONSOR_BANNERS[slot];
-        if (!el || !cfg || !cfg.url) return;
+        const cfg = AD_SLOT_CONFIG[slot];
+        if (!el || !cfg) return;
+
+        if (cfg.provider === "adsterra") {
+          const docHtml = buildAdsterraHtml(320, slot === "bottom" ? 100 : 50);
+          if (docHtml) {
+            el.innerHTML = `<iframe class="ad-iframe" style="height:${cfg.height}px;" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>`;
+            const frame = el.querySelector("iframe");
+            if (frame) frame.srcdoc = docHtml;
+            return;
+          }
+        }
+
+        if (cfg.provider === "monetag") {
+          const docHtml = buildMonetagHtml();
+          if (docHtml) {
+            el.innerHTML = `<iframe class="ad-iframe" style="height:${cfg.height}px;" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>`;
+            const frame = el.querySelector("iframe");
+            if (frame) frame.srcdoc = docHtml;
+            return;
+          }
+        }
+
+        if (!cfg.url) return;
         el.innerHTML =
           `<a class="sponsor-card" href="${cfg.url}" target="_blank" rel="noopener noreferrer">` +
           `<div><strong>${cfg.title}</strong><span>${cfg.subtitle}</span></div>` +
@@ -632,7 +695,7 @@
         logoutBtn: "Se déconnecter",
         copyBtn: "Copier le destinataire",
         connected: "Connecté : ",
-        ready: "Prêt (v19). Connectez-vous avec Google.",
+        ready: "Prêt (v20). Connectez-vous avec Google.",
         loggedOut: "Déconnecté.",
         countryLbl: "Pays",
         serviceLbl: "Service",
@@ -675,7 +738,7 @@
         logoutBtn: "Sign out",
         copyBtn: "Copy recipient",
         connected: "Signed in: ",
-        ready: "Ready (v19). Sign in with Google.",
+        ready: "Ready (v20). Sign in with Google.",
         loggedOut: "Signed out.",
         countryLbl: "Country",
         serviceLbl: "Service",
@@ -1272,7 +1335,3 @@
   </script>
 </body>
 </html>
-
-      
-      
-    
