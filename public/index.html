@@ -14,6 +14,8 @@
       --border: #e2e8f0;
       --green: #16a34a;
       --green-dark: #15803d;
+      --wa: #25d366;
+      --wa-dark: #128c7e;
       --blue: #2563eb;
       --blue-dark: #1d4ed8;
       --amber: #d97706;
@@ -80,6 +82,21 @@
     }
     .hero h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
     .hero p { margin: 4px 0 0; color: #cbd5e1; font-size: 13.5px; }
+    .socials-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .social-pill:hover { background: rgba(255, 255, 255, 0.24); }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -129,18 +146,92 @@
     .sponsor-cta {
       background: #22c55e;
       color: #052e16;
-      padding: 7px 12px;
+      border: none;
+      width: auto;
+      margin-top: 0;
+      padding: 8px 14px;
       border-radius: 8px;
       font-size: 12.5px;
       font-weight: 800;
       white-space: nowrap;
+      cursor: pointer;
     }
-    .ad-iframe {
+    .ad-iframe { width: 100%; border: 0; min-height: 90px; display: block; }
+    .video-ad-wrap { position: relative; width: 100%; border-radius: 10px; overflow: hidden; background: #000000; }
+    .video-ad-wrap video { width: 100%; max-height: 240px; display: block; object-fit: cover; }
+    .sound-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: auto;
+      margin: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .video-ad-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 12px;
+      text-align: left;
+      flex-wrap: wrap;
+    }
+    .news-feed-wrap { width: 100%; text-align: left; }
+    .news-feed-title { font-size: 12px; font-weight: 800; color: #1e3a8a; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .news-card {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      text-decoration: none;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+      margin-top: 8px;
+      text-align: left;
+      transition: border-color 0.15s ease;
+    }
+    .news-card:hover { border-color: #2563eb; }
+    .news-card img { width: 76px; height: 54px; object-fit: cover; border-radius: 6px; flex-shrink: 0; background: #e2e8f0; }
+    .news-card-body { min-width: 0; }
+    .news-card-title { font-size: 13px; font-weight: 700; line-height: 1.3; color: #0f172a; }
+    .news-card-meta { font-size: 11px; color: #64748b; margin-top: 3px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
       width: 100%;
-      border: 0;
-      min-height: 90px;
-      display: block;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.35);
     }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .modal-head h3 { margin: 0; font-size: 18px; }
+    .close-x { width: auto; margin-top: 0; padding: 6px 10px; font-size: 13px; background: #e2e8f0; color: #0f172a; }
     .profile-row {
       display: flex;
       align-items: center;
@@ -169,19 +260,8 @@
     .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .profile-name { font-weight: 700; font-size: 16px; color: var(--text); }
     .profile-sub { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; margin-top: 2px; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-    .stat {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      min-width: 0;
-    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-top: 10px; }
+    .stat { background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-width: 0; }
     .stat-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .stat-val { font-size: 15.5px; font-weight: 700; margin-top: 4px; overflow-wrap: anywhere; word-break: break-word; }
     .section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
@@ -220,6 +300,27 @@
     button.secondary { background: var(--slate); }
     button.small-btn { width: auto; margin-top: 0; padding: 6px 12px; font-size: 12.5px; background: var(--slate); }
     button.copy-btn { width: auto; margin-top: 8px; padding: 7px 12px; font-size: 13px; background: #0f172a; }
+    .whatsapp-buy-row { display: flex; justify-content: flex-end; margin-top: 14px; }
+    .whatsapp-buy-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      width: auto;
+      min-width: 280px;
+      max-width: 100%;
+      margin-top: 0;
+      padding: 16px 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #128c7e 0%, #25d366 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(18, 140, 126, 0.35);
+      text-align: right;
+    }
+    .whatsapp-buy-btn:hover { background: linear-gradient(135deg, #075e54 0%, #1ebe5d 100%); }
+    .whatsapp-buy-title { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+    .whatsapp-buy-price { font-size: 15px; font-weight: 700; background: rgba(15, 23, 42, 0.25); padding: 3px 10px; border-radius: 999px; }
     .status {
       margin-top: 14px;
       padding: 10px 12px;
@@ -253,16 +354,7 @@
     th { background: var(--soft); font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.03em; }
     tr:last-child td { border-bottom: none; }
     .order-item { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; background: var(--soft); font-size: 13.5px; line-height: 1.5; }
-    .sms-code-box {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: #dcfce7;
-      color: #166534;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-    }
+    .sms-code-box { display: inline-block; margin-top: 4px; padding: 4px 10px; border-radius: 8px; background: #dcfce7; color: #166534; font-weight: 800; letter-spacing: 0.04em; }
     .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #fef3c7; color: #92400e; margin-left: 6px; }
     .badge.ok { background: #d1fae5; color: #065f46; }
     .hidden { display: none !important; }
@@ -303,13 +395,32 @@
 
         <div class="lang-box">
           <label for="langSelect" data-i18n="langLabel">Langue</label>
-          <select id="langSelect" onchange="setLanguage(this.value)">
+          <select id="langSelect" onchange="setLanguage(this.value, true)">
             <option value="fr">Français</option>
             <option value="en">English</option>
+            <option value="sw">Kiswahili</option>
+            <option value="ln">Lingala</option>
+            <option value="es">Español</option>
+            <option value="pt">Português</option>
+            <option value="ar">العربية</option>
+            <option value="zh">中文</option>
           </select>
         </div>
       </div>
-      <div id="statusBox" class="status">Initialisation (v20)...</div>
+
+      <nav class="socials-bar" aria-label="Réseaux sociaux et médias">
+        <a class="social-pill" href="https://numbinday.blogspot.com" target="_blank" rel="noopener noreferrer">Blog Actu</a>
+        <a class="social-pill" href="https://www.tiktok.com/@numbinday1" target="_blank" rel="noopener noreferrer">TikTok</a>
+        <a class="social-pill" href="https://www.facebook.com" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a class="social-pill" href="https://www.youtube.com/@NumbindayActu" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a class="social-pill" href="https://x.com/NumbiGuy" target="_blank" rel="noopener noreferrer">X</a>
+        <a class="social-pill" href="https://www.instagram.com/numbinday1" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="social-pill" href="https://www.threads.net/@numbinday1" target="_blank" rel="noopener noreferrer">Threads</a>
+        <a class="social-pill" href="https://truthsocial.com" target="_blank" rel="noopener noreferrer">Truth Social</a>
+        <a class="social-pill" href="https://www.binance.com/square" target="_blank" rel="noopener noreferrer">Binance Square</a>
+      </nav>
+
+      <div id="statusBox" class="status">Initialisation (v24)...</div>
     </header>
 
     <section class="card" id="authCard">
@@ -350,8 +461,8 @@
             <div class="stat-val"><span id="userBalanceCdf">0</span> CDF</div>
           </div>
           <div class="stat">
-            <div class="stat-label">Commission affilié</div>
-            <div class="stat-val"><span id="affiliateRate">10%</span></div>
+            <div class="stat-label" data-i18n="commissionLabel">Solde commission</div>
+            <div class="stat-val"><span id="commissionBalanceUsd">0.00</span> USD · <span id="commissionBalanceCdf">0</span> CDF</div>
           </div>
         </div>
 
@@ -371,7 +482,6 @@
         </div>
       </section>
 
-      <!-- EMPLACEMENT PUBLICITAIRE 1 : HAUT -->
       <section class="ad-slot" id="ad-slot-top" aria-label="Publicité">
         <div class="ad-label">Publicité / Sponsor</div>
         <div id="sponsor-top" style="width:100%;"></div>
@@ -403,7 +513,7 @@
           <h2 class="section-title" data-i18n="buyTitle">1. Acheter un numéro étranger</h2>
           <span class="chip-count" id="countryCountBadge">Monde</span>
         </div>
-        <p class="muted" data-i18n="buyDesc">Occident &amp; Afrique du Sud (≥ 10 USD), Standard (5 USD), Afrique &amp; Asie Éco (&lt; 5 USD).</p>
+        <p class="muted" data-i18n="buyDesc">Prêt à acheter un numéro WhatsApp étranger : tous les pays avec tarif USD &amp; Franc congolais (CDF).</p>
 
         <label for="countrySearchInput" data-i18n="searchLabel">Rechercher un pays ou indicatif</label>
         <input id="countrySearchInput" type="search" placeholder="Ex. Bénin, Côte d'Ivoire, Cameroun, Afrique du Sud, RDC..." oninput="filterCountries()" />
@@ -416,7 +526,7 @@
           <div>
             <label for="serviceSelect" data-i18n="serviceLabel">Service à activer</label>
             <select id="serviceSelect" onchange="updateOrderPreview()">
-              <option value="whatsapp">WhatsApp</option>
+              <option value="whatsapp" selected>WhatsApp</option>
               <option value="telegram">Telegram</option>
               <option value="google">Google / Gmail</option>
               <option value="tiktok">TikTok</option>
@@ -487,7 +597,12 @@
         <label for="orderTxRefInput" data-i18n="orderRefLabel">Référence / ID de paiement</label>
         <input id="orderTxRefInput" type="text" placeholder="Ex. ID Airtel Money, M-Pesa ou TxHash" />
 
-        <button type="button" class="blue" onclick="buyVirtualNumber()" data-i18n="orderBtn">Commander ce numéro</button>
+        <div class="whatsapp-buy-row">
+          <button type="button" class="whatsapp-buy-btn" onclick="buyWhatsAppNumber()">
+            <span class="whatsapp-buy-title" data-i18n="waBuyBtn">Acheter numéro WhatsApp</span>
+            <span class="whatsapp-buy-price" id="whatsappBtnPrice">11 250 CDF · 4.50 USD</span>
+          </button>
+        </div>
         <div id="orderMsg" style="margin-top:10px;"></div>
       </section>
 
@@ -500,9 +615,8 @@
         <div id="ordersList" class="muted">Aucune commande pour le moment.</div>
       </section>
 
-      <!-- EMPLACEMENT PUBLICITAIRE 2 : MILIEU -->
-      <section class="ad-slot" id="ad-slot-middle" aria-label="Publicité">
-        <div class="ad-label">Publicité / Sponsor</div>
+      <section class="ad-slot" id="ad-slot-middle" aria-label="Actualités Numbinday Actu">
+        <div class="ad-label">Actualités / Numbinday Actu</div>
         <div id="sponsor-middle" style="width:100%;"></div>
       </section>
 
@@ -546,13 +660,72 @@
       </section>
     </main>
 
-    <!-- EMPLACEMENT PUBLICITAIRE 3 : BAS DE PAGE -->
     <section class="ad-slot" id="ad-slot-bottom" aria-label="Publicité">
       <div class="ad-label">Publicité / Partenaire</div>
       <div id="sponsor-bottom" style="width:100%;"></div>
     </section>
 
-    <footer>SMS Direct · Interface v20</footer>
+    <footer>SMS Direct · Interface v24</footer>
+  </div>
+
+  <!-- MODAL FORMULAIRE PARTENARIAT -->
+  <div id="partnerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="partnerModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="partnerModalTitle">Formulaire de partenariat mensuel</h3>
+        <button type="button" class="close-x" onclick="closePartnerModal()">Fermer</button>
+      </div>
+      <p class="muted" style="margin:0 0 10px;">Choisis ta formule (50 ou 100 USD / mois), ton mode de paiement, effectue le transfert puis soumets ta référence.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="partnerPlanSelect" style="margin-top:0;">Formule mensuelle</label>
+          <select id="partnerPlanSelect" onchange="updatePartnerPaymentBox()">
+            <option value="50">Standard — 50 USD / mois</option>
+            <option value="100">VIP / Prioritaire — 100 USD / mois</option>
+          </select>
+        </div>
+        <div>
+          <label for="partnerSlotSelect" style="margin-top:0;">Emplacement</label>
+          <select id="partnerSlotSelect">
+            <option value="bottom">Bas de page (Partenaire)</option>
+            <option value="top">Haut de page (Sponsor / Vidéo)</option>
+            <option value="middle">Milieu de page (Actualités / Sponsor)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="partnerBrandInput">Nom de marque / Entreprise</label>
+          <input id="partnerBrandInput" type="text" placeholder="Ex. Numbinday Actu" />
+        </div>
+        <div>
+          <label for="partnerContactInput">E-mail ou WhatsApp</label>
+          <input id="partnerContactInput" type="text" placeholder="Ex. contact@exemple.com" />
+        </div>
+      </div>
+
+      <label for="partnerUrlInput">Lien cible (URL)</label>
+      <input id="partnerUrlInput" type="url" placeholder="https://exemple.com" />
+
+      <label for="partnerMethodSelect">Mode de paiement</label>
+      <select id="partnerMethodSelect" onchange="updatePartnerPaymentBox()">
+        <option value="airtel_cd">Airtel Money RDC (+243992964774)</option>
+        <option value="mpesa_cd">M-Pesa RDC</option>
+        <option value="usdt_trc20">USDT – Tron (TRC20)</option>
+        <option value="usdt_bep20">USDT – BNB Smart Chain (BEP20)</option>
+        <option value="usdt_solana">USDT – Solana</option>
+      </select>
+
+      <div id="partnerPaymentBox" class="box"></div>
+
+      <label for="partnerTxRefInput">Référence de paiement / TxHash</label>
+      <input id="partnerTxRefInput" type="text" placeholder="Collez l'ID de transaction ou le TxHash" />
+
+      <button type="button" class="blue" onclick="submitPartnerApplication()">Envoyer la demande de partenariat</button>
+      <div id="partnerMsg" style="margin-top:10px;"></div>
+    </div>
   </div>
 
   <script>
@@ -563,36 +736,25 @@
     const MIN_DEPOSIT_CDF = MIN_DEPOSIT_USD * CDF_PER_USD;
     const AFFILIATE_RATE = 0.10;
     const POLL_INTERVAL_MS = 10000;
-
-    // CONFIGURATION DES OPÉRATEURS PUBLICITAIRES (remplis tes clés/zones dès validation)
-    const AD_PROVIDERS = {
-      adsterra: {
-        // Exemple : bannière 320x50 -> key: "TON_KEY_ADSTERRA", domain: "www.highperformanceformat.com"
-        bannerKey: "",
-        domain: "www.highperformanceformat.com"
-      },
-      monetag: {
-        // Exemple : zoneId de ta bannière/vignette Monetag
-        zoneId: "",
-        scriptSrc: "https://al5sm.com/tag.min.js"
-      }
-    };
+    const BLOGGER_FEED_URL = "https://numbinday.blogspot.com/feeds/posts/default?alt=json&max-results=3";
 
     const AD_SLOT_CONFIG = {
       top: {
-        provider: "sponsor", // "sponsor" | "adsterra" | "monetag"
-        title: "Annoncez ici — Espace Sponsor SMS Direct",
-        subtitle: "Touchez des utilisateurs actifs Mobile Money & Crypto chaque jour.",
-        cta: "Nous contacter",
-        url: "https://numbinday.blogspot.com",
+        provider: "sponsor",
+        title: "Annoncez ici — Espace Sponsor / Vidéo",
+        subtitle: "Bannière ou vidéo avec son disponible. Réservez votre place.",
+        cta: "Réserver",
+        slot: "top",
+        videoUrl: "",
+        youtubeId: "",
         height: 92
       },
       middle: {
-        provider: "sponsor",
+        provider: "blogger",
         title: "Numbinday Actu — Actualités Crypto & Tech",
         subtitle: "Suivez l'actualité crypto, économie et opportunités en ligne.",
-        cta: "Découvrir",
-        url: "https://numbinday.blogspot.com",
+        cta: "Réserver",
+        slot: "middle",
         height: 92
       },
       bottom: {
@@ -600,155 +762,23 @@
         title: "Devenez partenaire SMS Direct",
         subtitle: "Bannière fixe mensuelle (50 à 100 USD / mois) sans intermédiaire.",
         cta: "Réserver",
-        url: "https://numbinday.blogspot.com",
+        slot: "bottom",
+        videoUrl: "",
+        youtubeId: "",
         height: 108
       }
     };
 
-    function buildAdsterraHtml(width, height) {
-      const key = (AD_PROVIDERS.adsterra.bannerKey || "").trim();
-      if (!key) return "";
-      const domain = AD_PROVIDERS.adsterra.domain || "www.highperformanceformat.com";
-      return `<!doctype html><html><body style="margin:0;display:flex;justify-content:center;align-items:center;background:transparent;">
-        <script>atOptions={'key':'${key}','format':'iframe','height':${height},'width':${width},'params':{}};<\/script>
-        <script src="https://${domain}/${key}/invoke.js"><\/script>
-      </body></html>`;
-    }
-
-    function buildMonetagHtml() {
-      const zoneId = (AD_PROVIDERS.monetag.zoneId || "").trim();
-      if (!zoneId) return "";
-      const src = AD_PROVIDERS.monetag.scriptSrc || "https://al5sm.com/tag.min.js";
-      return `<!doctype html><html><body style="margin:0;display:flex;justify-content:center;align-items:center;background:transparent;">
-        <script src="${src}" data-zone="${zoneId}" async data-cfasync="false"><\/script>
-      </body></html>`;
-    }
-
-    function renderSponsorBanners() {
-      ["top", "middle", "bottom"].forEach((slot) => {
-        const el = document.getElementById(`sponsor-${slot}`);
-        const cfg = AD_SLOT_CONFIG[slot];
-        if (!el || !cfg) return;
-
-        if (cfg.provider === "adsterra") {
-          const docHtml = buildAdsterraHtml(320, slot === "bottom" ? 100 : 50);
-          if (docHtml) {
-            el.innerHTML = `<iframe class="ad-iframe" style="height:${cfg.height}px;" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>`;
-            const frame = el.querySelector("iframe");
-            if (frame) frame.srcdoc = docHtml;
-            return;
-          }
-        }
-
-        if (cfg.provider === "monetag") {
-          const docHtml = buildMonetagHtml();
-          if (docHtml) {
-            el.innerHTML = `<iframe class="ad-iframe" style="height:${cfg.height}px;" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>`;
-            const frame = el.querySelector("iframe");
-            if (frame) frame.srcdoc = docHtml;
-            return;
-          }
-        }
-
-        if (!cfg.url) return;
-        el.innerHTML =
-          `<a class="sponsor-card" href="${cfg.url}" target="_blank" rel="noopener noreferrer">` +
-          `<div><strong>${cfg.title}</strong><span>${cfg.subtitle}</span></div>` +
-          `<span class="sponsor-cta">${cfg.cta}</span>` +
-          `</a>`;
-      });
-    }
+    const PAYMENT_CHANNELS = {
+      airtel_cd: { label: "Airtel Money (+243992964774)", currency: "CDF", account: "+243992964774" },
+      mpesa_cd: { label: "M-Pesa RDC", currency: "CDF", account: "M-Pesa RDC" },
+      usdt_trc20: { label: "USDT – Tron (TRC20)", currency: "USD", account: "TLyLcpCtgvSz1RuhTxdhNEvFyHMv37cZNQ" },
+      usdt_bep20: { label: "USDT – BNB Smart Chain (BEP20)", currency: "USD", account: "0xA8c84C2e80af6445f583f8DF8f80A51145Dd0A70" },
+      usdt_solana: { label: "USDT – Solana", currency: "USD", account: "HR9FLrfdcKDdBLQi52PHu88NjcQPp8VJKC2TCwmoK2o9" },
+      balance: { label: "Balance / Solde interne", currency: "USD", account: "AUTO" }
+    };
 
     const DURATION_MULTIPLIERS = { activation_15m: 1, rental_7d: 1.5, rental_30d: 2 };
-
-    const I18N = {
-      fr: {
-        dir: "ltr",
-        tagline: "Numéros virtuels mondiaux · Airtel Money, M-Pesa & USD",
-        langLabel: "Langue",
-        loginTitle: "Connexion",
-        loginDesc: "Connectez-vous avec votre compte Google pour accéder au tableau de bord.",
-        googleBtn: "Continuer avec Google",
-        accountTitle: "Mon compte",
-        userLabel: "Utilisateur",
-        balanceUsdLabel: "Solde USD",
-        balanceCdfLabel: "Solde CDF",
-        buyTitle: "1. Acheter un numéro étranger",
-        buyDesc: "Occident & Afrique du Sud (≥ 10 USD), Standard (5 USD), Afrique & Asie Éco (< 5 USD).",
-        searchLabel: "Rechercher un pays ou indicatif",
-        searchPh: "Ex. Bénin, Côte d'Ivoire, Cameroun, Afrique du Sud, RDC...",
-        countryLabel: "Pays du numéro virtuel",
-        serviceLabel: "Service à activer",
-        orderPayMethod: "Moyen de paiement",
-        orderRefLabel: "Référence / ID de paiement",
-        orderRefPh: "Ex. ID Airtel Money, M-Pesa ou TxHash",
-        orderBtn: "Commander ce numéro",
-        ordersTitle: "2. Mes numéros / commandes",
-        noOrders: "Aucune commande pour le moment.",
-        depositTitle: "3. Recharger mon compte",
-        payCountryLabel: "Pays de paiement",
-        payMethodLabel: "Mode de paiement",
-        amountLabel: "Montant (CDF pour Mobile Money, USD/USDT pour Crypto)",
-        txRefLabel: "Référence de transaction / TxHash",
-        txRefPh: "Collez le TxHash ou l'ID de transaction",
-        depositBtn: "Valider le dépôt",
-        logoutBtn: "Se déconnecter",
-        copyBtn: "Copier le destinataire",
-        connected: "Connecté : ",
-        ready: "Prêt (v20). Connectez-vous avec Google.",
-        loggedOut: "Déconnecté.",
-        countryLbl: "Pays",
-        serviceLbl: "Service",
-        channelLbl: "Canal",
-        recipientLbl: "Destinataire",
-        amountLbl: "Montant",
-        orderSaved: "Commande enregistrée. Vérification automatique activée.",
-        depositSaved: "Demande envoyée. En attente de validation."
-      },
-      en: {
-        dir: "ltr",
-        tagline: "Global virtual numbers · Airtel Money, M-Pesa & USD",
-        langLabel: "Language",
-        loginTitle: "Sign in",
-        loginDesc: "Sign in with your Google account to access the dashboard.",
-        googleBtn: "Continue with Google",
-        accountTitle: "My account",
-        userLabel: "User",
-        balanceUsdLabel: "USD Balance",
-        balanceCdfLabel: "CDF Balance",
-        buyTitle: "1. Buy a foreign number",
-        buyDesc: "West & South Africa (≥ 10 USD), Standard (5 USD), Africa & Asia Eco (< 5 USD).",
-        searchLabel: "Search country or dial code",
-        searchPh: "e.g. Benin, Ivory Coast, Cameroon, South Africa, DRC...",
-        countryLabel: "Virtual number country",
-        serviceLabel: "Service to activate",
-        orderPayMethod: "Payment method",
-        orderRefLabel: "Payment reference / ID",
-        orderRefPh: "e.g. Airtel Money ID, M-Pesa or TxHash",
-        orderBtn: "Order this number",
-        ordersTitle: "2. My numbers / orders",
-        noOrders: "No orders yet.",
-        depositTitle: "3. Top up account",
-        payCountryLabel: "Billing country",
-        payMethodLabel: "Payment mode",
-        amountLabel: "Amount (CDF for Mobile Money, USD/USDT for Crypto)",
-        txRefLabel: "Transaction reference / TxHash",
-        txRefPh: "Paste TxHash or transaction ID",
-        depositBtn: "Confirm deposit",
-        logoutBtn: "Sign out",
-        copyBtn: "Copy recipient",
-        connected: "Signed in: ",
-        ready: "Ready (v20). Sign in with Google.",
-        loggedOut: "Signed out.",
-        countryLbl: "Country",
-        serviceLbl: "Service",
-        channelLbl: "Channel",
-        recipientLbl: "Recipient",
-        amountLbl: "Amount",
-        orderSaved: "Order saved. Auto-check enabled.",
-        depositSaved: "Request submitted. Awaiting validation."
-      }
-    };
 
     const PRIORITY_WEST_AND_ZA = new Set([
       "US", "CA", "AU", "NO", "FR", "AE", "BE", "CH",
@@ -816,14 +846,17 @@
         ]
       },
       {
-        label: "Standard (5 USD minimum)",
+        label: "Standard & Monde (5 USD minimum)",
         countries: [
           { code: "RU", name: "Russie (+7)" }, { code: "CN", name: "Chine (+86)" },
           { code: "BR", name: "Brésil (+55)" }, { code: "NZ", name: "Nouvelle-Zélande (+64)" },
           { code: "JP", name: "Japon (+81)" }, { code: "KR", name: "Corée du Sud (+82)" },
           { code: "SG", name: "Singapour (+65)" }, { code: "MY", name: "Malaisie (+60)" },
           { code: "SA", name: "Arabie saoudite (+966)" }, { code: "QA", name: "Qatar (+974)" },
-          { code: "TR", name: "Turquie (+90)" }, { code: "PL", name: "Pologne (+48)" }
+          { code: "TR", name: "Turquie (+90)" }, { code: "PL", name: "Pologne (+48)" },
+          { code: "MX", name: "Mexique (+52)" }, { code: "AR", name: "Argentine (+54)" },
+          { code: "CO", name: "Colombie (+57)" }, { code: "CL", name: "Chili (+56)" },
+          { code: "PE", name: "Pérou (+51)" }, { code: "TH", name: "Thaïlande (+66)" }
         ]
       },
       {
@@ -843,26 +876,359 @@
       TOTAL_COUNTRIES += 1;
     }));
 
-    function getCountryPrice(code, duration = "activation_15m") {
-      const mult = DURATION_MULTIPLIERS[duration] || 1;
-      let baseUsd = 5.00;
-      if (ECO_PRICES[code]) baseUsd = ECO_PRICES[code];
-      else if (PRIORITY_WEST_AND_ZA.has(code)) baseUsd = (code === "CH" || code === "NO" || code === "AE") ? 12.00 : 10.00;
-      const usd = Number((baseUsd * mult).toFixed(2));
-      return { usd, cdf: Math.round(usd * CDF_PER_USD) };
-    }
+    const SUPPORTED_LANGS = ["fr", "en", "sw", "ln", "es", "pt", "ar", "zh"];
 
-    const PAYMENT_CHANNELS = {
-      airtel_cd: { label: "Airtel Money (+243992964774)", currency: "CDF", account: "+243992964774" },
-      mpesa_cd: { label: "M-Pesa RDC", currency: "CDF", account: "M-Pesa RDC" },
-      usdt_trc20: { label: "USDT – Tron (TRC20)", currency: "USD", account: "TLyLcpCtgvSz1RuhTxdhNEvFyHMv37cZNQ" },
-      usdt_bep20: { label: "USDT – BNB Smart Chain (BEP20)", currency: "USD", account: "0xA8c84C2e80af6445f583f8DF8f80A51145Dd0A70" },
-      usdt_solana: { label: "USDT – Solana", currency: "USD", account: "HR9FLrfdcKDdBLQi52PHu88NjcQPp8VJKC2TCwmoK2o9" },
-      balance: { label: "Balance / Solde interne", currency: "USD", account: "AUTO" }
+    const I18N = {
+      fr: {
+        dir: "ltr",
+        tagline: "Numéros virtuels mondiaux · Airtel Money, M-Pesa & USD",
+        langLabel: "Langue",
+        loginTitle: "Connexion",
+        loginDesc: "Connectez-vous avec votre compte Google pour accéder au tableau de bord.",
+        googleBtn: "Continuer avec Google",
+        accountTitle: "Mon compte",
+        userLabel: "Utilisateur",
+        balanceUsdLabel: "Solde USD",
+        balanceCdfLabel: "Solde CDF",
+        commissionLabel: "Solde commission",
+        buyTitle: "1. Acheter un numéro étranger",
+        buyDesc: "Prêt à acheter un numéro WhatsApp étranger : tous les pays avec tarif USD & Franc congolais (CDF).",
+        searchLabel: "Rechercher un pays ou indicatif",
+        searchPh: "Ex. Bénin, Côte d'Ivoire, Cameroun, Afrique du Sud, RDC...",
+        countryLabel: "Pays du numéro virtuel",
+        serviceLabel: "Service à activer",
+        orderPayMethod: "Moyen de paiement",
+        orderRefLabel: "Référence / ID de paiement",
+        orderRefPh: "Ex. ID Airtel Money, M-Pesa ou TxHash",
+        waBuyBtn: "Acheter numéro WhatsApp",
+        ordersTitle: "2. Mes numéros / commandes",
+        noOrders: "Aucune commande pour le moment.",
+        depositTitle: "3. Recharger mon compte",
+        payCountryLabel: "Pays de paiement",
+        payMethodLabel: "Mode de paiement",
+        amountLabel: "Montant (CDF pour Mobile Money, USD/USDT pour Crypto)",
+        txRefLabel: "Référence de transaction / TxHash",
+        txRefPh: "Collez le TxHash ou l'ID de transaction",
+        depositBtn: "Valider le dépôt",
+        logoutBtn: "Se déconnecter",
+        copyBtn: "Copier le destinataire",
+        connected: "Connecté : ",
+        ready: "Prêt (v24). Connectez-vous avec Google.",
+        loggedOut: "Déconnecté.",
+        countryLbl: "Pays", serviceLbl: "Service", channelLbl: "Canal", recipientLbl: "Destinataire", amountLbl: "Montant",
+        orderSaved: "Commande enregistrée. Vérification automatique activée.",
+        orderAutoOk: "Numéro réservé automatiquement. Le code SMS arrivera ici.",
+        depositSaved: "Demande envoyée. En attente de validation."
+      },
+      en: {
+        dir: "ltr",
+        tagline: "Global virtual numbers · Airtel Money, M-Pesa & USD",
+        langLabel: "Language",
+        loginTitle: "Sign in",
+        loginDesc: "Sign in with your Google account to access the dashboard.",
+        googleBtn: "Continue with Google",
+        accountTitle: "My account",
+        userLabel: "User",
+        balanceUsdLabel: "USD Balance",
+        balanceCdfLabel: "CDF Balance",
+        commissionLabel: "Commission balance",
+        buyTitle: "1. Buy a foreign number",
+        buyDesc: "Ready to buy a foreign WhatsApp number: all countries with USD & Congolese Franc (CDF) pricing.",
+        searchLabel: "Search country or dial code",
+        searchPh: "e.g. Benin, Ivory Coast, Cameroon, South Africa, DRC...",
+        countryLabel: "Virtual number country",
+        serviceLabel: "Service to activate",
+        orderPayMethod: "Payment method",
+        orderRefLabel: "Payment reference / ID",
+        orderRefPh: "e.g. Airtel Money ID, M-Pesa or TxHash",
+        waBuyBtn: "Buy WhatsApp number",
+        ordersTitle: "2. My numbers / orders",
+        noOrders: "No orders yet.",
+        depositTitle: "3. Top up account",
+        payCountryLabel: "Billing country",
+        payMethodLabel: "Payment mode",
+        amountLabel: "Amount (CDF for Mobile Money, USD/USDT for Crypto)",
+        txRefLabel: "Transaction reference / TxHash",
+        txRefPh: "Paste TxHash or transaction ID",
+        depositBtn: "Confirm deposit",
+        logoutBtn: "Sign out",
+        copyBtn: "Copy recipient",
+        connected: "Signed in: ",
+        ready: "Ready (v24). Sign in with Google.",
+        loggedOut: "Signed out.",
+        countryLbl: "Country", serviceLbl: "Service", channelLbl: "Channel", recipientLbl: "Recipient", amountLbl: "Amount",
+        orderSaved: "Order saved. Auto-check enabled.",
+        orderAutoOk: "Number reserved automatically. SMS code will appear here.",
+        depositSaved: "Request submitted. Awaiting validation."
+      },
+      sw: {
+        dir: "ltr",
+        tagline: "Namba pepe za dunia · Airtel Money, M-Pesa & USD",
+        langLabel: "Lugha",
+        loginTitle: "Ingia",
+        loginDesc: "Ingia na akaunti yako ya Google ili kufikia dashibodi.",
+        googleBtn: "Endelea na Google",
+        accountTitle: "Akaunti yangu",
+        userLabel: "Mtumiaji",
+        balanceUsdLabel: "Salio USD",
+        balanceCdfLabel: "Salio CDF",
+        commissionLabel: "Salio la kamisheni",
+        buyTitle: "1. Nunua namba ya kigeni",
+        buyDesc: "Tayari kununua namba ya WhatsApp ya kigeni: nchi zote kwa USD na CDF.",
+        searchLabel: "Tafuta nchi au msimbo",
+        searchPh: "Mf. Benin, Côte d'Ivoire, Kamerun, Afrika Kusini, DRC...",
+        countryLabel: "Nchi ya namba pepe",
+        serviceLabel: "Huduma ya kuwasha",
+        orderPayMethod: "Njia ya malipo",
+        orderRefLabel: "Rejea / Kitambulisho cha malipo",
+        orderRefPh: "Mf. Airtel Money ID, M-Pesa au TxHash",
+        waBuyBtn: "Nunua namba ya WhatsApp",
+        ordersTitle: "2. Namba / maagizo yangu",
+        noOrders: "Hakuna maagizo bado.",
+        depositTitle: "3. Weka pesa kwenye akaunti",
+        payCountryLabel: "Nchi ya malipo",
+        payMethodLabel: "Aina ya malipo",
+        amountLabel: "Kiasi (CDF kwa Mobile Money, USD/USDT kwa Crypto)",
+        txRefLabel: "Rejea ya muamala / TxHash",
+        txRefPh: "Bandika TxHash au kitambulisho",
+        depositBtn: "Thibitisha amana",
+        logoutBtn: "Ondoka",
+        copyBtn: "Nakili mpokeaji",
+        connected: "Imeunganishwa: ",
+        ready: "Tayari (v24). Ingia na Google.",
+        loggedOut: "Umetoka.",
+        countryLbl: "Nchi", serviceLbl: "Huduma", channelLbl: "Njia", recipientLbl: "Mpokeaji", amountLbl: "Kiasi",
+        orderSaved: "Agizo limehifadhiwa.",
+        orderAutoOk: "Namba imehifadhiwa kiotomatiki.",
+        depositSaved: "Ombi limetumwa."
+      },
+      ln: {
+        dir: "ltr",
+        tagline: "Nimero ya mokili mobimba · Airtel Money, M-Pesa & USD",
+        langLabel: "Lokota",
+        loginTitle: "Kokɔta",
+        loginDesc: "Kokɔta na compte Google na yo mpo na komona tableau de bord.",
+        googleBtn: "Koba na Google",
+        accountTitle: "Compte na ngai",
+        userLabel: "Mosaleli",
+        balanceUsdLabel: "Solde USD",
+        balanceCdfLabel: "Solde CDF",
+        commissionLabel: "Solde ya commission",
+        buyTitle: "1. Kosomba nimero ya mboka mopaya",
+        buyDesc: "Mibongisi mpo na kosomba nimero WhatsApp: bikolo nyonso na USD mpe CDF.",
+        searchLabel: "Luká mboka to code",
+        searchPh: "Ndakisa Bénin, Cameroun, Afrique du Sud, RDC...",
+        countryLabel: "Mboka ya nimero",
+        serviceLabel: "Service ya kofungola",
+        orderPayMethod: "Lolenge ya kofuta",
+        orderRefLabel: "Référence ya lifuti",
+        orderRefPh: "Ndakisa ID Airtel Money to TxHash",
+        waBuyBtn: "Somba nimero WhatsApp",
+        ordersTitle: "2. Ba commande na ngai",
+        noOrders: "Commande moko te naino.",
+        depositTitle: "3. Kotya mbongo na compte",
+        payCountryLabel: "Mboka ya lifuti",
+        payMethodLabel: "Lolenge ya kofuta",
+        amountLabel: "Motango (CDF to USD/USDT)",
+        txRefLabel: "Référence / TxHash",
+        txRefPh: "Kɔtisa TxHash to ID",
+        depositBtn: "Kondima dépôt",
+        logoutBtn: "Kobima",
+        copyBtn: "Copier moto ya kozwa",
+        connected: "Ekɔti: ",
+        ready: "Elɛngɛ (v24). Kokɔta na Google.",
+        loggedOut: "Obimi.",
+        countryLbl: "Mboka", serviceLbl: "Service", channelLbl: "Nzela", recipientLbl: "Moto ya kozwa", amountLbl: "Motango",
+        orderSaved: "Commande ebombani.",
+        orderAutoOk: "Nimero ezuami.",
+        depositSaved: "Demande etindami."
+      },
+      es: {
+        dir: "ltr",
+        tagline: "Números virtuales globales · Airtel Money, M-Pesa & USD",
+        langLabel: "Idioma",
+        loginTitle: "Iniciar sesión",
+        loginDesc: "Conéctate con tu cuenta de Google para acceder al panel.",
+        googleBtn: "Continuar con Google",
+        accountTitle: "Mi cuenta",
+        userLabel: "Usuario",
+        balanceUsdLabel: "Saldo USD",
+        balanceCdfLabel: "Saldo CDF",
+        commissionLabel: "Saldo comisión",
+        buyTitle: "1. Comprar número extranjero",
+        buyDesc: "Listo para comprar un número WhatsApp extranjero: todos los países en USD y CDF.",
+        searchLabel: "Buscar país o código",
+        searchPh: "Ej. Benín, Camerún, Sudáfrica, RD Congo...",
+        countryLabel: "País del número virtual",
+        serviceLabel: "Servicio a activar",
+        orderPayMethod: "Método de pago",
+        orderRefLabel: "Referencia / ID de pago",
+        orderRefPh: "Ej. ID Airtel Money, M-Pesa o TxHash",
+        waBuyBtn: "Comprar número WhatsApp",
+        ordersTitle: "2. Mis números / pedidos",
+        noOrders: "Sin pedidos por ahora.",
+        depositTitle: "3. Recargar cuenta",
+        payCountryLabel: "País de pago",
+        payMethodLabel: "Modo de pago",
+        amountLabel: "Monto (CDF para Mobile Money, USD/USDT para Crypto)",
+        txRefLabel: "Referencia / TxHash",
+        txRefPh: "Pega el TxHash o ID de transacción",
+        depositBtn: "Confirmar depósito",
+        logoutBtn: "Cerrar sesión",
+        copyBtn: "Copiar destinatario",
+        connected: "Conectado: ",
+        ready: "Listo (v24). Inicia sesión con Google.",
+        loggedOut: "Sesión cerrada.",
+        countryLbl: "País", serviceLbl: "Servicio", channelLbl: "Canal", recipientLbl: "Destinatario", amountLbl: "Monto",
+        orderSaved: "Pedido guardado.",
+        orderAutoOk: "Número reservado automáticamente.",
+        depositSaved: "Solicitud enviada."
+      },
+      pt: {
+        dir: "ltr",
+        tagline: "Números virtuais globais · Airtel Money, M-Pesa & USD",
+        langLabel: "Idioma",
+        loginTitle: "Entrar",
+        loginDesc: "Entre com sua conta Google para acessar o painel.",
+        googleBtn: "Continuar com Google",
+        accountTitle: "Minha conta",
+        userLabel: "Usuário",
+        balanceUsdLabel: "Saldo USD",
+        balanceCdfLabel: "Saldo CDF",
+        commissionLabel: "Saldo comissão",
+        buyTitle: "1. Comprar número estrangeiro",
+        buyDesc: "Pronto para comprar um número WhatsApp estrangeiro: todos os países em USD e CDF.",
+        searchLabel: "Buscar país ou código",
+        searchPh: "Ex. Benim, Camarões, África do Sul, RD Congo...",
+        countryLabel: "País do número virtual",
+        serviceLabel: "Serviço para ativar",
+        orderPayMethod: "Método de pagamento",
+        orderRefLabel: "Referência / ID de pagamento",
+        orderRefPh: "Ex. ID Airtel Money, M-Pesa ou TxHash",
+        waBuyBtn: "Comprar número WhatsApp",
+        ordersTitle: "2. Meus números / pedidos",
+        noOrders: "Nenhum pedido ainda.",
+        depositTitle: "3. Recarregar conta",
+        payCountryLabel: "País de pagamento",
+        payMethodLabel: "Modo de pagamento",
+        amountLabel: "Valor (CDF para Mobile Money, USD/USDT para Crypto)",
+        txRefLabel: "Referência / TxHash",
+        txRefPh: "Cole o TxHash ou ID",
+        depositBtn: "Confirmar depósito",
+        logoutBtn: "Sair",
+        copyBtn: "Copiar destinatário",
+        connected: "Conectado: ",
+        ready: "Pronto (v24). Entre com o Google.",
+        loggedOut: "Desconectado.",
+        countryLbl: "País", serviceLbl: "Serviço", channelLbl: "Canal", recipientLbl: "Destinatário", amountLbl: "Valor",
+        orderSaved: "Pedido salvo.",
+        orderAutoOk: "Número reservado automaticamente.",
+        depositSaved: "Solicitação enviada."
+      },
+      ar: {
+        dir: "rtl",
+        tagline: "أرقام افتراضية عالمية · Airtel Money وM-Pesa وUSD",
+        langLabel: "اللغة",
+        loginTitle: "تسجيل الدخول",
+        loginDesc: "سجّل الدخول بحساب Google للوصول إلى اللوحة.",
+        googleBtn: "المتابعة باستخدام Google",
+        accountTitle: "حسابي",
+        userLabel: "المستخدم",
+        balanceUsdLabel: "رصيد USD",
+        balanceCdfLabel: "رصيد CDF",
+        commissionLabel: "رصيد العمولة",
+        buyTitle: "1. شراء رقم أجنبي",
+        buyDesc: "جاهز لشراء رقم واتساب أجنبي: جميع الدول بـ USD وCDF.",
+        searchLabel: "ابحث عن دولة أو رمز",
+        searchPh: "مثال: الكونغو، المغرب، مصر...",
+        countryLabel: "دولة الرقم الافتراضي",
+        serviceLabel: "الخدمة المطلوبة",
+        orderPayMethod: "طريقة الدفع",
+        orderRefLabel: "مرجع الدفع / TxHash",
+        orderRefPh: "أدخل معرف العملية أو TxHash",
+        waBuyBtn: "شراء رقم واتساب",
+        ordersTitle: "2. طلباتي",
+        noOrders: "لا توجد طلبات حالياً.",
+        depositTitle: "3. شحن الحساب",
+        payCountryLabel: "دولة الدفع",
+        payMethodLabel: "وسيلة الدفع",
+        amountLabel: "المبلغ (CDF أو USD/USDT)",
+        txRefLabel: "مرجع المعاملة / TxHash",
+        txRefPh: "الصق TxHash أو معرف المعاملة",
+        depositBtn: "تأكيد الإيداع",
+        logoutBtn: "تسجيل الخروج",
+        copyBtn: "نسخ المستلم",
+        connected: "متصل: ",
+        ready: "جاهز (v24). سجّل الدخول عبر Google.",
+        loggedOut: "تم تسجيل الخروج.",
+        countryLbl: "الدولة", serviceLbl: "الخدمة", channelLbl: "القناة", recipientLbl: "المستلم", amountLbl: "المبلغ",
+        orderSaved: "تم حفظ الطلب.",
+        orderAutoOk: "تم حجز الرقم تلقائياً.",
+        depositSaved: "تم إرسال الطلب."
+      },
+      zh: {
+        dir: "ltr",
+        tagline: "全球虚拟号码 · Airtel Money、M-Pesa 与 USD",
+        langLabel: "语言",
+        loginTitle: "登录",
+        loginDesc: "使用 Google 账号登录以访问控制台。",
+        googleBtn: "使用 Google 继续",
+        accountTitle: "我的账户",
+        userLabel: "用户",
+        balanceUsdLabel: "USD 余额",
+        balanceCdfLabel: "CDF 余额",
+        commissionLabel: "佣金余额",
+        buyTitle: "1. 购买海外号码",
+        buyDesc: "支持购买海外 WhatsApp 号码：覆盖全球国家（USD 与 CDF）。",
+        searchLabel: "搜索国家或区号",
+        searchPh: "例如：刚果金、南非、法国...",
+        countryLabel: "虚拟号码国家",
+        serviceLabel: "激活服务",
+        orderPayMethod: "支付方式",
+        orderRefLabel: "支付参考 / TxHash",
+        orderRefPh: "粘贴交易 ID 或 TxHash",
+        waBuyBtn: "购买 WhatsApp 号码",
+        ordersTitle: "2. 我的订单",
+        noOrders: "暂无订单。",
+        depositTitle: "3. 充值账户",
+        payCountryLabel: "支付国家",
+        payMethodLabel: "支付渠道",
+        amountLabel: "金额（CDF 或 USD/USDT）",
+        txRefLabel: "交易参考 / TxHash",
+        txRefPh: "粘贴 TxHash 或交易 ID",
+        depositBtn: "确认充值",
+        logoutBtn: "退出登录",
+        copyBtn: "复制收款方",
+        connected: "已登录：",
+        ready: "就绪 (v24)，请使用 Google 登录。",
+        loggedOut: "已退出。",
+        countryLbl: "国家", serviceLbl: "服务", channelLbl: "渠道", recipientLbl: "收款方", amountLbl: "金额",
+        orderSaved: "订单已保存。",
+        orderAutoOk: "号码已自动预留。",
+        depositSaved: "充值申请已提交。"
+      }
     };
 
-    let currentLang = "fr";
-    try { currentLang = localStorage.getItem("sms_direct_lang") || "fr"; } catch (_) {}
+    function detectDeviceLanguage() {
+      const candidates = [];
+      if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
+      if (navigator.language) candidates.push(navigator.language);
+      for (const raw of candidates) {
+        const code = String(raw || "").toLowerCase().split("-")[0];
+        if (SUPPORTED_LANGS.includes(code)) return code;
+      }
+      return "fr";
+    }
+
+    function getInitialLanguage() {
+      try {
+        const manual = localStorage.getItem("sms_direct_lang_manual");
+        if (manual && SUPPORTED_LANGS.includes(manual)) return manual;
+      } catch (_) {}
+      return detectDeviceLanguage();
+    }
+
+    let currentLang = getInitialLanguage();
     let currentSession = null;
     let pendingAvatarDataUrl = "";
     let pollTimerId = null;
@@ -876,6 +1242,24 @@
     function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key; }
     function norm(str) { return (str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
     function safePlaceholder(id, value) { const el = document.getElementById(id); if (el) el.placeholder = value; }
+
+    function getCountryPrice(code, duration = "activation_15m") {
+      const mult = DURATION_MULTIPLIERS[duration] || 1;
+      let baseUsd = 5.00;
+      if (ECO_PRICES[code]) baseUsd = ECO_PRICES[code];
+      else if (PRIORITY_WEST_AND_ZA.has(code)) baseUsd = (code === "CH" || code === "NO" || code === "AE") ? 12.00 : 10.00;
+      const usd = Number((baseUsd * mult).toFixed(2));
+      return { usd, cdf: Math.round(usd * CDF_PER_USD) };
+    }
+
+    function updateCommissionBalanceDisplay(commissionUsd = 0) {
+      const usdVal = Number(commissionUsd || 0);
+      const cdfVal = Math.round(usdVal * CDF_PER_USD);
+      const usdEl = document.getElementById("commissionBalanceUsd");
+      const cdfEl = document.getElementById("commissionBalanceCdf");
+      if (usdEl) usdEl.textContent = usdVal.toFixed(2);
+      if (cdfEl) cdfEl.textContent = cdfVal.toLocaleString("fr-FR");
+    }
 
     function getReferredByCode() {
       try { return localStorage.getItem("sms_direct_ref_by") || ""; } catch (_) { return ""; }
@@ -946,8 +1330,7 @@
       const refLinkEl = document.getElementById("referralLinkInput");
       if (refCodeEl) refCodeEl.value = refCode;
       if (refLinkEl) refLinkEl.value = `${window.location.origin}/?ref=${encodeURIComponent(refCode)}`;
-      const rateEl = document.getElementById("affiliateRate");
-      if (rateEl) rateEl.textContent = `${Math.round(AFFILIATE_RATE * 100)}%`;
+      updateCommissionBalanceDisplay(Number(meta.commission_usd || localProf.commission_usd || 0));
     }
 
     function readImageAsDataUrl(file, maxSize = 256) {
@@ -993,7 +1376,6 @@
         if (msg) msg.innerHTML = `<div class="status light error">Entrez un nom.</div>`;
         return;
       }
-
       const user = (currentSession && currentSession.user) || {};
       const meta = user.user_metadata || {};
       const existingLocal = readLocalProfile(user.id) || {};
@@ -1004,7 +1386,6 @@
           localStorage.setItem(`sms_direct_profile_${user.id}`, JSON.stringify({ full_name: fullName, avatar_url: avatarUrl }));
         } catch (_) {}
       }
-
       if (sb && sb.auth && currentSession) {
         const payload = { full_name: fullName };
         if (pendingAvatarDataUrl && pendingAvatarDataUrl.length < 180000) payload.avatar_url = pendingAvatarDataUrl;
@@ -1016,7 +1397,6 @@
           if (msg) msg.innerHTML = `<div class="status light">Profil enregistré.</div>`;
         }
       }
-
       pendingAvatarDataUrl = "";
       renderUserProfile(currentSession);
     }
@@ -1043,9 +1423,11 @@
       else setStatus(text);
     }
 
-    function setLanguage(lang) {
+    function setLanguage(lang, isManual = false) {
       currentLang = I18N[lang] ? lang : "fr";
-      try { localStorage.setItem("sms_direct_lang", currentLang); } catch (_) {}
+      if (isManual) {
+        try { localStorage.setItem("sms_direct_lang_manual", currentLang); } catch (_) {}
+      }
       document.documentElement.lang = currentLang;
       document.documentElement.dir = t("dir");
       const sel = document.getElementById("langSelect");
@@ -1080,9 +1462,12 @@
         const filtered = group.countries.filter((c) => !q || norm(c.name).includes(q) || norm(c.code).includes(q) || norm(group.label).includes(q));
         count += filtered.length;
         if (!filtered.length) return "";
-        return `<optgroup label="${group.label}">${filtered.map((c) => `<option value="${c.code}">${c.name}</option>`).join("")}</optgroup>`;
+        return `<optgroup label="${group.label}">${filtered.map((c) => {
+          const p = getCountryPrice(c.code, "activation_15m");
+          return `<option value="${c.code}">${c.name} — ${p.usd.toFixed(2)} USD / ${p.cdf.toLocaleString("fr-FR")} CDF</option>`;
+        }).join("")}</optgroup>`;
       }).join("");
-      select.innerHTML = html || `<option value="CD">RD Congo (+243)</option>`;
+      select.innerHTML = html || `<option value="CD">RD Congo (+243) — 4.50 USD / 11 250 CDF</option>`;
       const badge = document.getElementById("countryCountBadge");
       if (badge) badge.textContent = String(q ? count : TOTAL_COUNTRIES);
       if (prev && [...select.options].some((o) => o.value === prev)) select.value = prev;
@@ -1104,16 +1489,11 @@
 
     function startAutoPolling() {
       stopAutoPolling();
-      pollTimerId = setInterval(() => {
-        if (currentSession) loadMyOrders();
-      }, POLL_INTERVAL_MS);
+      pollTimerId = setInterval(() => { if (currentSession) loadMyOrders(); }, POLL_INTERVAL_MS);
     }
 
     function stopAutoPolling() {
-      if (pollTimerId) {
-        clearInterval(pollTimerId);
-        pollTimerId = null;
-      }
+      if (pollTimerId) { clearInterval(pollTimerId); pollTimerId = null; }
     }
 
     function showDashboard(session) {
@@ -1155,20 +1535,29 @@
       const price = getCountryPrice(country, duration);
       const canCopy = ch.account.startsWith("0x") || ch.account.startsWith("T") || ch.account.startsWith("H") || ch.account.startsWith("+");
 
+      const waBtnPrice = document.getElementById("whatsappBtnPrice");
+      if (waBtnPrice) waBtnPrice.textContent = `${price.cdf.toLocaleString("fr-FR")} CDF · ${price.usd.toFixed(2)} USD`;
+
       box.innerHTML =
         `<strong>${t("countryLbl")} :</strong> ${COUNTRY_LABELS[country] || country} · <strong>${t("serviceLbl")} :</strong> ${serviceLabel}<br>` +
-        `<strong>Durée :</strong> ${durationLabel}<br>` +
+        `<strong>${durationLabel}</strong><br>` +
         `<span class="price-pill">${price.usd.toFixed(2)} USD · ${price.cdf.toLocaleString("fr-FR")} CDF</span><br><br>` +
         `<strong>${t("channelLbl")} :</strong> ${ch.label}<br>` +
         `<strong>${t("recipientLbl")} :</strong> ${ch.account}` +
         (canCopy ? `<br><button type="button" class="copy-btn" onclick="copyText('${ch.account}')">${t("copyBtn")}</button>` : "");
     }
 
-    async function buyVirtualNumber() {
+    async function buyWhatsAppNumber() {
+      const serviceEl = document.getElementById("serviceSelect");
+      if (serviceEl) serviceEl.value = "whatsapp";
+      await buyVirtualNumber("whatsapp");
+    }
+
+    async function buyVirtualNumber(forcedService = null) {
       const msg = document.getElementById("orderMsg");
       if (!sb || !currentSession) return (msg.innerHTML = `<div class="status light error">Session</div>`);
       const country = document.getElementById("numberCountrySelect").value;
-      const service = document.getElementById("serviceSelect").value;
+      const service = forcedService || document.getElementById("serviceSelect").value;
       const duration = document.getElementById("durationSelect") ? document.getElementById("durationSelect").value : "activation_15m";
       const method = document.getElementById("orderPaymentSelect").value;
       const txRef = document.getElementById("orderTxRefInput").value.trim();
@@ -1176,6 +1565,38 @@
       const price = getCountryPrice(country, duration);
       if (method !== "balance" && !txRef) return (msg.innerHTML = `<div class="status light error">Entrez l'ID de paiement ou le TxHash.</div>`);
 
+      // 1. Tentative automatique via le backend Node.js sur Render
+      if (service === "whatsapp" && currentSession.access_token) {
+        try {
+          const autoRes = await fetch("/api/orders/whatsapp-auto", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${currentSession.access_token}`
+            },
+            body: JSON.stringify({
+              country,
+              duration,
+              payment_method: method,
+              currency: ch.currency,
+              amount_paid: ch.currency === "CDF" ? price.cdf : price.usd,
+              price_usdt: price.usd,
+              tx_reference: txRef || "BALANCE",
+              referred_by: getReferredByCode() || null
+            })
+          });
+          if (autoRes.ok) {
+            const autoBody = await autoRes.json().catch(() => ({}));
+            const phone = autoBody.order && autoBody.order.phone_number ? ` · ${autoBody.order.phone_number}` : "";
+            msg.innerHTML = `<div class="status light">${t("orderAutoOk")}${phone}</div>`;
+            document.getElementById("orderTxRefInput").value = "";
+            loadMyOrders();
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // 2. Fallback manuel Supabase si le backend auto n'est pas configuré
       const { error } = await sb.from("orders").insert({
         user_id: currentSession.user.id,
         email: currentSession.user.email,
@@ -1191,9 +1612,28 @@
       });
       if (error) msg.innerHTML = `<div class="status light error">${error.message}</div>`;
       else {
-        msg.innerHTML = `<div class="status light">${t("orderSaved")}</div>`;
+        msg.innerHTML = `<div class="status light">${t("orderSaved")} (${price.cdf.toLocaleString("fr-FR")} CDF / ${price.usd.toFixed(2)} USD)</div>`;
         document.getElementById("orderTxRefInput").value = "";
         loadMyOrders();
+      }
+    }
+
+    async function pollOrderSmsIfNeeded(orders) {
+      if (!currentSession || !currentSession.access_token || !Array.isArray(orders)) return;
+      const pendingAuto = orders.filter((o) => !o.sms_code && o.provider_order_id);
+      for (const o of pendingAuto) {
+        try {
+          const res = await fetch(`/api/orders/${encodeURIComponent(o.id)}/poll-sms`, {
+            headers: { "Authorization": `Bearer ${currentSession.access_token}` }
+          });
+          if (res.ok) {
+            const body = await res.json().catch(() => ({}));
+            if (body.sms_code) {
+              o.sms_code = body.sms_code;
+              o.status = "completed";
+            }
+          }
+        } catch (_) {}
       }
     }
 
@@ -1203,11 +1643,16 @@
       const { data, error } = await sb.from("orders").select("*").eq("user_id", currentSession.user.id).order("created_at", { ascending: false }).limit(10);
       if (error) return (list.innerHTML = `<span class="muted">orders</span>`);
       if (!data || !data.length) return (list.innerHTML = `<span class="muted">${t("noOrders")}</span>`);
+
+      await pollOrderSmsIfNeeded(data);
+
       list.innerHTML = data.map((o) => {
         const badge = o.status === "completed" ? "badge ok" : "badge";
         const phoneHtml = o.phone_number ? `<strong>Numéro :</strong> ${o.phone_number}` : `<span class="muted">Numéro en attente…</span>`;
         const codeHtml = o.sms_code ? `<div class="sms-code-box">Code SMS : ${o.sms_code}</div>` : `<span class="muted"> · Code SMS en attente…</span>`;
-        return `<div class="order-item"><strong>${COUNTRY_LABELS[o.country] || o.country} — ${o.service || ""}</strong><span class="${badge}">${o.status || "pending"}</span><br>${o.amount_paid || o.price_usdt} ${o.currency || "USD"} · ${o.tx_reference || "—"}<br>${phoneHtml}${codeHtml}</div>`;
+        const usdPrice = Number(o.price_usdt || 0);
+        const cdfPrice = o.currency === "CDF" ? Number(o.amount_paid || 0) : Math.round(usdPrice * CDF_PER_USD);
+        return `<div class="order-item"><strong>${COUNTRY_LABELS[o.country] || o.country} — ${o.service || ""}</strong><span class="${badge}">${o.status || "pending"}</span><br>${usdPrice.toFixed(2)} USD · ${cdfPrice.toLocaleString("fr-FR")} CDF · ${o.tx_reference || "—"}<br>${phoneHtml}${codeHtml}</div>`;
       }).join("");
     }
 
@@ -1280,6 +1725,119 @@
       }
     }
 
+    function openPartnerModal(slot = "bottom") {
+      const modal = document.getElementById("partnerModal");
+      const slotSel = document.getElementById("partnerSlotSelect");
+      const msg = document.getElementById("partnerMsg");
+      if (slotSel && ["top", "middle", "bottom"].includes(slot)) slotSel.value = slot;
+      if (msg) msg.innerHTML = "";
+      updatePartnerPaymentBox();
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closePartnerModal() {
+      const modal = document.getElementById("partnerModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function updatePartnerPaymentBox() {
+      const planUsd = Number((document.getElementById("partnerPlanSelect") || {}).value || 50);
+      const method = (document.getElementById("partnerMethodSelect") || {}).value || "airtel_cd";
+      const box = document.getElementById("partnerPaymentBox");
+      if (!box) return;
+      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
+      const amountText = ch.currency === "CDF"
+        ? `${Math.round(planUsd * CDF_PER_USD).toLocaleString("fr-FR")} CDF (${planUsd} USD)`
+        : `${planUsd.toFixed(2)} USD`;
+      const canCopy = ch.account.startsWith("0x") || ch.account.startsWith("T") || ch.account.startsWith("H") || ch.account.startsWith("+");
+      box.innerHTML =
+        `<strong>Canal :</strong> ${ch.label}<br>` +
+        `<strong>Destinataire :</strong> ${ch.account}<br>` +
+        `<strong>Montant mensuel :</strong> ${amountText}` +
+        (canCopy ? `<br><button type="button" class="copy-btn" onclick="copyText('${ch.account}')">Copier le destinataire</button>` : "");
+    }
+
+    async function submitPartnerApplication() {
+      const msg = document.getElementById("partnerMsg");
+      const planUsd = Number((document.getElementById("partnerPlanSelect") || {}).value || 50);
+      const slot = (document.getElementById("partnerSlotSelect") || {}).value || "bottom";
+      const brand = ((document.getElementById("partnerBrandInput") || {}).value || "").trim();
+      const contact = ((document.getElementById("partnerContactInput") || {}).value || "").trim();
+      const url = ((document.getElementById("partnerUrlInput") || {}).value || "").trim();
+      const method = (document.getElementById("partnerMethodSelect") || {}).value || "airtel_cd";
+      const txRef = ((document.getElementById("partnerTxRefInput") || {}).value || "").trim();
+      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
+      if (!brand || !url || !txRef) {
+        if (msg) msg.innerHTML = `<div class="status light error">Remplis le nom de marque, le lien cible et la référence de paiement.</div>`;
+        return;
+      }
+      const payload = {
+        user_id: (currentSession && currentSession.user && currentSession.user.id) || null,
+        email: contact || (currentSession && currentSession.user && currentSession.user.email) || null,
+        brand_name: brand, target_url: url, slot, plan_usd: planUsd,
+        payment_method: method, currency: ch.currency,
+        amount_paid: ch.currency === "CDF" ? Math.round(planUsd * CDF_PER_USD) : planUsd,
+        tx_reference: txRef, status: "pending"
+      };
+      try {
+        const res = await fetch("/api/partners", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (res.ok) { if (msg) msg.innerHTML = `<div class="status light">Demande envoyée (${planUsd} USD/mois).</div>`; return; }
+      } catch (_) {}
+      if (sb) {
+        const { error } = await sb.from("partner_requests").insert(payload);
+        if (!error) { if (msg) msg.innerHTML = `<div class="status light">Demande enregistrée (${planUsd} USD/mois).</div>`; return; }
+      }
+      if (msg) msg.innerHTML = `<div class="status light">Demande enregistrée localement (${planUsd} USD/mois · Réf: ${txRef}).</div>`;
+    }
+
+    async function loadBloggerFeed(targetId = "sponsor-middle", fallbackCfg = null) {
+      const container = document.getElementById(targetId);
+      if (!container) return;
+      const renderFallback = () => {
+        if (!fallbackCfg) return;
+        container.innerHTML = `<div class="sponsor-card"><div><strong>${fallbackCfg.title}</strong><span>${fallbackCfg.subtitle}</span></div><button type="button" class="sponsor-cta" onclick="openPartnerModal('${fallbackCfg.slot || "middle"}')">${fallbackCfg.cta}</button></div>`;
+      };
+      try {
+        const res = await fetch(BLOGGER_FEED_URL);
+        if (!res.ok) return renderFallback();
+        const data = await res.json();
+        const entries = (data.feed && data.feed.entry) || [];
+        if (!entries.length) return renderFallback();
+        const cards = entries.map((item) => {
+          const title = item.title ? item.title.$t : "Article";
+          const linkObj = (item.link || []).find((l) => l.rel === "alternate");
+          const href = linkObj ? linkObj.href : "https://numbinday.blogspot.com";
+          const thumb = item.media$thumbnail ? item.media$thumbnail.url.replace("/s72-c/", "/w320-h180-c/") : "";
+          const pubDate = item.published && item.published.$t ? new Date(item.published.$t).toLocaleDateString(currentLang) : "";
+          return `<a class="news-card" href="${href}" target="_blank" rel="noopener noreferrer">${thumb ? `<img src="${thumb}" alt="" loading="lazy" />` : ""}<div class="news-card-body"><div class="news-card-title">${title}</div><div class="news-card-meta">Numbinday Actu${pubDate ? " · " + pubDate : ""}</div></div></a>`;
+        }).join("");
+        container.innerHTML = `<div class="news-feed-wrap"><div class="news-feed-title">À la une — Numbinday Actu</div>${cards}</div>`;
+      } catch (_) { renderFallback(); }
+    }
+
+    function toggleAdSound(slot = "top") {
+      const video = document.getElementById(`partnerAdVideo-${slot}`);
+      const btn = document.getElementById(`unmuteAdBtn-${slot}`);
+      if (!video || !btn) return;
+      video.muted = !video.muted;
+      if (!video.muted) { video.volume = 1; video.play().catch(() => {}); btn.textContent = "🔇 Couper le son"; }
+      else btn.textContent = "🔊 Activer le son";
+    }
+
+    function renderSponsorBanners() {
+      ["top", "middle", "bottom"].forEach((slot) => {
+        const el = document.getElementById(`sponsor-${slot}`);
+        const cfg = AD_SLOT_CONFIG[slot];
+        if (!el || !cfg) return;
+        if (cfg.provider === "blogger") { loadBloggerFeed(`sponsor-${slot}`, cfg); return; }
+        if (cfg.provider === "video" && cfg.videoUrl) {
+          el.innerHTML = `<div class="video-ad-wrap"><video id="partnerAdVideo-${slot}" autoplay muted loop playsinline controls><source src="${cfg.videoUrl}" type="video/mp4" /></video><button type="button" class="sound-btn" id="unmuteAdBtn-${slot}" onclick="toggleAdSound('${slot}')">🔊 Activer le son</button><div class="video-ad-footer"><span>${cfg.title}</span><button type="button" class="sponsor-cta" onclick="openPartnerModal('${cfg.slot || slot}')">${cfg.cta}</button></div></div>`;
+          return;
+        }
+        el.innerHTML = `<div class="sponsor-card"><div><strong>${cfg.title}</strong><span>${cfg.subtitle}</span></div><button type="button" class="sponsor-cta" onclick="openPartnerModal('${cfg.slot || slot}')">${cfg.cta}</button></div>`;
+      });
+    }
+
     async function recoverSessionFromUrl() {
       if (!sb) return null;
       const code = new URLSearchParams(window.location.search).get("code");
@@ -1304,14 +1862,14 @@
       try {
         captureReferralFromUrl();
         renderSponsorBanners();
-        setLanguage(currentLang);
+        updatePartnerPaymentBox();
+        setLanguage(currentLang, false);
         filterCountries();
         populatePaymentCountries();
         syncDepositDefaults();
         updatePaymentBox();
 
         if (!sb) return showLogin("SDK Supabase non chargé.", true);
-
         const recovered = await recoverSessionFromUrl();
         if (recovered) return showDashboard(recovered);
 
@@ -1335,3 +1893,7 @@
   </script>
 </body>
 </html>
+
+      
+
+         
