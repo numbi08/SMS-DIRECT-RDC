@@ -261,6 +261,7 @@
       border: 1px dashed rgba(52, 211, 153, 0.45);
       border-radius: 14px;
       padding: 12px;
+      margin-bottom: 16px;
     }
 
     .ad-slot img, .ad-slot video {
@@ -501,6 +502,15 @@
           <video id="ad-video-preview" controls muted playsinline></video>
         </div>
       </div>
+
+      <div class="ad-slot" id="adsterra-box">
+        <strong>Sponsorisé — Adsterra</strong>
+        <div id="adsterra-banner-mount" style="margin-top:8px; min-height:60px;"></div>
+        <a id="adsterra-direct-link" href="#" target="_blank" rel="noopener nofollow"
+           class="secondary-btn" style="display:none; text-align:center; text-decoration:none;">
+          Découvrir l'offre sponsorisée
+        </a>
+      </div>
     </section>
 
     <!-- PARRAINAGE (CONSERVÉ SANS AJOUT MANUEL) -->
@@ -583,7 +593,7 @@
       </form>
     </section>
 
-    <!-- PUBLICITÉ (50$ - 100$ / MOIS + PAIEMENT SÉPARÉ + RÉGIES) -->
+    <!-- PUBLICITÉ (50$ - 100$ / MOIS + PAIEMENT SÉPARÉ + RÉGIES + ADSTERRA) -->
     <section id="ads-panel" class="panel" style="display:none;">
       <h2>Formulaire de publicité (50 $ – 100 $ / mois)</h2>
       <form id="ads-campaign-form" class="sub-box">
@@ -613,16 +623,18 @@
         <div id="ads-campaign-msg" class="status-msg"></div>
       </form>
 
-      <h2>Configuration régies publicitaires, image &amp; vidéo</h2>
+      <h2>Configuration régies publicitaires, Adsterra, image &amp; vidéo</h2>
       <form id="ads-config-form">
         <div class="grid-2">
           <div><label for="adsense-client">Google AdSense (ca-pub-...)</label><input id="adsense-client" placeholder="ca-pub-XXXXXXXXXXXXXXXX" /></div>
           <div><label for="propeller-zone">PropellerAds Zone ID</label><input id="propeller-zone" placeholder="1234567" /></div>
         </div>
         <div class="grid-2">
-          <div><label for="adsterra-key">Adsterra Key / Script URL</label><input id="adsterra-key" placeholder="https://..." /></div>
+          <div><label for="adsterra-direct-url">Adsterra Direct Link (https://...)</label><input id="adsterra-direct-url" placeholder="https://www.effectivegatecpm.com/..." /></div>
           <div><label for="monetag-zone">Monetag Zone ID</label><input id="monetag-zone" placeholder="8901234" /></div>
         </div>
+        <label for="adsterra-banner-html">Adsterra Banner HTML / Script (isolé dans iframe)</label>
+        <textarea id="adsterra-banner-html" rows="3" placeholder="Coller ici le code bannière Adsterra (atOptions + invoke.js)"></textarea>
         <div class="grid-2">
           <div><label for="ad-image-url">URL Publicité Image</label><input id="ad-image-url" placeholder="https://.../banner.jpg" /></div>
           <div><label for="ad-video-url">URL Publicité Vidéo (MP4 / WebM)</label><input id="ad-video-url" placeholder="https://.../promo.mp4" /></div>
@@ -683,6 +695,12 @@
   <script>
     "use strict";
 
+    // Valeurs par défaut en production (optionnel : laisse vide pour régler via l'onglet Publicité & Régies)
+    const DEFAULT_ADSTERRA = {
+      directUrl: "",
+      bannerHtml: ""
+    };
+
     const REF_CODE = "numbi";
     const REF_COUNT_KEY = "smsdirect_referral_count";
 
@@ -724,6 +742,33 @@
 
     let cdfPerUsd = 2500;
     let activePollTimer = null;
+
+    function mountAdsterra({ directUrl, bannerHtml }) {
+      const linkEl = document.getElementById("adsterra-direct-link");
+      const mountEl = document.getElementById("adsterra-banner-mount");
+      if (!linkEl || !mountEl) return;
+
+      if (directUrl && /^https?:\/\//i.test(directUrl.trim())) {
+        linkEl.href = directUrl.trim();
+        linkEl.style.display = "block";
+      } else {
+        linkEl.removeAttribute("href");
+        linkEl.style.display = "none";
+      }
+
+      if (bannerHtml && bannerHtml.trim()) {
+        const iframe = document.createElement("iframe");
+        iframe.style.width = "100%";
+        iframe.style.maxWidth = "340px";
+        iframe.style.height = "70px";
+        iframe.style.border = "0";
+        iframe.loading = "lazy";
+        iframe.srcdoc = `<!doctype html><html><body style="margin:0;display:flex;justify-content:center;align-items:center;background:transparent;">${bannerHtml}</body></html>`;
+        mountEl.replaceChildren(iframe);
+      } else {
+        mountEl.innerHTML = '<small style="color:var(--muted-light);">Ajoute ton Direct Link ou code bannière Adsterra dans Publicité &amp; Régies.</small>';
+      }
+    }
 
     function renderPaymentFields(scope) {
       const sel = document.querySelector(`[data-payment-select="${scope}"]`);
@@ -972,11 +1017,17 @@
 
     function applyAdsConfig() {
       const cfg = JSON.parse(localStorage.getItem("smsdirect_ads") || "{}");
-      ["adsense-client", "propeller-zone", "adsterra-key", "monetag-zone", "ad-image-url", "ad-video-url"].forEach((id) => {
+      ["adsense-client", "propeller-zone", "adsterra-direct-url", "adsterra-banner-html", "monetag-zone", "ad-image-url", "ad-video-url"].forEach((id) => {
         if (cfg[id]) document.getElementById(id).value = cfg[id];
       });
       if (cfg["ad-image-url"]) document.getElementById("ad-image-preview").src = cfg["ad-image-url"];
       if (cfg["ad-video-url"]) document.getElementById("ad-video-preview").src = cfg["ad-video-url"];
+
+      mountAdsterra({
+        directUrl: cfg["adsterra-direct-url"] || DEFAULT_ADSTERRA.directUrl,
+        bannerHtml: cfg["adsterra-banner-html"] || DEFAULT_ADSTERRA.bannerHtml
+      });
+
       if (cfg["adsense-client"] && !document.getElementById("adsense-script")) {
         const s = document.createElement("script");
         s.id = "adsense-script";
@@ -985,18 +1036,12 @@
         s.crossOrigin = "anonymous";
         document.head.appendChild(s);
       }
-      if (cfg["adsterra-key"] && /^https?:\/\//i.test(cfg["adsterra-key"]) && !document.getElementById("adsterra-script")) {
-        const s = document.createElement("script");
-        s.id = "adsterra-script";
-        s.src = cfg["adsterra-key"];
-        document.body.appendChild(s);
-      }
     }
 
     document.getElementById("ads-config-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const cfg = {};
-      ["adsense-client", "propeller-zone", "adsterra-key", "monetag-zone", "ad-image-url", "ad-video-url"].forEach((id) => {
+      ["adsense-client", "propeller-zone", "adsterra-direct-url", "adsterra-banner-html", "monetag-zone", "ad-image-url", "ad-video-url"].forEach((id) => {
         cfg[id] = document.getElementById(id).value.trim();
       });
       localStorage.setItem("smsdirect_ads", JSON.stringify(cfg));
