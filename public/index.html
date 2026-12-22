@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,7 +28,7 @@
       color: var(--text);
     }
     .wrap {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
     }
     .hero {
@@ -42,19 +42,43 @@
     .hero-top {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
     }
-    .hero h1 {
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .lang-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .lang-box label {
       margin: 0;
-      font-size: 22px;
-      letter-spacing: -0.02em;
+      font-size: 12px;
+      color: #e2e8f0;
+      white-space: nowrap;
     }
-    .hero p {
-      margin: 4px 0 0;
-      color: #cbd5e1;
+    .lang-box select {
+      width: auto;
+      padding: 6px 10px;
       font-size: 13.5px;
+      border-radius: 8px;
+      border: none;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
     }
+    .hero h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .hero p { margin: 4px 0 0; color: #cbd5e1; font-size: 13.5px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -65,35 +89,46 @@
     }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
-      margin: 14px 0 4px;
+      margin-top: 10px;
     }
     .stat {
       background: var(--soft);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
+      min-width: 0;
     }
     .stat-label {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     .stat-val {
-      font-size: 17px;
+      font-size: 15.5px;
       font-weight: 700;
       margin-top: 4px;
+      overflow-wrap: anywhere;
       word-break: break-word;
     }
-    .section-title {
+    .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
-      margin: 0 0 6px;
-      font-size: 17px;
+      margin-bottom: 6px;
+    }
+    .section-title { margin: 0; font-size: 17px; }
+    .chip-count {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
     }
     .grid-2 {
       display: grid;
@@ -154,7 +189,7 @@
       color: #ecfdf5;
       border: 1px solid rgba(110, 231, 183, 0.35);
       font-size: 13.5px;
-      word-break: break-word;
+      overflow-wrap: anywhere;
     }
     .status.light {
       margin-top: 0;
@@ -176,7 +211,7 @@
       background: var(--soft);
       font-size: 14px;
       line-height: 1.5;
-      word-break: break-word;
+      overflow-wrap: anywhere;
     }
     .price-pill {
       display: inline-block;
@@ -207,10 +242,7 @@
       color: #92400e;
       margin-left: 6px;
     }
-    .badge.ok {
-      background: #d1fae5;
-      color: #065f46;
-    }
+    .badge.ok { background: #d1fae5; color: #065f46; }
     .hidden { display: none !important; }
     footer {
       text-align: center;
@@ -224,60 +256,79 @@
   <div class="wrap">
     <header class="hero">
       <div class="hero-top">
-        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-          <rect width="44" height="44" rx="12" fill="#22C55E" fill-opacity="0.18"/>
-          <path d="M11 14.5C11 12.567 12.567 11 14.5 11H29.5C31.433 11 33 12.567 33 14.5V25.5C33 27.433 31.433 29 29.5 29H19.5L13.5 34V29H14.5C12.567 29 11 27.433 11 25.5V14.5Z" stroke="#4ADE80" stroke-width="2.4" stroke-linejoin="round"/>
-          <circle cx="18" cy="20" r="1.6" fill="#FFFFFF"/>
-          <circle cx="22" cy="20" r="1.6" fill="#FFFFFF"/>
-          <circle cx="26" cy="20" r="1.6" fill="#FFFFFF"/>
-        </svg>
-        <div>
-          <h1>SMS Direct</h1>
-          <p>Numéros virtuels internationaux · Airtel Money, M-Pesa &amp; USD</p>
+        <div class="hero-brand">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <rect width="44" height="44" rx="12" fill="#22C55E" fill-opacity="0.18"/>
+            <path d="M11 14.5C11 12.567 12.567 11 14.5 11H29.5C31.433 11 33 12.567 33 14.5V25.5C33 27.433 31.433 29 29.5 29H19.5L13.5 34V29H14.5C12.567 29 11 27.433 11 25.5V14.5Z" stroke="#4ADE80" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="18" cy="20" r="1.6" fill="#FFFFFF"/>
+            <circle cx="22" cy="20" r="1.6" fill="#FFFFFF"/>
+            <circle cx="26" cy="20" r="1.6" fill="#FFFFFF"/>
+          </svg>
+          <div>
+            <h1>SMS Direct</h1>
+            <p data-i18n="tagline">Numéros virtuels mondiaux · Airtel Money, M-Pesa &amp; USD</p>
+          </div>
+        </div>
+
+        <div class="lang-box">
+          <label for="langSelect" data-i18n="langLabel">Langue</label>
+          <select id="langSelect" onchange="setLanguage(this.value)">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+            <option value="sw">Kiswahili</option>
+            <option value="ln">Lingála</option>
+            <option value="ar">العربية</option>
+            <option value="zh">中文</option>
+            <option value="pt">Português</option>
+            <option value="es">Español</option>
+          </select>
         </div>
       </div>
-      <div id="statusBox" class="status">Initialisation (v9)...</div>
+      <div id="statusBox" class="status">Initialisation (v11)...</div>
     </header>
 
     <section class="card" id="authCard">
-      <h2 class="section-title">Connexion</h2>
-      <p class="muted">Connectez-vous avec votre compte Google pour accéder au tableau de bord.</p>
-      <button id="googleLoginBtn" type="button" onclick="signInWithGoogle()">Continuer avec Google</button>
+      <div class="section-head"><h2 class="section-title" data-i18n="loginTitle">Connexion</h2></div>
+      <p class="muted" data-i18n="loginDesc">Connectez-vous avec votre compte Google pour accéder au tableau de bord.</p>
+      <button id="googleLoginBtn" type="button" onclick="signInWithGoogle()" data-i18n="googleBtn">Continuer avec Google</button>
     </section>
 
     <main class="hidden" id="appCard">
       <section class="card">
-        <h2 class="section-title">Mon compte</h2>
+        <div class="section-head"><h2 class="section-title" data-i18n="accountTitle">Mon compte</h2></div>
         <div class="stats">
           <div class="stat">
-            <div class="stat-label">Utilisateur</div>
+            <div class="stat-label" data-i18n="userLabel">Utilisateur</div>
             <div class="stat-val" id="userEmail">--</div>
           </div>
           <div class="stat">
-            <div class="stat-label">Solde USD</div>
+            <div class="stat-label" data-i18n="balanceUsdLabel">Solde USD</div>
             <div class="stat-val"><span id="userBalance">0.00</span> USD</div>
           </div>
           <div class="stat">
-            <div class="stat-label">Solde CDF</div>
+            <div class="stat-label" data-i18n="balanceCdfLabel">Solde CDF</div>
             <div class="stat-val"><span id="userBalanceCdf">0</span> CDF</div>
           </div>
         </div>
       </section>
 
       <section class="card">
-        <h2 class="section-title">1. Acheter un numéro étranger</h2>
-        <p class="muted">Tarifs fixes par pays en USD et en Franc congolais (CDF).</p>
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="buyTitle">1. Acheter un numéro étranger</h2>
+          <span class="chip-count" id="countryCountBadge">Monde</span>
+        </div>
+        <p class="muted" data-i18n="buyDesc">OTAN, Asie &amp; Proche-Orient (Dubaï, Malaisie…), Afrique, Russie, Chine, Brésil, Australie, Nouvelle-Zélande.</p>
 
-        <label for="countrySearchInput">Rechercher un pays (OTAN, Afrique, Asie...)</label>
-        <input id="countrySearchInput" type="search" placeholder="Ex. Norvège, Turquie, Russie, Chine, Brésil, RDC..." oninput="filterCountries()" />
+        <label for="countrySearchInput" data-i18n="searchLabel">Rechercher un pays ou indicatif</label>
+        <input id="countrySearchInput" type="search" placeholder="Ex. Dubaï, Malaisie, Japon, Qatar, Norvège, Turquie, RDC..." oninput="filterCountries()" />
 
         <div class="grid-2">
           <div>
-            <label for="numberCountrySelect">Pays du numéro virtuel</label>
+            <label for="numberCountrySelect" data-i18n="countryLabel">Pays du numéro virtuel</label>
             <select id="numberCountrySelect" onchange="updateOrderPreview()"></select>
           </div>
           <div>
-            <label for="serviceSelect">Service à activer</label>
+            <label for="serviceSelect" data-i18n="serviceLabel">Service à activer</label>
             <select id="serviceSelect" onchange="updateOrderPreview()">
               <option value="whatsapp">WhatsApp</option>
               <option value="telegram">Telegram</option>
@@ -290,7 +341,7 @@
           </div>
         </div>
 
-        <label for="orderPaymentSelect">Moyen de paiement</label>
+        <label for="orderPaymentSelect" data-i18n="orderPayMethod">Moyen de paiement</label>
         <select id="orderPaymentSelect" onchange="updateOrderPreview()">
           <option value="airtel_cd">Airtel Money RDC (+243992964774)</option>
           <option value="mpesa_cd">M-Pesa RDC</option>
@@ -302,23 +353,23 @@
 
         <div id="orderPreviewBox" class="box"></div>
 
-        <label for="orderTxRefInput">Référence / ID de paiement</label>
+        <label for="orderTxRefInput" data-i18n="orderRefLabel">Référence / ID de paiement</label>
         <input id="orderTxRefInput" type="text" placeholder="Ex. ID Airtel Money, M-Pesa ou TxHash" />
 
-        <button type="button" class="blue" onclick="buyVirtualNumber()">Commander ce numéro</button>
+        <button type="button" class="blue" onclick="buyVirtualNumber()" data-i18n="orderBtn">Commander ce numéro</button>
         <div id="orderMsg" style="margin-top:10px;"></div>
       </section>
 
       <section class="card">
-        <h2 class="section-title">2. Mes numéros / commandes</h2>
+        <div class="section-head"><h2 class="section-title" data-i18n="ordersTitle">2. Mes numéros / commandes</h2></div>
         <div id="ordersList" class="muted">Aucune commande pour le moment.</div>
       </section>
 
       <section class="card">
-        <h2 class="section-title">3. Recharger mon compte</h2>
+        <div class="section-head"><h2 class="section-title" data-i18n="depositTitle">3. Recharger mon compte</h2></div>
         <div class="grid-2">
           <div>
-            <label for="userCountrySelect">Pays de paiement</label>
+            <label for="userCountrySelect" data-i18n="payCountryLabel">Pays de paiement</label>
             <select id="userCountrySelect">
               <option value="CD" selected>RD Congo (+243)</option>
               <option value="BJ">Bénin (+229)</option>
@@ -329,8 +380,8 @@
             </select>
           </div>
           <div>
-            <label for="paymentMethodSelect">Mode de paiement</label>
-            <select id="paymentMethodSelect" onchange="updatePaymentBox()">
+            <label for="paymentMethodSelect" data-i18n="payMethodLabel">Mode de paiement</label>
+            <select id="paymentMethodSelect" onchange="syncDepositDefaults(); updatePaymentBox();">
               <optgroup label="Mobile Money RDC">
                 <option value="airtel_cd">Airtel Money (+243992964774)</option>
                 <option value="mpesa_cd">M-Pesa RDC</option>
@@ -344,307 +395,209 @@
           </div>
         </div>
 
-        <label for="depositAmountInput">Montant (CDF pour Mobile Money, USD/USDT pour Crypto)</label>
-        <input id="depositAmountInput" type="number" step="0.01" min="1" value="5" oninput="updatePaymentBox()" />
+        <label for="depositAmountInput" data-i18n="amountLabel">Montant (CDF pour Mobile Money, USD/USDT pour Crypto)</label>
+        <input id="depositAmountInput" type="number" step="1" min="1" value="5000" oninput="updatePaymentBox()" />
 
         <div id="paymentChannelBox" class="box"></div>
 
-        <label for="txReferenceInput">Référence de transaction / TxHash</label>
+        <label for="txReferenceInput" data-i18n="txRefLabel">Référence de transaction / TxHash</label>
         <input id="txReferenceInput" type="text" placeholder="Collez le TxHash ou l'ID de transaction" />
 
-        <button type="button" onclick="submitInternationalDeposit()">Valider le dépôt</button>
+        <button type="button" onclick="submitInternationalDeposit()" data-i18n="depositBtn">Valider le dépôt</button>
         <div id="depositMsg" style="margin-top:10px;"></div>
       </section>
 
       <section class="card">
-        <button type="button" class="secondary" onclick="signOutUser()">Se déconnecter</button>
+        <button type="button" class="secondary" onclick="signOutUser()" data-i18n="logoutBtn">Se déconnecter</button>
       </section>
     </main>
 
-    <footer>SMS Direct · Interface v9</footer>
+    <footer>SMS Direct · Interface v11</footer>
   </div>
 
   <script>
     const SUPABASE_URL = "https://mjcxelfqpywqtnttrsrl.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_pOlQFSmDy4HHmq2LN69xzA_x3qsx3E1";
     const MIN_DEPOSIT_USD = 2;
+    const MIN_DEPOSIT_CDF = 2500;
 
-    const COUNTRY_PRICES = {
-      CD: { usd: 1.00, cdf: 2500 },
-      AL: { usd: 1.20, cdf: 2800 }, BE: { usd: 1.60, cdf: 3750 }, BG: { usd: 1.20, cdf: 2800 },
-      CA: { usd: 1.50, cdf: 3500 }, HR: { usd: 1.30, cdf: 3050 }, CZ: { usd: 1.30, cdf: 3050 },
-      DK: { usd: 1.80, cdf: 4200 }, EE: { usd: 1.40, cdf: 3250 }, FI: { usd: 1.70, cdf: 3950 },
-      FR: { usd: 1.60, cdf: 3750 }, DE: { usd: 1.60, cdf: 3750 }, GR: { usd: 1.30, cdf: 3050 },
-      HU: { usd: 1.20, cdf: 2800 }, IS: { usd: 1.90, cdf: 4450 }, IT: { usd: 1.50, cdf: 3500 },
-      LV: { usd: 1.30, cdf: 3050 }, LT: { usd: 1.30, cdf: 3050 }, LU: { usd: 1.80, cdf: 4200 },
-      ME: { usd: 1.20, cdf: 2800 }, NL: { usd: 1.60, cdf: 3750 }, MK: { usd: 1.20, cdf: 2800 },
-      NO: { usd: 2.00, cdf: 4650 }, PL: { usd: 1.30, cdf: 3050 }, PT: { usd: 1.40, cdf: 3250 },
-      RO: { usd: 1.20, cdf: 2800 }, SK: { usd: 1.30, cdf: 3050 }, SI: { usd: 1.40, cdf: 3250 },
-      ES: { usd: 1.50, cdf: 3500 }, SE: { usd: 1.80, cdf: 4200 }, TR: { usd: 1.20, cdf: 2800 },
-      GB: { usd: 1.70, cdf: 3950 }, US: { usd: 1.50, cdf: 3500 },
-      RU: { usd: 1.40, cdf: 3250 }, CN: { usd: 1.80, cdf: 4200 }, BR: { usd: 1.30, cdf: 3050 },
-      AU: { usd: 1.70, cdf: 3950 }, NZ: { usd: 1.70, cdf: 3950 },
-      ZA: { usd: 1.20, cdf: 2800 }, DZ: { usd: 1.20, cdf: 2800 }, AO: { usd: 1.30, cdf: 3050 },
-      BJ: { usd: 1.20, cdf: 2800 }, BW: { usd: 1.30, cdf: 3050 }, BF: { usd: 1.20, cdf: 2800 },
-      BI: { usd: 1.20, cdf: 2800 }, CM: { usd: 1.20, cdf: 2800 }, CV: { usd: 1.40, cdf: 3250 },
-      CF: { usd: 1.30, cdf: 3050 }, KM: { usd: 1.40, cdf: 3250 }, CG: { usd: 1.20, cdf: 2800 },
-      CI: { usd: 1.20, cdf: 2800 }, DJ: { usd: 1.40, cdf: 3250 }, EG: { usd: 1.10, cdf: 2550 },
-      ER: { usd: 1.40, cdf: 3250 }, SZ: { usd: 1.30, cdf: 3050 }, ET: { usd: 1.20, cdf: 2800 },
-      GA: { usd: 1.30, cdf: 3050 }, GM: { usd: 1.30, cdf: 3050 }, GH: { usd: 1.20, cdf: 2800 },
-      GN: { usd: 1.30, cdf: 3050 }, GW: { usd: 1.40, cdf: 3250 }, GQ: { usd: 1.40, cdf: 3250 },
-      KE: { usd: 1.10, cdf: 2550 }, LS: { usd: 1.30, cdf: 3050 }, LR: { usd: 1.30, cdf: 3050 },
-      LY: { usd: 1.40, cdf: 3250 }, MG: { usd: 1.30, cdf: 3050 }, MW: { usd: 1.30, cdf: 3050 },
-      ML: { usd: 1.20, cdf: 2800 }, MA: { usd: 1.20, cdf: 2800 }, MU: { usd: 1.40, cdf: 3250 },
-      MR: { usd: 1.30, cdf: 3050 }, MZ: { usd: 1.30, cdf: 3050 }, NA: { usd: 1.30, cdf: 3050 },
-      NE: { usd: 1.20, cdf: 2800 }, NG: { usd: 1.10, cdf: 2550 }, UG: { usd: 1.20, cdf: 2800 },
-      RW: { usd: 1.20, cdf: 2800 }, ST: { usd: 1.40, cdf: 3250 }, SN: { usd: 1.20, cdf: 2800 },
-      SC: { usd: 1.50, cdf: 3500 }, SL: { usd: 1.30, cdf: 3050 }, SO: { usd: 1.40, cdf: 3250 },
-      SD: { usd: 1.40, cdf: 3250 }, SS: { usd: 1.40, cdf: 3250 }, TZ: { usd: 1.20, cdf: 2800 },
-      TD: { usd: 1.30, cdf: 3050 }, TG: { usd: 1.20, cdf: 2800 }, TN: { usd: 1.20, cdf: 2800 },
-      ZM: { usd: 1.20, cdf: 2800 }, ZW: { usd: 1.30, cdf: 3050 }
-    };
-
-    const COUNTRY_GROUPS = [
-      { label: "RD Congo (Tarif local CDF & USD)", countries: [{ code: "CD", name: "RD Congo (+243)" }] },
-      {
-        label: "OTAN – 32 pays membres",
-        countries: [
-          { code: "AL", name: "Albanie (+355)" }, { code: "DE", name: "Allemagne (+49)" }, { code: "BE", name: "Belgique (+32)" },
-          { code: "BG", name: "Bulgarie (+359)" }, { code: "CA", name: "Canada (+1)" }, { code: "HR", name: "Croatie (+385)" },
-          { code: "DK", name: "Danemark (+45)" }, { code: "ES", name: "Espagne (+34)" }, { code: "EE", name: "Estonie (+372)" },
-          { code: "US", name: "États-Unis (+1)" }, { code: "FI", name: "Finlande (+358)" }, { code: "FR", name: "France (+33)" },
-          { code: "GR", name: "Grèce (+30)" }, { code: "HU", name: "Hongrie (+36)" }, { code: "IS", name: "Islande (+354)" },
-          { code: "IT", name: "Italie (+39)" }, { code: "LV", name: "Lettonie (+371)" }, { code: "LT", name: "Lituanie (+370)" },
-          { code: "LU", name: "Luxembourg (+352)" }, { code: "MK", name: "Macédoine du Nord (+389)" }, { code: "ME", name: "Monténégro (+382)" },
-          { code: "NO", name: "Norvège (+47)" }, { code: "NL", name: "Pays-Bas (+31)" }, { code: "PL", name: "Pologne (+48)" },
-          { code: "PT", name: "Portugal (+351)" }, { code: "RO", name: "Roumanie (+40)" }, { code: "GB", name: "Royaume-Uni (+44)" },
-          { code: "SK", name: "Slovaquie (+421)" }, { code: "SI", name: "Slovénie (+386)" }, { code: "SE", name: "Suède (+46)" },
-          { code: "CZ", name: "Tchéquie (+420)" }, { code: "TR", name: "Turquie (+90)" }
-        ]
+    const I18N = {
+      fr: {
+        dir: "ltr",
+        tagline: "Numéros virtuels mondiaux · Airtel Money, M-Pesa & USD",
+        langLabel: "Langue",
+        loginTitle: "Connexion",
+        loginDesc: "Connectez-vous avec votre compte Google pour accéder au tableau de bord.",
+        googleBtn: "Continuer avec Google",
+        accountTitle: "Mon compte",
+        userLabel: "Utilisateur",
+        balanceUsdLabel: "Solde USD",
+        balanceCdfLabel: "Solde CDF",
+        buyTitle: "1. Acheter un numéro étranger",
+        buyDesc: "OTAN, Asie & Proche-Orient (Dubaï, Malaisie…), Afrique, Russie, Chine, Brésil, Australie, Nouvelle-Zélande.",
+        searchLabel: "Rechercher un pays ou indicatif",
+        searchPh: "Ex. Dubaï, Malaisie, Japon, Qatar, Norvège, Turquie, RDC...",
+        countryLabel: "Pays du numéro virtuel",
+        serviceLabel: "Service à activer",
+        orderPayMethod: "Moyen de paiement",
+        orderRefLabel: "Référence / ID de paiement",
+        orderRefPh: "Ex. ID Airtel Money, M-Pesa ou TxHash",
+        orderBtn: "Commander ce numéro",
+        ordersTitle: "2. Mes numéros / commandes",
+        noOrders: "Aucune commande pour le moment.",
+        depositTitle: "3. Recharger mon compte",
+        payCountryLabel: "Pays de paiement",
+        payMethodLabel: "Mode de paiement",
+        amountLabel: "Montant (CDF pour Mobile Money, USD/USDT pour Crypto)",
+        txRefLabel: "Référence de transaction / TxHash",
+        txRefPh: "Collez le TxHash ou l'ID de transaction",
+        depositBtn: "Valider le dépôt",
+        logoutBtn: "Se déconnecter",
+        copyBtn: "Copier le destinataire",
+        connected: "Connecté : ",
+        ready: "Prêt (v11). Connectez-vous avec Google.",
+        loggedOut: "Déconnecté.",
+        countryLbl: "Pays",
+        serviceLbl: "Service",
+        fixedPriceLbl: "Prix fixe",
+        channelLbl: "Canal",
+        recipientLbl: "Destinataire",
+        amountLbl: "Montant",
+        orderSaved: "Commande enregistrée.",
+        depositSaved: "Demande envoyée."
       },
-      {
-        label: "Autres grandes puissances & Pacifique",
-        countries: [
-          { code: "AU", name: "Australie (+61)" }, { code: "BR", name: "Brésil (+55)" }, { code: "CN", name: "Chine (+86)" },
-          { code: "NZ", name: "Nouvelle-Zélande (+64)" }, { code: "RU", name: "Russie (+7)" }
-        ]
+      en: {
+        dir: "ltr",
+        tagline: "Global virtual numbers · Airtel Money, M-Pesa & USD",
+        langLabel: "Language",
+        loginTitle: "Sign in",
+        loginDesc: "Sign in with your Google account to access the dashboard.",
+        googleBtn: "Continue with Google",
+        accountTitle: "My account",
+        userLabel: "User",
+        balanceUsdLabel: "USD Balance",
+        balanceCdfLabel: "CDF Balance",
+        buyTitle: "1. Buy a foreign number",
+        buyDesc: "NATO, Asia & Middle East (Dubai, Malaysia…), Africa, Russia, China, Brazil, Australia, New Zealand.",
+        searchLabel: "Search country or dial code",
+        searchPh: "e.g. Dubai, Malaysia, Japan, Qatar, Norway, Turkey, DRC...",
+        countryLabel: "Virtual number country",
+        serviceLabel: "Service to activate",
+        orderPayMethod: "Payment method",
+        orderRefLabel: "Payment reference / ID",
+        orderRefPh: "e.g. Airtel Money ID, M-Pesa or TxHash",
+        orderBtn: "Order this number",
+        ordersTitle: "2. My numbers / orders",
+        noOrders: "No orders yet.",
+        depositTitle: "3. Top up account",
+        payCountryLabel: "Billing country",
+        payMethodLabel: "Payment mode",
+        amountLabel: "Amount (CDF for Mobile Money, USD/USDT for Crypto)",
+        txRefLabel: "Transaction reference / TxHash",
+        txRefPh: "Paste TxHash or transaction ID",
+        depositBtn: "Confirm deposit",
+        logoutBtn: "Sign out",
+        copyBtn: "Copy recipient",
+        connected: "Signed in: ",
+        ready: "Ready (v11). Sign in with Google.",
+        loggedOut: "Signed out.",
+        countryLbl: "Country",
+        serviceLbl: "Service",
+        fixedPriceLbl: "Fixed price",
+        channelLbl: "Channel",
+        recipientLbl: "Recipient",
+        amountLbl: "Amount",
+        orderSaved: "Order saved.",
+        depositSaved: "Request submitted."
       },
-      {
-        label: "Afrique",
-        countries: [
-          { code: "ZA", name: "Afrique du Sud (+27)" }, { code: "DZ", name: "Algérie (+213)" }, { code: "AO", name: "Angola (+244)" },
-          { code: "BJ", name: "Bénin (+229)" }, { code: "BW", name: "Botswana (+267)" }, { code: "BF", name: "Burkina Faso (+226)" },
-          { code: "BI", name: "Burundi (+257)" }, { code: "CM", name: "Cameroun (+237)" }, { code: "CV", name: "Cap-Vert (+238)" },
-          { code: "CF", name: "Centrafrique (+236)" }, { code: "KM", name: "Comores (+269)" }, { code: "CG", name: "Congo-Brazzaville (+242)" },
-          { code: "CI", name: "Côte d'Ivoire (+225)" }, { code: "DJ", name: "Djibouti (+253)" }, { code: "EG", name: "Égypte (+20)" },
-          { code: "ER", name: "Érythrée (+291)" }, { code: "SZ", name: "Eswatini (+268)" }, { code: "ET", name: "Éthiopie (+251)" },
-          { code: "GA", name: "Gabon (+241)" }, { code: "GM", name: "Gambie (+220)" }, { code: "GH", name: "Ghana (+233)" },
-          { code: "GN", name: "Guinée (+224)" }, { code: "GW", name: "Guinée-Bissau (+245)" }, { code: "GQ", name: "Guinée équatoriale (+240)" },
-          { code: "KE", name: "Kenya (+254)" }, { code: "LS", name: "Lesotho (+266)" }, { code: "LR", name: "Liberia (+231)" },
-          { code: "LY", name: "Libye (+218)" }, { code: "MG", name: "Madagascar (+261)" }, { code: "MW", name: "Malawi (+265)" },
-          { code: "ML", name: "Mali (+223)" }, { code: "MA", name: "Maroc (+212)" }, { code: "MU", name: "Maurice (+230)" },
-          { code: "MR", name: "Mauritanie (+222)" }, { code: "MZ", name: "Mozambique (+258)" }, { code: "NA", name: "Namibie (+264)" },
-          { code: "NE", name: "Niger (+227)" }, { code: "NG", name: "Nigeria (+234)" }, { code: "UG", name: "Ouganda (+256)" },
-          { code: "RW", name: "Rwanda (+250)" }, { code: "ST", name: "Sao Tomé-et-Principe (+239)" }, { code: "SN", name: "Sénégal (+221)" },
-          { code: "SC", name: "Seychelles (+248)" }, { code: "SL", name: "Sierra Leone (+232)" }, { code: "SO", name: "Somalie (+252)" },
-          { code: "SD", name: "Soudan (+249)" }, { code: "SS", name: "Soudan du Sud (+211)" }, { code: "TZ", name: "Tanzanie (+255)" },
-          { code: "TD", name: "Tchad (+235)" }, { code: "TG", name: "Togo (+228)" }, { code: "TN", name: "Tunisie (+216)" },
-          { code: "ZM", name: "Zambie (+260)" }, { code: "ZW", name: "Zimbabwe (+263)" }
-        ]
-      }
-    ];
-
-    const COUNTRY_LABELS = {};
-    COUNTRY_GROUPS.forEach((g) => g.countries.forEach((c) => { COUNTRY_LABELS[c.code] = c.name; }));
-
-    const PAYMENT_CHANNELS = {
-      airtel_cd: { label: "Airtel Money (+243992964774)", currency: "CDF", account: "+243992964774", warning: "Indiquez exactement l'ID de transaction Airtel Money." },
-      mpesa_cd: { label: "M-Pesa RDC", currency: "CDF", account: "Voir instructions M-Pesa RDC", warning: "Indiquez exactement l'ID de transaction M-Pesa." },
-      usdt_trc20: { label: "USDT – Tron (TRC20)", currency: "USD", account: "TLyLcpCtgvSz1RuhTxdhNEvFyHMv37cZNQ", warning: "Envoyez uniquement des USDT sur TRON (TRC20)." },
-      usdt_bep20: { label: "USDT – BNB Smart Chain (BEP20)", currency: "USD", account: "0xA8c84C2e80af6445f583f8DF8f80A51145Dd0A70", warning: "Envoyez uniquement des USDT sur BNB Smart Chain (BEP20)." },
-      usdt_solana: { label: "USDT – Solana", currency: "USD", account: "HR9FLrfdcKDdBLQi52PHu88NjcQPp8VJKC2TCwmoK2o9", warning: "Envoyez uniquement des USDT sur Solana." },
-      balance: { label: "Solde interne du compte", currency: "USD", account: "Débit automatique après validation", warning: "Utilisé uniquement si votre solde interne est suffisant." }
-    };
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { flowType: "implicit", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
-
-    let currentSession = null;
-
-    function copyText(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => setStatus("Copié : " + text));
-      } else {
-        setStatus("Adresse : " + text);
-      }
-    }
-
-    function filterCountries() {
-      const q = (document.getElementById("countrySearchInput").value || "").trim().toLowerCase();
-      const select = document.getElementById("numberCountrySelect");
-      const prev = select.value;
-      const html = COUNTRY_GROUPS.map((group) => {
-        const filtered = group.countries.filter((c) => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
-        if (!filtered.length) return "";
-        const opts = filtered.map((c) => `<option value="${c.code}">${c.name}</option>`).join("");
-        return `<optgroup label="${group.label}">${opts}</optgroup>`;
-      }).join("");
-      select.innerHTML = html || `<option value="CD">RD Congo (+243)</option>`;
-      if (prev && [...select.options].some((o) => o.value === prev)) select.value = prev;
-      updateOrderPreview();
-    }
-
-    function getCountryPrice(code) { return COUNTRY_PRICES[code] || { usd: 1.50, cdf: 3500 }; }
-    function setStatus(message, isError = false) {
-      const box = document.getElementById("statusBox");
-      box.textContent = message;
-      box.className = isError ? "status error" : "status";
-    }
-
-    function showDashboard(session) {
-      currentSession = session;
-      document.getElementById("authCard").classList.add("hidden");
-      document.getElementById("appCard").classList.remove("hidden");
-      document.getElementById("userEmail").textContent = (session && session.user && (session.user.email || session.user.id)) || "Connecté";
-      setStatus("Connecté : " + ((session && session.user && session.user.email) || "compte actif"));
-      updateOrderPreview();
-      updatePaymentBox();
-      loadMyOrders();
-    }
-
-    function showLogin(message = "Prêt (v9). Connectez-vous avec Google.", isError = false) {
-      currentSession = null;
-      document.getElementById("appCard").classList.add("hidden");
-      document.getElementById("authCard").classList.remove("hidden");
-      setStatus(message, isError);
-    }
-
-    function updateOrderPreview() {
-      const country = document.getElementById("numberCountrySelect").value;
-      const serviceSelect = document.getElementById("serviceSelect");
-      const serviceLabel = serviceSelect.options[serviceSelect.selectedIndex].text;
-      const method = document.getElementById("orderPaymentSelect").value;
-      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
-      const price = getCountryPrice(country);
-      const box = document.getElementById("orderPreviewBox");
-      const canCopy = ch.account.startsWith("0x") || ch.account.startsWith("T") || ch.account.startsWith("H") || ch.account.startsWith("+");
-      box.innerHTML =
-        `<strong>Pays :</strong> ${COUNTRY_LABELS[country] || country} · <strong>Service :</strong> ${serviceLabel}<br>` +
-        `<span class="price-pill">${price.usd.toFixed(2)} USD · ${price.cdf.toLocaleString("fr-FR")} CDF</span><br><br>` +
-        `<strong>Canal :</strong> ${ch.label}<br>` +
-        `<strong>Destinataire :</strong> ${ch.account}<br>` +
-        `<span class="muted">${ch.warning}</span>` +
-        (canCopy ? `<br><button type="button" class="copy-btn" onclick="copyText('${ch.account}')">Copier le destinataire</button>` : "");
-    }
-
-    async function buyVirtualNumber() {
-      const msg = document.getElementById("orderMsg");
-      if (!currentSession) return (msg.innerHTML = `<div class="status light error">Session expirée.</div>`);
-      const country = document.getElementById("numberCountrySelect").value;
-      const service = document.getElementById("serviceSelect").value;
-      const method = document.getElementById("orderPaymentSelect").value;
-      const txRef = document.getElementById("orderTxRefInput").value.trim();
-      const ch = PAYMENT_CHANNELS[method] || PAYMENT_CHANNELS.airtel_cd;
-      const price = getCountryPrice(country);
-      if (method !== "balance" && !txRef) {
-        msg.innerHTML = `<div class="status light error">Ajoutez la référence de paiement.</div>`;
-        return;
-      }
-      const { error } = await sb.from("orders").insert({
-        user_id: currentSession.user.id, email: currentSession.user.email, country, service,
-        payment_method: method, currency: ch.currency, amount_paid: ch.currency === "CDF" ? price.cdf : price.usd,
-        tx_reference: txRef || "BALANCE", price_usdt: price.usd, status: "pending"
-      });
-      if (error) msg.innerHTML = `<div class="status light error">Erreur : ${error.message}</div>`;
-      else {
-        msg.innerHTML = `<div class="status light">Commande enregistrée.</div>`;
-        document.getElementById("orderTxRefInput").value = "";
-        loadMyOrders();
-      }
-    }
-
-    async function loadMyOrders() {
-      const list = document.getElementById("ordersList");
-      if (!currentSession) return;
-      const { data, error } = await sb.from("orders").select("*").eq("user_id", currentSession.user.id).order("created_at", { ascending: false }).limit(10);
-      if (error) return (list.innerHTML = `<span class="muted">Table « orders » non configurée.</span>`);
-      if (!data || !data.length) return (list.innerHTML = `<span class="muted">Aucune commande pour le moment.</span>`);
-      list.innerHTML = data.map((o) => {
-        const badge = o.status === "completed" ? "badge ok" : "badge";
-        const methodLabel = (PAYMENT_CHANNELS[o.payment_method] && PAYMENT_CHANNELS[o.payment_method].label) || (o.payment_method || "—");
-        return `<div class="order-item"><strong>${COUNTRY_LABELS[o.country] || o.country} — ${o.service || ""}</strong><span class="${badge}">${o.status || "pending"}</span><br>Paiement : ${methodLabel} (${o.amount_paid || o.price_usdt} ${o.currency || "USD"}) · Réf. : ${o.tx_reference || "—"}<br>Numéro : <strong>${o.phone_number || "En attente"}</strong> · Code SMS : <strong>${o.sms_code || "En attente"}</strong></div>`;
-      }).join("");
-    }
-
-    function updatePaymentBox() {
-      const method = document.getElementById("paymentMethodSelect").value;
-      const amount = Number(document.getElementById("depositAmountInput").value || 0);
-      const ch = PAYMENT_CHANNELS[method];
-      document.getElementById("paymentChannelBox").innerHTML =
-        `<strong>Canal :</strong> ${ch.label}<br><strong>Destinataire :</strong> ${ch.account}<br><strong>Montant :</strong> ${amount} ${ch.currency}<br><span class="muted">${ch.warning}</span>`;
-    }
-
-    async function signInWithGoogle() {
-      setStatus("Redirection vers Google...");
-      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + "/" } });
-      if (error) showLogin("Erreur Google : " + error.message, true);
-    }
-
-    async function signOutUser() { await sb.auth.signOut(); showLogin("Déconnecté."); }
-
-    async function submitInternationalDeposit() {
-      const msg = document.getElementById("depositMsg");
-      if (!currentSession) return (msg.innerHTML = `<div class="status light error">Session expirée.</div>`);
-      const country = document.getElementById("userCountrySelect").value;
-      const method = document.getElementById("paymentMethodSelect").value;
-      const amount = Number(document.getElementById("depositAmountInput").value || 0);
-      const ref = document.getElementById("txReferenceInput").value.trim();
-      const ch = PAYMENT_CHANNELS[method];
-      if (amount <= 0 || !ref) return (msg.innerHTML = `<div class="status light error">Montant et référence requis.</div>`);
-      if (ch.currency === "USD" && amount < MIN_DEPOSIT_USD) return (msg.innerHTML = `<div class="status light error">Minimum ${MIN_DEPOSIT_USD} USD.</div>`);
-      const { error } = await sb.from("deposits").insert({ user_id: currentSession.user.id, email: currentSession.user.email, country, method, currency: ch.currency, amount, tx_reference: ref, status: "pending" });
-      if (error) msg.innerHTML = `<div class="status light error">Erreur dépôt : ${error.message}</div>`;
-      else { msg.innerHTML = `<div class="status light">Demande envoyée.</div>`; document.getElementById("txReferenceInput").value = ""; }
-    }
-
-    async function recoverSessionFromUrl() {
-      const code = new URLSearchParams(window.location.search).get("code");
-      if (code) {
-        const { data, error } = await sb.auth.exchangeCodeForSession(code);
-        if (!error && data && data.session) { window.history.replaceState({}, document.title, window.location.pathname); return data.session; }
-      }
-      const rawHash = (window.location.hash || "").replace(/^#/, "");
-      if (rawHash.includes("access_token=")) {
-        const hp = new URLSearchParams(rawHash);
-        const access_token = hp.get("access_token");
-        const refresh_token = hp.get("refresh_token") || "";
-        if (access_token) {
-          const { data, error } = await sb.auth.setSession({ access_token, refresh_token });
-          if (!error && data && data.session) { window.history.replaceState({}, document.title, window.location.pathname); return data.session; }
-        }
-      }
-      return null;
-    }
-
-    async function boot() {
-      filterCountries();
-      try {
-        const recovered = await recoverSessionFromUrl();
-        if (recovered) return showDashboard(recovered);
-        const { data, error } = await sb.auth.getSession();
-        if (error) return showLogin("Erreur session : " + error.message, true);
-        if (data && data.session) showDashboard(data.session);
-        else showLogin("Prêt (v9). Connectez-vous avec Google.");
-      } catch (err) { showLogin("Erreur JS : " + err.message, true); }
-    }
-
-    sb.auth.onAuthStateChange((event, session) => {
-      if (session) showDashboard(session);
-      else if (event === "SIGNED_OUT") showLogin("Déconnecté.");
-    });
-
-    boot();
-  </script>
-</body>
-</html>
+      sw: {
+        dir: "ltr",
+        tagline: "Namba za kimataifa · Airtel Money, M-Pesa & USD",
+        langLabel: "Lugha",
+        loginTitle: "Ingia",
+        loginDesc: "Ingia na akaunti yako ya Google ili kufungua dashibodi.",
+        googleBtn: "Endelea na Google",
+        accountTitle: "Akaunti yangu",
+        userLabel: "Mtumiaji",
+        balanceUsdLabel: "Salio USD",
+        balanceCdfLabel: "Salio CDF",
+        buyTitle: "1. Nunua namba ya nje",
+        buyDesc: "NATO, Asia na Mashariki ya Kati (Dubai, Malaysia…), Afrika, Urusi, China, Brazil, Australia, New Zealand.",
+        searchLabel: "Tafuta nchi au msimbo",
+        searchPh: "Mf. Dubai, Malaysia, Japan, Qatar, DRC...",
+        countryLabel: "Nchi ya namba",
+        serviceLabel: "Huduma ya kuwezesha",
+        orderPayMethod: "Njia ya malipo",
+        orderRefLabel: "Rejea / Kitambulisho cha malipo",
+        orderRefPh: "Mf. Airtel Money, M-Pesa au TxHash",
+        orderBtn: "Agiza namba hii",
+        ordersTitle: "2. Namba / maagizo yangu",
+        noOrders: "Hakuna agizo bado.",
+        depositTitle: "3. Weka pesa kwenye akaunti",
+        payCountryLabel: "Nchi ya malipo",
+        payMethodLabel: "Mfumo wa malipo",
+        amountLabel: "Kiasi (CDF kwa Mobile Money, USD/USDT kwa Crypto)",
+        txRefLabel: "Rejea ya muamala / TxHash",
+        txRefPh: "Bandika TxHash au kitambulisho",
+        depositBtn: "Thibitisha amana",
+        logoutBtn: "Toka",
+        copyBtn: "Nakili mpokeaji",
+        connected: "Imeunganishwa: ",
+        ready: "Tayari (v11). Ingia na Google.",
+        loggedOut: "Umetoka.",
+        countryLbl: "Nchi",
+        serviceLbl: "Huduma",
+        fixedPriceLbl: "Bei maalum",
+        channelLbl: "Njia",
+        recipientLbl: "Mpokeaji",
+        amountLbl: "Kiasi",
+        orderSaved: "Agizo limehifadhiwa.",
+        depositSaved: "Ombi limetumwa."
+      },
+      ln: {
+        dir: "ltr",
+        tagline: "Nimero ya mokili mobimba · Airtel Money, M-Pesa & USD",
+        langLabel: "Lokota",
+        loginTitle: "Kokɔta",
+        loginDesc: "Kokɔta na kɔnti ya Google mpo na komona tableau.",
+        googleBtn: "Kokoba na Google",
+        accountTitle: "Kɔnti na ngai",
+        userLabel: "Mosaleli",
+        balanceUsdLabel: "Mbongo USD",
+        balanceCdfLabel: "Mbongo CDF",
+        buyTitle: "1. Kosomba nimero ya mboka mopaya",
+        buyDesc: "OTAN, Azia (Dubaï, Malaisie…), Afrika, Russie, Chine, Brésil, Australie, RDC.",
+        searchLabel: "Koluka mboka to code",
+        searchPh: "Ndakisa Dubaï, Malaisie, RDC...",
+        countryLabel: "Mboka ya nimero",
+        serviceLabel: "Service ya kofungola",
+        orderPayMethod: "Lolenge ya kofuta",
+        orderRefLabel: "Référence ya kofuta",
+        orderRefPh: "Airtel Money, M-Pesa to TxHash",
+        orderBtn: "Kosomba nimero oyo",
+        ordersTitle: "2. Ba nimero na ngai",
+        noOrders: "Komande ezali te sikoyo.",
+        depositTitle: "3. Kotya mbongo na kɔnti",
+        payCountryLabel: "Mboka ya kofuta",
+        payMethodLabel: "Lolenge ya kofuta",
+        amountLabel: "Motango (CDF to USD/USDT)",
+        txRefLabel: "Référence ya transaction",
+        txRefPh: "Kɔtisa TxHash to ID",
+        depositBtn: "Kondima dépôt",
+        logoutBtn: "Kobima",
+        copyBtn: "Kopier adresse",
+        connected: "Ekɔti : ",
+        ready: "Elingami (v11). Kɔta na Google.",
+        loggedOut: "Obimi.",
+        countryLbl: "Mboka",
+        serviceLbl: "Service",
+        fixedPriceLbl: "Ntalo",
+        channelLbl: "Nzela",
+        recipientLbl: "Moto ya kozwa",
+        amountLbl: "Motango",
+        orderSaved: "Komande ekomami.",
+        depositSaved: "Sango etindami."
+      },
+      ar: {
+        dir: "rtl",
+        tagline: "أرقام افتراضية عالمية ·
