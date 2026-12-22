@@ -46,11 +46,11 @@
     .brand-lockup { display: flex; align-items: center; gap: 10px; }
 
     .app-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       flex: 0 0 auto;
-      box-shadow: 0 6px 18px rgba(52, 211, 153, 0.25);
+      box-shadow: 0 6px 18px rgba(52, 211, 153, 0.28);
     }
 
     .top-meta {
@@ -336,18 +336,16 @@
   <div class="wrap">
     <div class="top-bar">
       <div class="brand-lockup">
-        <svg class="app-logo" viewBox="0 0 64 64" aria-label="Logo SMS Direct">
+        <svg class="app-logo" viewBox="0 0 64 64" aria-label="Logo SMS Direct 3">
           <defs>
-            <linearGradient id="smsGrad" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="sms3Grad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#34d399" />
               <stop offset="100%" stop-color="#059669" />
             </linearGradient>
           </defs>
-          <rect width="64" height="64" rx="16" fill="url(#smsGrad)" />
-          <path d="M16 18h32a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H28l-10 8v-8h-2a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z" fill="#070d2d" />
-          <circle cx="24" cy="32" r="2.8" fill="#34d399" />
-          <circle cx="32" cy="32" r="2.8" fill="#34d399" />
-          <circle cx="40" cy="32" r="2.8" fill="#34d399" />
+          <rect width="64" height="64" rx="16" fill="url(#sms3Grad)" />
+          <path d="M14 16h36a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H29l-11 9v-9h-4a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z" fill="#070d2d" />
+          <text x="32" y="39" text-anchor="middle" fill="#34d399" font-family="system-ui, sans-serif" font-size="24" font-weight="900">3</text>
         </svg>
         <div>
           <div class="kicker">SMS DIRECT</div>
@@ -505,10 +503,10 @@
       </div>
     </section>
 
-    <!-- PARRAINAGE -->
+    <!-- PARRAINAGE (CONSERVÉ SANS AJOUT MANUEL) -->
     <section id="referral-panel" class="panel" style="display:none;">
       <h2>Parrainage &amp; Invités</h2>
-      <p class="subtitle">Partagez votre lien de parrainage et suivez vos filleuls en chiffres et par nom.</p>
+      <p class="subtitle">Partagez votre lien de parrainage : le nombre de personnes parrainées apparaît automatiquement.</p>
 
       <div class="grid-3" style="margin-bottom:12px;">
         <div class="kpi-card">
@@ -530,23 +528,6 @@
         <input id="referral-link-input" readonly />
         <button type="button" class="submit-btn" id="copy-ref-btn">Copier le lien</button>
       </div>
-
-      <form id="add-referral-form" class="sub-box">
-        <strong>Ajouter / enregistrer un invité parrainé</strong>
-        <div class="grid-2" style="margin-top:8px;">
-          <div>
-            <label for="ref-invite-name">Nom de l'invité</label>
-            <input id="ref-invite-name" placeholder="Ex: Sarah K." required />
-          </div>
-          <div>
-            <label for="ref-invite-contact">Téléphone / ID (optionnel)</label>
-            <input id="ref-invite-contact" placeholder="+243..." />
-          </div>
-        </div>
-        <button type="submit" class="submit-btn">Ajouter l'invité</button>
-      </form>
-
-      <div id="referral-list"></div>
     </section>
 
     <!-- AMBASSADEURS -->
@@ -702,6 +683,9 @@
   <script>
     "use strict";
 
+    const REF_CODE = "numbi";
+    const REF_COUNT_KEY = "smsdirect_referral_count";
+
     const LANGUAGES = [
       ["fr", "Français"], ["en", "English"], ["sw", "Kiswahili"], ["ln", "Lingala"],
       ["es", "Español"], ["pt", "Português"], ["ar", "العربية"], ["zh", "中文"],
@@ -741,7 +725,6 @@
     let cdfPerUsd = 2500;
     let activePollTimer = null;
 
-    // Mode paiement séparé (USDT + blockchain + wallet / Airtel Money / M-Pesa)
     function renderPaymentFields(scope) {
       const sel = document.querySelector(`[data-payment-select="${scope}"]`);
       const box = document.querySelector(`[data-payment-fields="${scope}"]`);
@@ -784,7 +767,6 @@
       renderPaymentFields(sel.dataset.paymentSelect);
     });
 
-    // Langues
     const langSelect = document.getElementById("lang-select");
     LANGUAGES.forEach(([code, label]) => {
       const opt = document.createElement("option");
@@ -802,7 +784,6 @@
     }
     langSelect.addEventListener("change", () => applyLang(langSelect.value));
 
-    // Onglets
     const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
     const sectionIds = [
       "order-panel", "referral-panel", "ambassador-panel",
@@ -818,7 +799,6 @@
     }
     tabBtns.forEach((btn) => btn.addEventListener("click", () => openTab(btn.dataset.tab)));
 
-    // Paliers & pays visibles
     const tierCards = Array.from(document.querySelectorAll(".tier-card"));
     const tierSelect = document.getElementById("tier");
     const countrySelect = document.getElementById("country");
@@ -886,7 +866,6 @@
       document.getElementById("order-form").scrollIntoView({ behavior: "smooth" });
     });
 
-    // Parrainage & commissions
     function commissionRateFor(count) {
       if (count >= 100) return "25%";
       if (count >= 30) return "15%";
@@ -894,20 +873,24 @@
       return "5%";
     }
 
+    function trackIncomingReferral() {
+      const params = new URLSearchParams(window.location.search);
+      const ref = (params.get("ref") || "").trim().toLowerCase();
+      if (!ref || ref !== REF_CODE) return;
+      const seenKey = `smsdirect_ref_seen_${ref}`;
+      if (sessionStorage.getItem(seenKey)) return;
+      sessionStorage.setItem(seenKey, "1");
+      const current = Number(localStorage.getItem(REF_COUNT_KEY) || "0") + 1;
+      localStorage.setItem(REF_COUNT_KEY, String(current));
+    }
+
     function renderReferrals() {
-      const code = "numbi";
-      const link = `${window.location.origin}/?ref=${code}`;
-      document.getElementById("ref-code-label").textContent = code;
+      const link = `${window.location.origin}/?ref=${REF_CODE}`;
+      document.getElementById("ref-code-label").textContent = REF_CODE;
       document.getElementById("referral-link-input").value = link;
-
-      const list = JSON.parse(localStorage.getItem("smsdirect_referrals") || "[]");
-      document.getElementById("ref-count").textContent = String(list.length);
-      document.getElementById("ref-rate").textContent = commissionRateFor(list.length);
-
-      const container = document.getElementById("referral-list");
-      container.innerHTML = list.length
-        ? list.map((item, idx) => `<div class="blog-item"><strong>#${idx + 1} · ${item.name}</strong> ${item.contact ? `<small style="color:var(--muted-light);">(${item.contact})</small>` : ""}</div>`).join("")
-        : '<div class="blog-item">Aucun invité enregistré pour le moment.</div>';
+      const count = Number(localStorage.getItem(REF_COUNT_KEY) || "0");
+      document.getElementById("ref-count").textContent = String(count);
+      document.getElementById("ref-rate").textContent = commissionRateFor(count);
     }
 
     document.getElementById("copy-ref-btn").addEventListener("click", async () => {
@@ -917,27 +900,13 @@
       setTimeout(() => { document.getElementById("copy-ref-btn").textContent = "Copier le lien"; }, 1500);
     });
 
-    document.getElementById("add-referral-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("ref-invite-name").value.trim();
-      const contact = document.getElementById("ref-invite-contact").value.trim();
-      if (!name) return;
-      const list = JSON.parse(localStorage.getItem("smsdirect_referrals") || "[]");
-      list.push({ name, contact });
-      localStorage.setItem("smsdirect_referrals", JSON.stringify(list));
-      e.target.reset();
-      renderReferrals();
-    });
-
-    // Ambassadeurs
     document.getElementById("ambassador-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const est = Number(document.getElementById("amb-invites").value || 1);
       document.getElementById("amb-msg").textContent =
-        `Candidature enregistrée · Commission estimée : ${commissionRateFor(est)} (code : numbi).`;
+        `Candidature enregistrée · Commission estimée : ${commissionRateFor(est)} (code : ${REF_CODE}).`;
     });
 
-    // Partenariat & Publicité
     document.getElementById("partner-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const plan = document.getElementById("partner-plan").value;
@@ -952,7 +921,6 @@
       document.getElementById("ads-campaign-msg").textContent = `Campagne enregistrée (${plan} · ${pay}).`;
     });
 
-    // Profil
     let pendingAvatarDataUrl = localStorage.getItem("smsdirect_avatar") || "";
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='%230b1338'/><circle cx='32' cy='24' r='12' fill='%2334d399'/><path d='M12 56c3-11 14-16 20-16s17 5 20 16' fill='%2334d399'/></svg>";
 
@@ -984,7 +952,6 @@
       document.getElementById("profile-saved-msg").textContent = "Profil enregistré.";
     });
 
-    // Support direct
     const supportChat = document.getElementById("support-chat");
     function renderChat() {
       const msgs = JSON.parse(localStorage.getItem("smsdirect_support") || '[{"from":"team","text":"Bonjour, comment pouvons-nous vous aider ?"}]');
@@ -1003,7 +970,6 @@
       renderChat();
     });
 
-    // Régies publicitaires
     function applyAdsConfig() {
       const cfg = JSON.parse(localStorage.getItem("smsdirect_ads") || "{}");
       ["adsense-client", "propeller-zone", "adsterra-key", "monetag-zone", "ad-image-url", "ad-video-url"].forEach((id) => {
@@ -1038,7 +1004,6 @@
       document.getElementById("ads-config-msg").textContent = "Configuration publicitaire sauvegardée.";
     });
 
-    // Blogger
     function loadBloggerFeed(targetIds = ["blog-feed-home", "blog-feed-tab"]) {
       const targets = targetIds.map((id) => document.getElementById(id)).filter(Boolean);
       if (!targets.length) return;
@@ -1070,7 +1035,6 @@
     document.getElementById("refresh-blog-home").addEventListener("click", () => loadBloggerFeed(["blog-feed-home"]));
     document.getElementById("refresh-blog-tab").addEventListener("click", () => loadBloggerFeed(["blog-feed-tab"]));
 
-    // Commande + polling OTP
     document.getElementById("order-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const errEl = document.getElementById("error-msg");
@@ -1155,6 +1119,7 @@
     applyLang(savedLang);
     renderProfile();
     renderChat();
+    trackIncomingReferral();
     renderReferrals();
     applyAdsConfig();
     selectTier("eco", "CD");
