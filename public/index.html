@@ -33,10 +33,7 @@
       padding: 24px 16px 128px;
     }
 
-    .wrap {
-      max-width: 680px;
-      margin: 0 auto;
-    }
+    .wrap { max-width: 680px; margin: 0 auto; }
 
     .kicker {
       color: var(--accent);
@@ -132,22 +129,9 @@
       max-width: 400px;
     }
 
-    .price-box {
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    .price-usd {
-      font-size: 1.45rem;
-      font-weight: 900;
-      line-height: 1.1;
-    }
-
-    .price-cdf {
-      font-size: 0.88rem;
-      color: var(--muted-dark);
-      margin-top: 4px;
-    }
+    .price-box { text-align: right; white-space: nowrap; }
+    .price-usd { font-size: 1.45rem; font-weight: 900; line-height: 1.1; }
+    .price-cdf { font-size: 0.88rem; color: var(--muted-dark); margin-top: 4px; }
 
     .panel {
       background: rgba(255, 255, 255, 0.06);
@@ -156,11 +140,7 @@
       padding: 20px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
     @media (max-width: 600px) {
       .grid-2 { grid-template-columns: 1fr; }
@@ -235,17 +215,8 @@
       border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .sticky-inner {
-      max-width: 680px;
-      margin: 0 auto;
-      text-align: center;
-    }
-
-    .pay-line {
-      font-size: 0.85rem;
-      color: var(--muted-light);
-      margin-bottom: 8px;
-    }
+    .sticky-inner { max-width: 680px; margin: 0 auto; text-align: center; }
+    .pay-line { font-size: 0.85rem; color: var(--muted-light); margin-bottom: 8px; }
 
     .cta-btn {
       width: 100%;
@@ -449,7 +420,7 @@
       }
 
       let attempts = 0;
-      const maxAttempts = 150; // ~20 minutes à 8 s
+      const maxAttempts = 150;
 
       const pollOnce = async () => {
         attempts += 1;
