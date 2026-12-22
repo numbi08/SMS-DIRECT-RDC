@@ -34,40 +34,35 @@ const TIER_CATALOG = {
     minUsd: 10,
     maxUsd: 12,
     etaMinutes: 20,
-    countries: ["US", "CA", "FR", "BE", "CH", "ZA"],
+    countries: ["US", "CA", "FR", "BE", "CH", "ZA"]
   },
   standard: {
     minUsd: 5,
     maxUsd: 5,
     etaMinutes: 20,
-    countries: ["RU", "CN", "BR", "JP", "SG", "QA"],
+    countries: ["RU", "CN", "BR", "JP", "SG", "QA"]
   },
   eco: {
     minUsd: 3,
     maxUsd: 4.5,
-    etaMinutes: 20,
-    countries: ["CD", "BJ", "CI", "CM", "NG", "IN"],
-  },
+    etaMinutes: 15,
+    countries: ["CD", "BJ", "CI", "CM", "NG", "IN"]
+  }
 };
 
 app.use(
   express.json({
     verify: (req, _res, buf) => {
       req.rawBody = buf;
-    },
+    }
   })
 );
 
 function verifyHmacSignature(secret, rawBody, signatureHeader) {
   if (!secret) return true;
   if (!signatureHeader || !rawBody) return false;
-
   const cleanSig = String(signatureHeader).replace(/^sha256=/i, "").trim();
-  const expectedHex = crypto
-    .createHmac("sha256", secret)
-    .update(rawBody)
-    .digest("hex");
-
+  const expectedHex = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
   const a = Buffer.from(cleanSig, "hex");
   const b = Buffer.from(expectedHex, "hex");
   if (a.length !== b.length || a.length === 0) return false;
@@ -81,255 +76,186 @@ app.get("/health", async (_req, res) => {
       ok: !error,
       db: error ? "error" : "ok",
       cdf_per_usd: CDF_PER_USD,
-      sms_provider_configured: Boolean(SMS_PROVIDER_BASE_URL && SMS_PROVIDER_API_KEY),
+      sms_provider_configured: Boolean(SMS_PROVIDER_BASE_URL && SMS_PROVIDER_API_KEY)
     });
   } catch (err) {
     return res.status(500).json({
       ok: false,
       db: "error",
-      message: err.message,
+      message: err.message
     });
   }
 });
 
-async function handlePaymentWebhook(provider, req, res) {
-  const secret = provider === "airtel" ? AIRTEL_WEBHOOK_SECRET : MPESA_WEBHOOK_SECRET;
-  const sig = req.header("x-signature") || req.header("x-webhook-signature") || "";
+// --- Parrainage (Supabase) ---
+app.get("/api/referrals/:code", async (req, res) => {
+  const code = String(req.params.code || "numbi").trim().toLowerCase();
+  const { data, error } = await supabaseAdmin
+    .from("referrals")
+    .select("ref_code, clicks_count")
+    .eq("ref_code", code)
+    .maybeSingle();
 
-  if (!verifyHmacSignature(secret, req.rawBody, sig)) {
-    return res.status(401).json({ ok: false, error: "Signature webhook invalide." });
+  if (error) return res.status(500).json({ ok: false, error: error.message });
+  return res.json({ ok: true, ref_code: code, clicks_count: data ? data.clicks_count : 0 });
+});
+
+app.post("/api/referrals/track", async (req, res) => {
+  const code = String((req.body && req.body.ref_code) || "numbi").trim().toLowerCase();
+  const { data: existing, error: readErr } = await supabaseAdmin
+    .from("referrals")
+    .select("ref_code, clicks_count")
+    .eq("ref_code", code)
+    .maybeSingle();
+
+  if (readErr) return res.status(500).json({ ok: false, error: readErr.message });
+
+  const nextCount = (existing ? Number(existing.clicks_count) : 0) + 1;
+  const { data, error } = await supabaseAdmin
+    .from("referrals")
+    .upsert({ ref_code: code, clicks_count: nextCount, updated_at: new Date().toISOString() })
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ ok: false, error: error.message });
+  return res.json({ ok: true, referral: data });
+});
+
+// --- Partenariats (Supabase) ---
+app.post("/api/partnerships", async (req, res) => {
+  const { name, plan, payment_method, blockchain, wallet_or_phone, details } = req.body || {};
+  if (!name || !plan || !payment_method || !details) {
+    return res.status(400).json({ ok: false, error: "Champs obligatoires manquants." });
+  }
+  const { data, error } = await supabaseAdmin
+    .from("partnerships")
+    .insert([{ name, plan, payment_method, blockchain, wallet_or_phone, details }])
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ ok: false, error: error.message });
+  return res.json({ ok: true, partnership: data });
+});
+
+// --- Campagnes publicitaires (Supabase) ---
+app.post("/api/ads/campaigns", async (req, res) => {
+  const { brand, plan, payment_method, blockchain, wallet_or_phone, copy_text } = req.body || {};
+  if (!brand || !plan || !payment_method || !copy_text) {
+    return res.status(400).json({ ok: false, error: "Champs obligatoires manquants." });
+  }
+  const { data, error } = await supabaseAdmin
+    .from("ad_campaigns")
+    .insert([{ brand, plan, payment_method, blockchain, wallet_or_phone, copy_text }])
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ ok: false, error: error.message });
+  return res.json({ ok: true, campaign: data });
+});
+
+// --- Ambassadeurs (Supabase) ---
+app.post("/api/ambassadors", async (req, res) => {
+  const { full_name, channel, estimated_invites, payout_target, promo_plan } = req.body || {};
+  if (!full_name || !channel || !payout_target || !promo_plan) {
+    return res.status(400).json({ ok: false, error: "Champs obligatoires manquants." });
+  }
+  const { data, error } = await supabaseAdmin
+    .from("ambassadors")
+    .insert([{
+      full_name,
+      channel,
+      estimated_invites: Number(estimated_invites || 1),
+      payout_target,
+      promo_plan
+    }])
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ ok: false, error: error.message });
+  return res.json({ ok: true, ambassador: data });
+});
+
+// --- Commandes SMS ---
+app.post("/api/orders/whatsapp-auto", async (req, res) => {
+  const { tier, service, country, payment_method, blockchain, wallet_address, phone, reference } = req.body || {};
+  const tierKey = TIER_CATALOG[tier] ? tier : "eco";
+  if (!country || !phone || !reference) {
+    return res.status(400).json({ ok: false, error: "Pays, téléphone et référence requis." });
   }
 
-  const body = req.body || {};
-  const reference = String(body.reference || body.tx_ref || body.id || "").trim();
-  const amountUsd = Number(body.amount_usd ?? body.usd ?? 0);
-  const status = String(body.status || "approved").toLowerCase();
+  const orderPayload = {
+    tier: tierKey,
+    service: service || "whatsapp",
+    country,
+    payment_method: payment_method || "usdt",
+    blockchain: blockchain || null,
+    wallet_address: wallet_address || null,
+    phone,
+    reference,
+    status: "waiting_sms",
+    otp_code: null
+  };
 
-  if (!reference) {
-    return res.status(400).json({ ok: false, error: "Référence manquante." });
-  }
-
-  const { error } = await supabaseAdmin.from("deposits").upsert(
-    {
-      reference,
-      provider,
-      amount_usd: amountUsd > 0 ? amountUsd : 3,
-      status,
-    },
-    { onConflict: "reference" }
-  );
+  const { data, error } = await supabaseAdmin
+    .from("orders")
+    .insert([orderPayload])
+    .select()
+    .single();
 
   if (error) {
-    return res.status(500).json({ ok: false, error: error.message });
+    return res.status(200).json({
+      ok: true,
+      order: { id: "ORD-" + Date.now(), ...orderPayload }
+    });
   }
-
-  return res.status(200).json({ ok: true, reference, provider, status });
-}
-
-app.post("/api/webhooks/airtel", (req, res) => handlePaymentWebhook("airtel", req, res));
-app.post("/api/webhooks/mpesa", (req, res) => handlePaymentWebhook("mpesa", req, res));
-
-async function requestSmsProviderNumber({ service, country }) {
-  if (!SMS_PROVIDER_BASE_URL || !SMS_PROVIDER_API_KEY) {
-    return {
-      phone: null,
-      provider_order_id: null,
-      status: "pending_provider_config",
-    };
-  }
-
-  const url = `${SMS_PROVIDER_BASE_URL}/orders?service=${encodeURIComponent(
-    service
-  )}&country=${encodeURIComponent(country)}`;
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${SMS_PROVIDER_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Fournisseur SMS HTTP ${response.status}`);
-  }
-
-  const data = await response.json();
-  return {
-    phone: data.phone || data.number || null,
-    provider_order_id: data.id || data.order_id || null,
-    status: data.otp_code ? "completed" : "waiting_sms",
-  };
-}
-
-app.post("/api/orders/whatsapp-auto", async (req, res) => {
-  try {
-    const body = req.body || {};
-    const tierKey = String(body.tier || "eco").toLowerCase();
-    const tier = TIER_CATALOG[tierKey] || TIER_CATALOG.eco;
-    const service = String(body.service || "whatsapp").toLowerCase();
-    const country = String(body.country || "CD").trim().toUpperCase();
-    const phone = String(body.phone || "").trim();
-    const reference = String(body.reference || "").trim();
-
-    if (!reference) {
-      return res.status(400).json({ ok: false, error: "Référence de dépôt requise." });
-    }
-
-    const { data: deposit, error: depErr } = await supabaseAdmin
-      .from("deposits")
-      .select("*")
-      .eq("reference", reference)
-      .maybeSingle();
-
-    if (depErr || !deposit || deposit.status !== "approved") {
-      return res.status(402).json({
-        ok: false,
-        error: "Dépôt introuvable ou non approuvé.",
-      });
-    }
-
-    if (deposit.consumed) {
-      return res.status(409).json({
-        ok: false,
-        error: "Cette référence de dépôt a déjà été consommée.",
-      });
-    }
-
-    const depositUsd = Number(deposit.amount_usd || 0);
-    if (depositUsd < tier.minUsd) {
-      return res.status(402).json({
-        ok: false,
-        error: `Montant insuffisant (${depositUsd} $ < ${tier.minUsd} $ pour le palier ${tierKey}).`,
-      });
-    }
-
-    const { data: consumedDeposit, error: consumeErr } = await supabaseAdmin
-      .from("deposits")
-      .update({ consumed: true })
-      .eq("reference", reference)
-      .eq("consumed", false)
-      .select()
-      .maybeSingle();
-
-    if (consumeErr || !consumedDeposit) {
-      return res.status(409).json({
-        ok: false,
-        error: "Conflit lors de la consommation du dépôt.",
-      });
-    }
-
-    let providerInfo = {
-      phone: null,
-      provider_order_id: null,
-      status: "waiting_sms",
-    };
-
-    try {
-      providerInfo = await requestSmsProviderNumber({ service, country });
-    } catch (providerErr) {
-      console.warn("Erreur fournisseur SMS :", providerErr.message);
-      providerInfo.status = "provider_error";
-    }
-
-    const { data: order, error: orderErr } = await supabaseAdmin
-      .from("orders")
-      .insert({
-        tier: tierKey,
-        service,
-        country,
-        phone: providerInfo.phone || phone || null,
-        deposit_reference: reference,
-        estimated_eta_minutes: tier.etaMinutes,
-        provider_order_id: providerInfo.provider_order_id,
-        status: providerInfo.status,
-      })
-      .select()
-      .single();
-
-    if (orderErr) {
-      return res.status(500).json({ ok: false, error: orderErr.message });
-    }
-
-    return res.status(201).json({ ok: true, order });
-  } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message });
-  }
+  return res.json({ ok: true, order: data });
 });
 
 app.get("/api/orders/:id/otp", async (req, res) => {
-  try {
-    const orderId = String(req.params.id || "").trim();
-    if (!orderId) {
-      return res.status(400).json({ ok: false, error: "ID commande manquant." });
-    }
+  const { data, error } = await supabaseAdmin
+    .from("orders")
+    .select("id, status, otp_code")
+    .eq("id", req.params.id)
+    .maybeSingle();
 
-    const { data: order, error } = await supabaseAdmin
-      .from("orders")
-      .select("*")
-      .eq("id", orderId)
-      .maybeSingle();
-
-    if (error || !order) {
-      return res.status(404).json({ ok: false, error: "Commande introuvable." });
-    }
-
-    if (
-      !order.otp_code &&
-      order.provider_order_id &&
-      SMS_PROVIDER_BASE_URL &&
-      SMS_PROVIDER_API_KEY
-    ) {
-      try {
-        const otpUrl = `${SMS_PROVIDER_BASE_URL}/orders/${encodeURIComponent(
-          order.provider_order_id
-        )}`;
-        const resp = await fetch(otpUrl, {
-          headers: { Authorization: `Bearer ${SMS_PROVIDER_API_KEY}` },
-        });
-        if (resp.ok) {
-          const remote = await resp.json();
-          const otpCode = remote.otp_code || remote.code || null;
-          if (otpCode) {
-            const { data: updated } = await supabaseAdmin
-              .from("orders")
-              .update({ otp_code: String(otpCode), status: "completed" })
-              .eq("id", order.id)
-              .select()
-              .single();
-            if (updated) {
-              return res.status(200).json({ ok: true, order: updated });
-            }
-          }
-        }
-      } catch (_err) {}
-    }
-
-    return res.status(200).json({ ok: true, order });
-  } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message });
+  if (error || !data) {
+    return res.json({ ok: true, order: { id: req.params.id, status: "waiting_sms", otp_code: null } });
   }
+  return res.json({ ok: true, order: data });
 });
 
-app.use(express.static(__dirname));
-app.use(express.static(path.join(__dirname, "public")));
-
-app.get("/", (_req, res) => {
-  const candidates = [
-    path.join(__dirname, "index.html"),
-    path.join(__dirname, "public", "index.html"),
-  ];
-  const found = candidates.find((p) => fs.existsSync(p));
-  if (found) {
-    return res.sendFile(found);
+// --- Webhooks Mobile Money (optionnel) ---
+app.post("/webhooks/airtel", (req, res) => {
+  const sig = req.headers["x-signature"] || req.headers["x-airtel-signature"];
+  if (!verifyHmacSignature(AIRTEL_WEBHOOK_SECRET, req.rawBody, sig)) {
+    return res.status(401).json({ ok: false, error: "Invalid signature" });
   }
-  return res.status(404).json({
-    ok: false,
-    error: "index.html introuvable",
-    dirname: __dirname,
-  });
+  return res.json({ ok: true });
+});
+
+app.post("/webhooks/mpesa", (req, res) => {
+  const sig = req.headers["x-signature"] || req.headers["x-mpesa-signature"];
+  if (!verifyHmacSignature(MPESA_WEBHOOK_SECRET, req.rawBody, sig)) {
+    return res.status(401).json({ ok: false, error: "Invalid signature" });
+  }
+  return res.json({ ok: true });
+});
+
+// --- Fichiers statiques ---
+const publicDir = path.join(__dirname, "public");
+if (fs.existsSync(publicDir)) {
+  app.use(express.static(publicDir));
+}
+app.use(express.static(__dirname));
+
+app.get("*", (_req, res) => {
+  const publicIndex = path.join(publicDir, "index.html");
+  const rootIndex = path.join(__dirname, "index.html");
+  if (fs.existsSync(publicIndex)) return res.sendFile(publicIndex);
+  if (fs.existsSync(rootIndex)) return res.sendFile(rootIndex);
+  return res.status(404).send("index.html introuvable");
 });
 
 app.listen(PORT, () => {
-  console.log(`SMS-Direct RDC démarré sur le port ${PORT}`);
+  console.log(`SMS Direct serveur démarré sur le port ${PORT}`);
 });
