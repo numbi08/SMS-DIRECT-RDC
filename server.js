@@ -292,6 +292,176 @@ if (fs.existsSync(publicDir)) {
 }
 app.use(express.static(__dirname));
 
+// ===== MODULE TRADUCTION VIDÉO (À PLACER AVANT app.get("*", ...)) =====
+const multer = require("multer");
+const os = require("os");
+
+const videoUploadDir = path.join(os.tmpdir(), "sms-direct-videos");
+fs.mkdirSync(videoUploadDir, { recursive: true });
+
+const uploadVideo = multer({
+  dest: videoUploadDir,
+  limits: { fileSize: 1024 * 1024 * 1024 * 3 } // jusqu'à 3 Go pour vidéos longues
+});
+
+const videoJobs = new Map();
+
+async function verifyVideoOrderPayment(orderId, quote) {
+  if (quote.isFree) return { paid: true, reason: "free_preview" };
+  if (!orderId || typeof orderId !== "string") {
+    return { paid: false, reason: "missing_order_id" };
+  }
+
+  // Si Supabase est configuré, vérifie une commande payée couvrant le devis
+  if (typeof supabase !== "undefined" && supabase) {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("id, status, amount_usd")
+      .eq("id", orderId.trim())
+      .maybeSingle();
+
+    if (error || !data) {
+      return { paid: false, reason: "order_not_found" };
+    }
+    const isPaidStatus = ["paid", "completed", "confirmed"].includes(
+      String(data.status || "").toLowerCase()
+    );
+    const coversAmount =
+      data.amount_usd === undefined ||
+      data.amount_usd === null ||
+      Number(data.amount_usd) >= quote.priceUsd;
+
+    return { paid: isPaidStatus && coversAmount, reason: isPaidStatus ? "ok" : "unpaid" };
+  }
+
+  return { paid: false, reason: "supabase_unavailable" };
+}
+
+app.post("/api/translate-video", uploadVideo.single("video"), async (req, res) => {
+  const uploadedPath = req.file ? req.file.path : null;
+
+  try {
+    if (!uploadedPath) {
+      return res.status(400).json({ error: "Aucun fichier vidéo reçu." });
+    }
+
+    const quotaMod = await import("./services/videoQuota.js");
+    const pricingMod = await import("./services/videoPricing.js");
+    const translatorMod = await import("./services/videoTranslator.js");
+
+    const duration = await quotaMod.getVideoDuration(uploadedPath);
+    const quote = pricingMod.calculateVideoQuote(duration);
+    const orderId = (req.body && req.body.orderId) ? String(req.body.orderId).trim() : "";
+
+    const payment = await verifyVideoOrderPayment(orderId, quote);
+    if (!payment.paid) {
+      await quotaMod.safeRemoveFile(uploadedPath);
+      return res.status(402).json({
+        error: `Les ${quotaMod.FREE_PREVIEW_SECONDS} premières secondes sont gratuites. Tarif pour cette vidéo : ${quote.priceUsd} $ (${quote.priceCdf} CDF).`,
+        quote,
+        paymentUrl: "#paiement"
+      });
+    }
+
+    const jobId = crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(16).toString("hex");
+    const workDir = path.join(videoUploadDir, `job_${jobId}`);
+    fs.mkdirSync(workDir, { recursive: true });
+
+    const sourceLang = (req.body && req.body.sourceLang) || "auto";
+    const targetLang = (req.body && req.body.targetLang) || "fr";
+    const outputMode = (req.body && req.body.outputMode) || "srt";
+
+    videoJobs.set(jobId, {
+      jobId,
+      status: "queued",
+      progress: 0,
+      quote,
+      orderId: orderId || null,
+      createdAt: Date.now()
+    });
+
+    // Traitement asynchrone pour éviter les timeouts sur les vidéos de 2h+
+    setImmediate(async () => {
+      try {
+        videoJobs.set(jobId, { ...videoJobs.get(jobId), status: "processing", progress: 5 });
+
+        const processSource = quote.isFree
+          ? await quotaMod.extractFreePreviewAudio(
+              uploadedPath,
+              path.join(workDir, "preview.mp3"),
+              quotaMod.FREE_PREVIEW_SECONDS
+            )
+          : uploadedPath;
+
+        const chunks = await translatorMod.splitMediaIntoChunks(processSource, workDir, 600);
+        const result = await translatorMod.translateMediaChunks({
+          chunks,
+          sourceLang,
+          targetLang,
+          outputMode,
+          onProgress: async (percent) => {
+            const current = videoJobs.get(jobId);
+            if (current) {
+              videoJobs.set(jobId, { ...current, progress: percent });
+            }
+          }
+        });
+
+        const ext = result.format === "vtt" ? "vtt" : "srt";
+        const outputFile = path.join(workDir, `translation.${ext}`);
+        fs.writeFileSync(outputFile, result.content, "utf8");
+
+        videoJobs.set(jobId, {
+          ...videoJobs.get(jobId),
+          status: "completed",
+          progress: 100,
+          format: result.format,
+          outputFile,
+          downloadUrl: `/api/translate-video/${encodeURIComponent(jobId)}/download`,
+          srt: result.srt
+        });
+      } catch (err) {
+        videoJobs.set(jobId, {
+          ...videoJobs.get(jobId),
+          status: "failed",
+          error: err.message || "Erreur de traduction vidéo."
+        });
+      } finally {
+        await quotaMod.safeRemoveFile(uploadedPath);
+      }
+    });
+
+    return res.status(202).json({
+      jobId,
+      status: "queued",
+      quote
+    });
+  } catch (err) {
+    if (uploadedPath) {
+      try { fs.unlinkSync(uploadedPath); } catch (_) {}
+    }
+    return res.status(500).json({ error: err.message || "Erreur serveur." });
+  }
+});
+
+app.get("/api/translate-video/:jobId", (req, res) => {
+  const job = videoJobs.get(req.params.jobId);
+  if (!job) {
+    return res.status(404).json({ error: "Job introuvable." });
+  }
+  const { outputFile, ...safeJob } = job;
+  return res.json(safeJob);
+});
+
+app.get("/api/translate-video/:jobId/download", (req, res) => {
+  const job = videoJobs.get(req.params.jobId);
+  if (!job || job.status !== "completed" || !job.outputFile || !fs.existsSync(job.outputFile)) {
+    return res.status(404).json({ error: "Fichier traduit indisponible." });
+  }
+  const filename = path.basename(job.outputFile);
+  return res.download(job.outputFile, filename);
+});
+
 app.get("*", (_req, res) => {
   const publicIndex = path.join(publicDir, "index.html");
   const rootIndex = path.join(__dirname, "index.html");
