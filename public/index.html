@@ -1171,5 +1171,243 @@
     checkHealth();
     loadBloggerFeed(["blog-feed-home"]);
   </script>
+<!-- ===== MODULE TRADUCTION VIDÉO FREEMIUM (ISOLÉ, SANS MODIFIER L'EXISTANT) ===== -->
+<section id="video-translate-module" aria-label="Traduction vidéo multilingue" style="max-width:720px;margin:24px auto;padding:20px;border-radius:16px;background:rgba(248,250,252,0.06);border:1px solid rgba(255,255,255,0.14);color:var(--text-light,#ffffff);font-family:inherit;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+    <h2 style="margin:0;font-size:1.15rem;">Traduction vidéo multilingue (2h+ supportées)</h2>
+    <span style="padding:4px 10px;border-radius:999px;font-size:0.8rem;background:var(--chip-eco,#d1fae5);color:var(--chip-eco-text,#047857);font-weight:600;">
+      ≤ 5 s gratuit · &gt; 5 s payant
+    </span>
+  </div>
+
+  <p style="margin:0 0 14px;font-size:0.9rem;color:var(--muted-light,#cbd5e1);">
+    Aperçu gratuit jusqu'à 5 secondes. Au-delà, tarif calculé selon la durée réelle (Airtel Money, M-Pesa, USDT).
+  </p>
+
+  <form id="vt-form" style="display:grid;gap:12px;">
+    <label style="display:grid;gap:6px;font-size:0.9rem;">
+      <span>Fichier vidéo (MP4, MKV, MOV — jusqu'à 2h+)</span>
+      <input id="vt-file" name="video" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/*" required
+        style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;" />
+    </label>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+      <label style="display:grid;gap:6px;font-size:0.9rem;">
+        <span>Langue source</span>
+        <select id="vt-source-lang" name="sourceLang"
+          style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;">
+          <option value="auto" selected>Détection automatique</option>
+        </select>
+      </label>
+
+      <label style="display:grid;gap:6px;font-size:0.9rem;">
+        <span>Langue cible (traduction)</span>
+        <select id="vt-target-lang" name="targetLang"
+          style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;"></select>
+      </label>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+      <label style="display:grid;gap:6px;font-size:0.9rem;">
+        <span>Mode de sortie</span>
+        <select id="vt-output-mode" name="outputMode"
+          style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;">
+          <option value="srt" selected>Sous-titres SRT + Traduction</option>
+          <option value="vtt">Sous-titres WebVTT (.vtt)</option>
+          <option value="dubbing">Doublage vocal (option payante)</option>
+        </select>
+      </label>
+
+      <label style="display:grid;gap:6px;font-size:0.9rem;">
+        <span>Référence commande / Order ID (si &gt; 5 s)</span>
+        <input id="vt-order-id" name="orderId" type="text" placeholder="Ex. CMD-2026-001 ou TXN..."
+          style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;" />
+      </label>
+    </div>
+
+    <div id="vt-quote-box" style="padding:12px;border-radius:12px;background:rgba(7,13,45,0.65);border:1px solid rgba(52,211,153,0.35);font-size:0.9rem;">
+      Durée détectée : <strong id="vt-duration">--</strong> · Tarif estimé : <strong id="vt-price">Gratuit (≤ 5 s)</strong>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <button id="vt-submit" type="submit"
+        style="padding:12px 18px;border:0;border-radius:10px;background:var(--accent,#34d399);color:#070d2d;font-weight:700;cursor:pointer;">
+        Lancer la traduction
+      </button>
+      <a id="vt-pay-link" href="#paiement" style="display:none;padding:11px 16px;border-radius:10px;background:#f59e0b;color:#070d2d;font-weight:700;text-decoration:none;">
+        Payer pour traduire la suite
+      </a>
+    </div>
+  </form>
+
+  <div id="vt-status" style="margin-top:14px;font-size:0.9rem;line-height:1.45;"></div>
+  <div id="vt-result" style="margin-top:10px;"></div>
+</section>
+
+<script>
+(() => {
+  const LANGUAGES = [
+    ["fr", "Français"],
+    ["en", "Anglais (English)"],
+    ["ln", "Lingala"],
+    ["sw", "Swahili"],
+    ["lua", "Tshiluba"],
+    ["kg", "Kikongo"],
+    ["es", "Espagnol (Español)"],
+    ["pt", "Portugais (Português)"],
+    ["ar", "Arabe (العربية)"],
+    ["zh", "Chinois mandarin (中文)"],
+    ["ja", "Japonais (日本語)"],
+    ["ko", "Coréen (한국어)"],
+    ["de", "Allemand (Deutsch)"],
+    ["it", "Italien (Italiano)"],
+    ["ru", "Russe (Русский)"],
+    ["hi", "Hindi (हिन्दी)"],
+    ["tr", "Turc (Türkçe)"],
+    ["nl", "Néerlandais (Nederlands)"],
+    ["pl", "Polonais (Polski)"],
+    ["vi", "Vietnamien (Tiếng Việt)"],
+    ["th", "Thaï (ไทย)"],
+    ["id", "Indonésien (Bahasa Indonesia)"],
+    ["ha", "Haoussa"],
+    ["yo", "Yoruba"],
+    ["am", "Amharique"]
+  ];
+
+  const USD_TO_CDF = 2500;
+  const FREE_LIMIT = 5;
+
+  const sourceSelect = document.getElementById("vt-source-lang");
+  const targetSelect = document.getElementById("vt-target-lang");
+  const fileInput = document.getElementById("vt-file");
+  const orderInput = document.getElementById("vt-order-id");
+  const form = document.getElementById("vt-form");
+  const submitBtn = document.getElementById("vt-submit");
+  const payLink = document.getElementById("vt-pay-link");
+  const durationEl = document.getElementById("vt-duration");
+  const priceEl = document.getElementById("vt-price");
+  const statusEl = document.getElementById("vt-status");
+  const resultEl = document.getElementById("vt-result");
+
+  for (const [code, label] of LANGUAGES) {
+    const optSrc = new Option(label, code);
+    const optTgt = new Option(label, code);
+    sourceSelect.add(optSrc);
+    targetSelect.add(optTgt);
+  }
+  targetSelect.value = "en";
+
+  function estimateQuoteClient(seconds) {
+    if (!seconds || seconds <= FREE_LIMIT) {
+      return { free: true, usd: 0, cdf: 0, label: "Gratuit (≤ 5 s)" };
+    }
+    let usd = 40;
+    if (seconds <= 300) usd = 3;
+    else if (seconds <= 1800) usd = 12;
+    else if (seconds <= 3600) usd = 22;
+    else if (seconds <= 7200) usd = 40;
+    else usd = 40 + Math.ceil((seconds - 7200) / 3600) * 20;
+
+    return {
+      free: false,
+      usd,
+      cdf: Math.round(usd * USD_TO_CDF),
+      label: `${usd} $ · ${(usd * USD_TO_CDF).toLocaleString("fr-FR")} CDF`
+    };
+  }
+
+  function formatDuration(sec) {
+    const s = Math.round(sec);
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    return h > 0 ? `${h}h ${m}m ${r}s` : `${m}m ${r}s`;
+  }
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files && fileInput.files[0];
+    resultEl.innerHTML = "";
+    payLink.style.display = "none";
+    if (!file) return;
+
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.onloadedmetadata = () => {
+      URL.revokeObjectURL(video.src);
+      const q = estimateQuoteClient(video.duration);
+      durationEl.textContent = formatDuration(video.duration);
+      priceEl.textContent = q.label;
+      if (!q.free) payLink.style.display = "inline-block";
+    };
+    video.src = URL.createObjectURL(file);
+  });
+
+  async function pollJob(jobId) {
+    while (true) {
+      await new Promise((r) => setTimeout(r, 4000));
+      const res = await fetch(`/api/translate-video/${encodeURIComponent(jobId)}`);
+      if (!res.ok) throw new Error("Impossible de lire l'état du job.");
+      const data = await res.json();
+
+      statusEl.textContent = `Statut : ${data.status}${data.progress ? ` (${data.progress}%)` : ""}`;
+
+      if (data.status === "completed") {
+        resultEl.innerHTML = data.downloadUrl
+          ? `<a href="${data.downloadUrl}" download style="color:var(--accent,#34d399);font-weight:700;">Télécharger la traduction</a>`
+          : `<pre style="white-space:pre-wrap;max-height:260px;overflow:auto;background:#020617;padding:12px;border-radius:10px;">${data.srt || ""}</pre>`;
+        break;
+      }
+      if (data.status === "failed") {
+        throw new Error(data.error || "Échec de la traduction.");
+      }
+    }
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+
+    submitBtn.disabled = true;
+    resultEl.innerHTML = "";
+    statusEl.textContent = "Envoi de la vidéo et vérification du quota...";
+
+    try {
+      const fd = new FormData();
+      fd.append("video", file);
+      fd.append("sourceLang", sourceSelect.value);
+      fd.append("targetLang", targetSelect.value);
+      fd.append("outputMode", document.getElementById("vt-output-mode").value);
+      fd.append("orderId", orderInput.value.trim());
+
+      const res = await fetch("/api/translate-video", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 402) {
+        payLink.style.display = "inline-block";
+        if (data.paymentUrl) payLink.href = data.paymentUrl;
+        statusEl.textContent = data.error || "Paiement requis pour les vidéos de plus de 5 secondes.";
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || `Erreur serveur (${res.status})`);
+      }
+
+      if (data.jobId) {
+        statusEl.textContent = `Job lancé (${data.jobId}) — traitement asynchrone en cours...`;
+        await pollJob(data.jobId);
+      } else {
+        resultEl.innerHTML = `<pre style="white-space:pre-wrap;">${JSON.stringify(data, null, 2)}</pre>`;
+      }
+    } catch (err) {
+      statusEl.textContent = `Erreur : ${err.message}`;
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
