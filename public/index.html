@@ -1408,6 +1408,31 @@
   });
 })();
 </script>
+<script>
+  function filterNewsItems(items) {
+    if (!Array.isArray(items)) return [];
+    return items.filter(function (item) {
+      var title = String((item && item.title) || '').toLowerCase();
+      var slug = String((item && item.slug) || '').toLowerCase();
+      var url = String((item && (item.url || item.link)) || '').toLowerCase();
+
+      if (
+        title.indexOf('validation-key') !== -1 ||
+        slug.indexOf('validation-key') !== -1 ||
+        url.indexOf('validation-key') !== -1
+      ) {
+        return false;
+      }
+
+      if (title.endsWith('.txt') || slug.endsWith('.txt') || url.endsWith('.txt')) {
+        return false;
+      }
+
+      return true;
+    });
+  }
+</script>
+
 
 </body>
 </html>
