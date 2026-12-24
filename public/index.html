@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SMS DIRECT — Numéros WhatsApp &amp; Services</title>
+  <title>SMS DIRECT — Numéros WhatsApp, Traduction &amp; Services</title>
   <style>
     :root {
       --bg: #070d2d;
@@ -18,9 +18,7 @@
       --warn: #f59e0b;
       --border: rgba(255, 255, 255, 0.16);
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -28,71 +26,37 @@
       color: var(--text-light);
       padding: 20px 14px 120px;
     }
-
-    .wrap { max-width: 860px; margin: 0 auto; }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
+    .wrap { max-width: 880px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-
     .logo {
       width: 44px; height: 44px; border-radius: 12px;
       background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-      color: var(--bg); font-weight: 900; font-size: 1.3rem;
-      display: grid; place-items: center;
+      color: var(--bg); font-weight: 900; font-size: 1.3rem; display: grid; place-items: center;
     }
-
     .badge {
       padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
       background: rgba(52, 211, 153, 0.16); color: var(--accent);
     }
     .badge.err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-
     h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 4vw, 2.1rem); }
     h2 { margin: 0 0 10px; font-size: 1.18rem; }
     .subtitle { margin: 0 0 14px; color: var(--muted-light); font-size: 0.94rem; }
-
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .tab-btn {
       padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06); color: #fff; font-weight: 700;
-      font-size: 0.88rem; cursor: pointer;
+      background: rgba(255, 255, 255, 0.06); color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer;
     }
     .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
-
     .panel {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
     }
-
-    .box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px;
-      margin-bottom: 12px;
-    }
-
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
     .warn-box {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.9rem;
-      margin-bottom: 12px;
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a; border-radius: 12px; padding: 12px; font-size: 0.9rem; margin-bottom: 12px;
     }
-
     .tiers { display: grid; gap: 10px; margin-bottom: 14px; }
     .tier {
       width: 100%; text-align: left; background: var(--surface); color: var(--text-dark);
@@ -102,7 +66,6 @@
     .tier.active { border-color: var(--accent); }
     .tier-meta { color: var(--muted-dark); font-size: 0.88rem; margin-top: 4px; }
     .tier-price { text-align: right; font-weight: 900; white-space: nowrap; }
-
     .grid-2, .grid-3, .grid-4 { display: grid; gap: 12px; }
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -112,149 +75,56 @@
       .tier { flex-direction: column; }
       .tier-price { text-align: left; }
     }
-
     label { display: block; font-size: 0.82rem; color: var(--muted-light); margin-bottom: 5px; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card); color: #fff;
-      font-size: 0.94rem; margin-bottom: 10px;
+      border: 1px solid var(--border); background: var(--card); color: #fff; font-size: 0.94rem; margin-bottom: 10px;
     }
-
     .btn, .btn-ghost, .btn-warn, .btn-boost, .cap-chip {
       display: inline-block; text-align: center; text-decoration: none;
-      border: none; border-radius: 12px; padding: 11px 14px;
-      font-weight: 800; cursor: pointer; font-size: 0.92rem;
+      border: none; border-radius: 12px; padding: 11px 14px; font-weight: 800; cursor: pointer; font-size: 0.92rem;
     }
     .btn { background: var(--accent); color: #052e16; width: 100%; }
     .btn-ghost { background: rgba(255, 255, 255, 0.12); color: #fff; width: 100%; }
     .btn-warn { background: var(--warn); color: #070d2d; }
-
-    .cap-chip {
-      background: rgba(255, 255, 255, 0.07);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      font-size: 0.82rem;
-    }
-    .cap-chip.active {
-      background: rgba(52, 211, 153, 0.18);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* Bouton Booster grand format à côté de la publicité */
-    .ad-boost-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.95fr);
-      gap: 12px;
-      align-items: stretch;
-    }
-    @media (max-width: 680px) {
-      .ad-boost-layout { grid-template-columns: 1fr; }
-    }
-
+    .cap-chip { background: rgba(255, 255, 255, 0.07); color: #e2e8f0; border: 1px solid var(--border); padding: 8px 10px; font-size: 0.82rem; }
+    .cap-chip.active { background: rgba(52, 211, 153, 0.18); border-color: var(--accent); color: var(--accent); }
+    .ad-boost-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.95fr); gap: 12px; align-items: stretch; }
+    @media (max-width: 680px) { .ad-boost-layout { grid-template-columns: 1fr; } }
     .btn-boost {
-      width: 100%;
-      height: 100%;
-      min-height: 108px;
-      padding: 18px 20px;
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      color: #070d2d;
-      font-size: 1.18rem;
-      line-height: 1.25;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.25);
+      width: 100%; height: 100%; min-height: 108px; padding: 18px 20px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #070d2d; font-size: 1.18rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-boost span.sub { font-size: 0.82rem; font-weight: 700; opacity: 0.92; }
-
-    .btn:disabled, .btn-warn:disabled, .btn-boost:disabled {
-      opacity: 0.55; cursor: not-allowed; box-shadow: none;
-    }
-
-    /* Ligne de traduction qui traverse lentement */
-    .ticker-wrap {
-      position: relative;
-      overflow: hidden;
-      border-radius: 12px;
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      background: #020617;
-      padding: 12px 0;
-      margin-top: 10px;
-    }
-    .ticker-track {
-      display: inline-flex;
-      white-space: nowrap;
-      will-change: transform;
-      animation: slowCrawl var(--crawl-speed, 38s) linear infinite;
-    }
+    .btn-boost span.sub { font-size: 0.82rem; font-weight: 700; }
+    .btn:disabled, .btn-warn:disabled, .btn-boost:disabled { opacity: 0.55; cursor: not-allowed; }
+    .ticker-wrap { position: relative; overflow: hidden; border-radius: 12px; border: 1px solid rgba(52, 211, 153, 0.45); background: #020617; padding: 12px 0; margin-top: 10px; }
+    .ticker-track { display: inline-flex; white-space: nowrap; will-change: transform; animation: slowCrawl var(--crawl-speed, 55s) linear infinite; }
     .ticker-track.paused { animation-play-state: paused; }
-    .ticker-line {
-      padding-right: 64px;
-      font-size: 1rem;
-      font-weight: 700;
-      color: #a7f3d0;
-      letter-spacing: 0.02em;
-    }
-    @keyframes slowCrawl {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
-    }
-
-    .progress-bar {
-      width: 100%; height: 10px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12); overflow: hidden; margin-top: 8px;
-    }
-    .progress-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--accent), #22d3ee);
-      transition: width 0.25s ease;
-    }
-
+    .ticker-line { padding-right: 64px; font-size: 1rem; font-weight: 700; color: #a7f3d0; }
+    @keyframes slowCrawl { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+    .progress-bar { width: 100%; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #22d3ee); transition: width 0.25s ease; }
     .kpi-val { font-size: 1.35rem; font-weight: 900; color: var(--accent); }
     .otp { font-size: 1.8rem; font-weight: 900; letter-spacing: 0.2em; color: var(--accent); }
     .status { color: #a7f3d0; font-size: 0.88rem; margin-top: 6px; }
     .err-msg { color: #fca5a5; font-size: 0.88rem; margin-top: 6px; }
-
     .copy-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     code { background: rgba(255, 255, 255, 0.09); padding: 4px 8px; border-radius: 6px; word-break: break-all; }
-
     .news-item { padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); margin-bottom: 8px; }
     .news-item a { color: var(--accent); font-weight: 700; text-decoration: none; }
-
     details.faq { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
     details.faq summary { cursor: pointer; font-weight: 700; }
-
     footer.site-footer {
       margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
-      font-size: 0.88rem; color: var(--muted-light);
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; font-size: 0.88rem; color: var(--muted-light);
     }
-    footer.site-footer a, footer.site-footer button {
-      background: none; border: none; color: var(--muted-light); cursor: pointer;
-      padding: 0; text-decoration: underline; font-size: 0.88rem;
-    }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
+    footer.site-footer a, footer.site-footer button { background: none; border: none; color: var(--muted-light); cursor: pointer; padding: 0; text-decoration: underline; font-size: 0.88rem; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 560px; background: var(--bg);
-      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
-      max-height: 88vh; overflow-y: auto;
-    }
-
-    .sticky-cta {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      background: rgba(7, 13, 45, 0.96); border-top: 1px solid var(--border);
-      padding: 10px 14px;
-    }
-    .sticky-inner { max-width: 860px; margin: 0 auto; }
+    .modal-card { width: 100%; max-width: 560px; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; max-height: 88vh; overflow-y: auto; }
+    .sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(7, 13, 45, 0.96); border-top: 1px solid var(--border); padding: 10px 14px; }
+    .sticky-inner { max-width: 880px; margin: 0 auto; }
   </style>
 </head>
 <body>
@@ -276,6 +146,21 @@
     <h1 id="hero-title">Achetez un numéro WhatsApp</h1>
     <p class="subtitle" id="hero-subtitle">Numéro temporaire · réception SMS en 15 à 20 minutes</p>
 
+    <!-- BANDEAU PUBLICITAIRE DÈS L'ACCUEIL + ACCÈS GRAND FORMAT TRADUCTION VIDÉO & DOCUMENTS -->
+    <div class="box" id="home-ad-banner" style="border-color:rgba(52,211,153,0.45);">
+      <div class="copy-row">
+        <div>
+          <strong>Espace publicitaire accueil</strong>
+          <div id="home-ad-slot" style="font-size:0.88rem; color:var(--muted-light); margin-top:4px;">
+            Sponsorisé : Traduction vidéo ≤ 5 s gratuite · 100 pts = 15 s direct · Partenariat &amp; Pub en bas de page.
+          </div>
+        </div>
+        <button type="button" class="btn-warn" style="width:auto;" id="jump-translate-btn">
+          Traduction Vidéos &amp; Documents
+        </button>
+      </div>
+    </div>
+
     <nav class="tabs" aria-label="Navigation principale">
       <button type="button" class="tab-btn active" data-tab="tab-order">1. Accueil et commande</button>
       <button type="button" class="tab-btn" data-tab="tab-orders">2. Mes commandes</button>
@@ -288,24 +173,15 @@
     <section id="tab-order" class="panel">
       <div class="tiers">
         <button type="button" class="tier active" data-tier="eco" data-country="CD" data-usd="3">
-          <div>
-            <strong>Éco</strong>
-            <div class="tier-meta">RD Congo · Bénin · Côte d'Ivoire · Cameroun · Nigeria · Inde</div>
-          </div>
+          <div><strong>Éco</strong><div class="tier-meta">RD Congo · Bénin · Côte d'Ivoire · Cameroun · Nigeria · Inde</div></div>
           <div class="tier-price">3 – 4,50 USD / USDT</div>
         </button>
         <button type="button" class="tier" data-tier="standard" data-country="RU" data-usd="5">
-          <div>
-            <strong>Standard</strong>
-            <div class="tier-meta">Russie · Chine · Brésil · Japon · Singapour · Qatar</div>
-          </div>
+          <div><strong>Standard</strong><div class="tier-meta">Russie · Chine · Brésil · Japon · Singapour · Qatar</div></div>
           <div class="tier-price">5 USD / USDT</div>
         </button>
         <button type="button" class="tier" data-tier="prioritaire" data-country="US" data-usd="10">
-          <div>
-            <strong>Prioritaire</strong>
-            <div class="tier-meta">USA · Canada · France · Belgique · Suisse · Afrique du Sud</div>
-          </div>
+          <div><strong>Prioritaire</strong><div class="tier-meta">USA · Canada · France · Belgique · Suisse · Afrique du Sud</div></div>
           <div class="tier-price">10 – 12 USD / USDT</div>
         </button>
       </div>
@@ -324,7 +200,7 @@
             </select>
           </div>
           <div>
-            <label for="order-country">Étape 2 — Pays</label>
+            <label for="order-country">Étape 2 — Pays (catalogue complet)</label>
             <select id="order-country" required></select>
           </div>
           <div>
@@ -348,14 +224,8 @@
         </div>
 
         <div class="grid-2">
-          <div>
-            <label for="order-phone">Numéro secours client</label>
-            <input id="order-phone" placeholder="+243..." required />
-          </div>
-          <div>
-            <label for="order-reference">Étape 4 — Référence / Hash paiement</label>
-            <input id="order-reference" placeholder="TXN-123456 ou Hash USDT" required />
-          </div>
+          <div><label for="order-phone">Numéro secours client</label><input id="order-phone" placeholder="+243..." required /></div>
+          <div><label for="order-reference">Étape 4 — Référence / Hash paiement</label><input id="order-reference" placeholder="TXN-123456 ou Hash USDT" required /></div>
         </div>
 
         <button type="submit" class="btn">Commander et attendre le code</button>
@@ -367,67 +237,64 @@
     <section id="tab-orders" class="panel" style="display:none;">
       <h2>Suivi de commande</h2>
       <form id="lookup-form" class="grid-2">
-        <div>
-          <label for="lookup-id">ID de commande</label>
-          <input id="lookup-id" placeholder="Ex. CMD-1024" required />
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button type="submit" class="btn">Charger le statut</button>
-        </div>
+        <div><label for="lookup-id">ID de commande</label><input id="lookup-id" placeholder="Ex. CMD-1024" required /></div>
+        <div style="display:flex; align-items:flex-end;"><button type="submit" class="btn">Charger le statut</button></div>
       </form>
-
       <div class="box">
         <div>Commande : <strong id="my-order-id">—</strong> · Statut : <strong id="my-order-status">En attente</strong></div>
         <div style="margin-top:6px;">Minuteur activation : <strong id="my-order-timer">20:00</strong></div>
         <div class="otp" id="my-order-otp" style="margin-top:8px;">------</div>
-        <p style="font-size:0.86rem; color:var(--muted-light); margin:8px 0 0;">
-          Remboursement : si aucun SMS n'arrive avant la fin du minuteur, une demande de remboursement est éligible via le support avec votre ID de commande.
-        </p>
       </div>
     </section>
 
-    <!-- 3. GAGNER -->
+    <!-- 3. GAGNER + FORMULAIRE AMBASSADEURS -->
     <section id="tab-earn" class="panel" style="display:none;">
       <h2>Parrainage &amp; Ambassadeurs</h2>
       <p class="subtitle">Un seul lien, un seul barème : <strong>1–9 = 5%</strong> · <strong>10–29 = 10%</strong> · <strong>30–99 = 15%</strong> · <strong>100+ = 25%</strong>.</p>
-
       <div class="grid-3" style="margin-bottom:12px;">
         <div class="box"><div style="font-size:0.8rem; color:var(--muted-light);">Invités</div><div class="kpi-val" id="earn-count">0</div></div>
         <div class="box"><div style="font-size:0.8rem; color:var(--muted-light);">Taux actuel</div><div class="kpi-val" id="earn-rate">5%</div></div>
         <div class="box"><div style="font-size:0.8rem; color:var(--muted-light);">Code</div><div class="kpi-val" id="earn-code">numbi</div></div>
       </div>
-
-      <div class="grid-2">
+      <div class="grid-2" style="margin-bottom:14px;">
         <input id="earn-link" readonly />
         <button type="button" class="btn" id="copy-earn-link">Copier mon lien</button>
       </div>
+
+      <div class="box">
+        <h2>Formulaire d'inscription Ambassadeur</h2>
+        <form id="ambassador-form">
+          <div class="grid-2">
+            <div><label for="amb-name">Nom complet / Pseudo</label><input id="amb-name" required /></div>
+            <div><label for="amb-country">Pays / Ville</label><input id="amb-country" placeholder="Ex. Lubumbashi, RDC" required /></div>
+          </div>
+          <div class="grid-2">
+            <div><label for="amb-channel">Lien principal (TikTok / YouTube / WhatsApp)</label><input id="amb-channel" required /></div>
+            <div><label for="amb-wallet">Wallet USDT (TRC20/BEP20) pour commissions</label><input id="amb-wallet" required /></div>
+          </div>
+          <button type="submit" class="btn">Devenir ambassadeur</button>
+          <div id="amb-status" class="status"></div>
+        </form>
+      </div>
     </section>
 
-    <!-- 4. OUTILS ET ACTUALITÉS -->
+    <!-- 4. OUTILS, TRADUCTION VIDÉOS & DOCUMENTS, ACTUALITÉS -->
     <section id="tab-tools" class="panel" style="display:none;">
       <h2>Convertisseur USDT ↔ CDF</h2>
       <div class="grid-2">
-        <div>
-          <label for="conv-usd">Montant USD / USDT</label>
-          <input id="conv-usd" type="number" min="0" step="0.5" value="10" />
-        </div>
-        <div>
-          <label for="conv-cdf">Équivalent CDF (RDC)</label>
-          <input id="conv-cdf" type="number" min="0" step="100" />
-        </div>
+        <div><label for="conv-usd">Montant USD / USDT</label><input id="conv-usd" type="number" min="0" step="0.5" value="10" /></div>
+        <div><label for="conv-cdf">Équivalent CDF (RDC)</label><input id="conv-cdf" type="number" min="0" step="100" /></div>
       </div>
 
-      <!-- TRADUCTION VIDÉO ACTIVE (30+ LANGUES · 2H+ · CAPACITÉS MULTIPLES · LIGNE LENTE · 5S/100PTS) -->
       <div class="box" id="video-translate-box" style="margin-top:14px;">
         <div class="copy-row" style="margin-bottom:8px;">
-          <h2 style="margin:0;">Traduction vidéo multilingue (2h+ · Multi-capacités)</h2>
+          <h2 style="margin:0;">Traduction Vidéos &amp; Documents (30+ langues · 2h+)</h2>
           <span class="badge" id="vt-lang-badge">30+ langues · ≤ 5 s gratuit</span>
         </div>
         <p style="font-size:0.88rem; color:var(--muted-light); margin:0 0 12px;">
-          <strong>≤ 5 s :</strong> gratuit en direct · <strong>100 points :</strong> 15 s gratuites en direct sans paiement (1 vidéo pub = 1 pt) · Au-delà : tarif en <strong>USD / USDT</strong> (repère CDF).
+          <strong>≤ 5 s :</strong> gratuit en direct · <strong>100 points :</strong> 15 s gratuites sans paiement (1 vidéo pub = 1 pt) · Au-delà : <strong>USD / USDT</strong> (repère CDF).
         </p>
 
-        <!-- ESPACE PUBLICITAIRE + GRAND BOUTON BOOSTER CÔTE À CÔTE -->
         <div class="ad-boost-layout" id="ad-boost-box" style="margin-bottom:12px;">
           <div class="box" style="margin:0; border-color:rgba(245,158,11,0.45);">
             <div class="copy-row">
@@ -435,29 +302,24 @@
               <span class="badge" id="vt-unlock-badge">0 / 100 pts</span>
             </div>
             <div style="font-size:0.95rem; margin-top:8px;">
-              Points : <strong id="vt-points" style="color:var(--accent); font-size:1.15rem;">0</strong> / 100
-              · Vidéos vues : <strong id="vt-ads-watched">0</strong>
+              Points : <strong id="vt-points" style="color:var(--accent); font-size:1.15rem;">0</strong> / 100 · Vidéos vues : <strong id="vt-ads-watched">0</strong>
             </div>
             <div id="boost-ad-player" style="display:none; margin-top:10px;">
               <video id="boost-ad-video" controls muted playsinline style="width:100%; max-height:170px; border-radius:10px; background:#020617;"></video>
               <div id="boost-ad-status" class="status">Lecture sponsorisée en cours...</div>
             </div>
           </div>
-
           <button type="button" class="btn-boost" id="boost-ad-btn">
             <span>BOOSTER</span>
             <span class="sub">+1 point / vidéo pub (affichage direct)</span>
           </button>
         </div>
 
-        <div class="copy-row" style="margin-bottom:12px;">
-          <button type="button" class="btn-ghost" id="redeem-15s-btn" disabled>
-            100 points requis pour 15 s gratuites en direct
-          </button>
-        </div>
+        <button type="button" class="btn-ghost" id="redeem-15s-btn" style="margin-bottom:12px;" disabled>
+          100 points requis pour 15 s gratuites en direct
+        </button>
 
-        <!-- PROFILS DE CAPACITÉ VIDÉO -->
-        <label>Profils de capacité disponibles (adaptation automatique de l'envoi)</label>
+        <label>Profils de capacité disponibles</label>
         <div class="grid-4" style="margin-bottom:10px;">
           <button type="button" class="cap-chip active" data-cap="light">Léger · ≤ 250 Mo</button>
           <button type="button" class="cap-chip" data-cap="standard">Standard · ≤ 1 Go</button>
@@ -466,23 +328,15 @@
         </div>
 
         <form id="vt-form">
-          <label for="vt-file">Télécharger / choisir une vidéo (MP4, MKV, MOV, WEBM)</label>
-          <input id="vt-file" name="video" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/*" required />
+          <label for="vt-file">Télécharger une vidéo ou un document (MP4, MKV, MOV, PDF, DOCX, TXT)</label>
+          <input id="vt-file" name="file" type="file" accept="video/*,.pdf,.doc,.docx,.txt,.srt" required />
           <div id="vt-file-meta" style="font-size:0.84rem; color:var(--muted-light); margin:-4px 0 10px;">
-            Aucune vidéo sélectionnée · Capacité active : <strong id="vt-cap-label">Léger (≤ 250 Mo)</strong>
+            Aucun fichier · Capacité active : <strong id="vt-cap-label">Léger (≤ 250 Mo)</strong>
           </div>
 
           <div class="grid-2">
-            <div>
-              <label for="vt-source-lang">Langue source</label>
-              <select id="vt-source-lang" name="sourceLang">
-                <option value="auto" selected>Détection automatique</option>
-              </select>
-            </div>
-            <div>
-              <label for="vt-target-lang">Langue cible (traduction)</label>
-              <select id="vt-target-lang" name="targetLang"></select>
-            </div>
+            <div><label for="vt-source-lang">Langue source</label><select id="vt-source-lang" name="sourceLang"><option value="auto" selected>Détection automatique</option></select></div>
+            <div><label for="vt-target-lang">Langue cible (traduction)</label><select id="vt-target-lang" name="targetLang"></select></div>
           </div>
 
           <div class="grid-2">
@@ -490,31 +344,17 @@
               <label for="vt-output-mode">Mode de sortie</label>
               <select id="vt-output-mode" name="outputMode">
                 <option value="srt" selected>Sous-titres SRT + Ligne lente</option>
-                <option value="vtt">Sous-titres WebVTT (.vtt)</option>
+                <option value="document">Document traduit (TXT/MD)</option>
                 <option value="dubbing">Doublage vocal (option payante)</option>
               </select>
             </div>
             <div>
-              <label for="vt-crawl-speed">Vitesse de la ligne de traduction</label>
+              <label for="vt-crawl-speed">Vitesse ligne de traduction</label>
               <select id="vt-crawl-speed">
-                <option value="55s" selected>Très lent (lecture facile)</option>
-                <option value="38s">Lent (standard)</option>
+                <option value="55s" selected>Très lent</option>
+                <option value="38s">Lent</option>
                 <option value="24s">Modéré</option>
               </select>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div>
-              <label for="vt-auth-mode">Autorisation paiement</label>
-              <select id="vt-auth-mode" name="authMode">
-                <option value="auto" selected>Automatique (≤ 5 s / 100 pts 15 s / token)</option>
-                <option value="order_id">Référence commande / Order ID</option>
-              </select>
-            </div>
-            <div>
-              <label for="vt-order-id">Référence commande / Order ID (si &gt; quota)</label>
-              <input id="vt-order-id" name="orderId" placeholder="Ex. CMD-2026-001 ou Hash USDT" />
             </div>
           </div>
 
@@ -529,7 +369,6 @@
           </div>
         </form>
 
-        <!-- LIGNE DE TRADUCTION QUI DÉFILE LENTEMENT -->
         <div class="box" style="margin-top:12px;">
           <div class="copy-row">
             <strong>Ligne de traduction continue</strong>
@@ -540,8 +379,8 @@
           </div>
           <div class="ticker-wrap" aria-live="polite">
             <div class="ticker-track" id="vt-ticker-track">
-              <span class="ticker-line" id="vt-ticker-a">En attente de traduction... Téléchargez une vidéo pour voir la ligne défiler lentement.</span>
-              <span class="ticker-line" id="vt-ticker-b">En attente de traduction... Téléchargez une vidéo pour voir la ligne défiler lentement.</span>
+              <span class="ticker-line" id="vt-ticker-a">En attente de traduction...</span>
+              <span class="ticker-line" id="vt-ticker-b">En attente de traduction...</span>
             </div>
           </div>
         </div>
@@ -562,27 +401,13 @@
     <!-- 5. AIDE -->
     <section id="tab-help" class="panel" style="display:none;">
       <h2>Questions fréquentes</h2>
-      <details class="faq">
-        <summary>Combien de temps prend la réception du SMS ?</summary>
-        <p style="color:var(--muted-light); margin:8px 0 0;">En général 15 à 20 minutes selon le pays et la file d'attente.</p>
-      </details>
-      <details class="faq">
-        <summary>Que faire si le code n'arrive pas ?</summary>
-        <p style="color:var(--muted-light); margin:8px 0 0;">Vérifiez votre commande dans « Mes commandes », puis contactez l'équipe avec votre ID.</p>
-      </details>
-
+      <details class="faq"><summary>Combien de temps prend la réception du SMS ?</summary><p style="color:var(--muted-light); margin:8px 0 0;">En général 15 à 20 minutes.</p></details>
       <h2 style="margin-top:16px;">Support direct</h2>
       <div class="box" id="support-messages"></div>
-      <form id="support-form">
-        <input id="support-text" placeholder="Votre message..." required />
-        <button type="submit" class="btn">Envoyer</button>
-      </form>
-      <a id="whatsapp-support-link" class="btn-ghost" style="margin-top:10px;" target="_blank" rel="noopener">
-        Discuter sur WhatsApp
-      </a>
+      <form id="support-form"><input id="support-text" placeholder="Votre message..." required /><button type="submit" class="btn">Envoyer</button></form>
+      <a id="whatsapp-support-link" class="btn-ghost" style="margin-top:10px;" target="_blank" rel="noopener">Discuter sur WhatsApp</a>
     </section>
 
-    <!-- PIED DE PAGE -->
     <footer class="site-footer">
       <div style="display:flex; gap:14px; flex-wrap:wrap;">
         <button type="button" data-modal="partner-modal">Devenir partenaire</button>
@@ -594,164 +419,71 @@
     </footer>
   </div>
 
-  <!-- MODALES FOOTER -->
-  <div id="partner-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <h2>Devenir partenaire (50 – 100 USD / USDT / mois)</h2>
-      <div class="box">
-        <div>Envoyez le règlement sur notre adresse USDT : <code class="merchant-usdt-text"></code></div>
-        <div style="font-size:0.84rem; color:var(--muted-light); margin-top:4px;" class="merchant-momo-text"></div>
-      </div>
-      <form id="partner-form">
-        <label for="p-name">Organisation</label><input id="p-name" required />
-        <label for="p-ref">Référence de paiement</label><input id="p-ref" required />
-        <button type="submit" class="btn">Envoyer la demande</button>
-      </form>
-      <div id="p-status" class="status"></div>
-      <button type="button" class="btn-ghost" style="margin-top:8px;" data-close-modal>Fermer</button>
-    </div>
-  </div>
-
-  <div id="ads-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <h2>Annoncer chez nous (50 – 100 USD / USDT / mois)</h2>
-      <div class="box">
-        <div>Envoyez le règlement sur notre adresse USDT : <code class="merchant-usdt-text"></code></div>
-        <div style="font-size:0.84rem; color:var(--muted-light); margin-top:4px;" class="merchant-momo-text"></div>
-      </div>
-      <form id="ads-form">
-        <label for="a-brand">Marque / Lien</label><input id="a-brand" required />
-        <label for="a-ref">Référence de paiement</label><input id="a-ref" required />
-        <button type="submit" class="btn">Réserver l'emplacement</button>
-      </form>
-      <div id="a-status" class="status"></div>
-      <button type="button" class="btn-ghost" style="margin-top:8px;" data-close-modal>Fermer</button>
-    </div>
-  </div>
-
-  <div id="terms-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <h2>Conditions d'utilisation</h2>
-      <p style="color:var(--muted-light);">Service de réception SMS temporaire et traduction vidéo. Les demandes de remboursement sont étudiées sur preuve d'échec.</p>
-      <button type="button" class="btn-ghost" data-close-modal>Fermer</button>
-    </div>
-  </div>
-
-  <div id="privacy-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <h2>Confidentialité</h2>
-      <p style="color:var(--muted-light);">Les références de commande et messages de support servent uniquement au traitement et à l'audit.</p>
-      <button type="button" class="btn-ghost" data-close-modal>Fermer</button>
-    </div>
-  </div>
-
-  <!-- ESPACE ADMIN (AUTHENTIFICATION SERVEUR /api/admin/login) -->
+  <!-- MODALES -->
+  <div id="partner-modal" class="modal-backdrop"><div class="modal-card"><h2>Devenir partenaire (50 – 100 USD / USDT / mois)</h2><div class="box">Adresse USDT : <code class="merchant-usdt-text"></code></div><button type="button" class="btn-ghost" data-close-modal>Fermer</button></div></div>
+  <div id="ads-modal" class="modal-backdrop"><div class="modal-card"><h2>Annoncer chez nous (50 – 100 USD / USDT / mois)</h2><div class="box">Adresse USDT : <code class="merchant-usdt-text"></code></div><button type="button" class="btn-ghost" data-close-modal>Fermer</button></div></div>
+  <div id="terms-modal" class="modal-backdrop"><div class="modal-card"><h2>Conditions</h2><p style="color:var(--muted-light);">Numéros temporaires et traduction vidéo/documents.</p><button type="button" class="btn-ghost" data-close-modal>Fermer</button></div></div>
+  <div id="privacy-modal" class="modal-backdrop"><div class="modal-card"><h2>Confidentialité</h2><p style="color:var(--muted-light);">Données utilisées uniquement pour le traitement.</p><button type="button" class="btn-ghost" data-close-modal>Fermer</button></div></div>
   <div id="admin-modal" class="modal-backdrop">
     <div class="modal-card">
       <h2>Espace admin</h2>
-      <form id="admin-login-form">
-        <label for="admin-pass">Mot de passe administrateur</label>
-        <input id="admin-pass" type="password" required />
-        <button type="submit" class="btn">Connexion sécurisée</button>
-      </form>
+      <form id="admin-login-form"><label for="admin-pass">Mot de passe</label><input id="admin-pass" type="password" required /><button type="submit" class="btn">Connexion</button></form>
       <div id="admin-msg" class="err-msg"></div>
-      <div id="admin-console" style="display:none; margin-top:12px;">
-        <div class="box">
-          <strong>Validation paiement (idempotent)</strong>
-          <input id="adm-order-id" placeholder="orderId" style="margin-top:8px;" />
-          <button type="button" class="btn" id="adm-verify-btn">Valider le paiement</button>
-        </div>
-        <div class="box">
-          <strong>Codes publicitaires</strong>
-          <textarea id="adm-ad-codes" rows="3" placeholder="URL bannière / script"></textarea>
-          <button type="button" class="btn-ghost" id="adm-save-ads">Enregistrer</button>
-        </div>
-        <a class="btn-ghost" href="/admin.html">Ouvrir la console complète (/admin.html)</a>
-      </div>
       <button type="button" class="btn-ghost" style="margin-top:8px;" data-close-modal>Fermer</button>
     </div>
   </div>
 
-  <div class="sticky-cta">
-    <div class="sticky-inner">
-      <button type="button" class="btn" id="sticky-order-btn">Commander un numéro · À partir de 3 USD / USDT</button>
-    </div>
-  </div>
+  <div class="sticky-cta"><div class="sticky-inner"><button type="button" class="btn" id="sticky-order-btn">Commander un numéro · À partir de 3 USD / USDT</button></div></div>
 
   <script>
     "use strict";
-
-    // Coordonnées de réception de la plateforme (remplacer par vos vraies coordonnées)
-    const MERCHANT_PAYMENT = {
-      usdtTrc20: "TYourMerchantUsdtAddressHere123456",
-      momoLabel: "Airtel Money / M-Pesa RDC : +243 000 000 000"
-    };
+    const MERCHANT_PAYMENT = { usdtTrc20: "REMPLACER_PAR_VOTRE_ADRESSE_USDT", momoLabel: "Airtel Money / M-Pesa RDC : +243 000 000 000" };
     const SUPPORT_WHATSAPP_PHONE = "243000000000";
     const REF_CODE = "numbi";
-    const BOOST_AD_VIDEO_URL = ""; // Optionnel : URL MP4 sponsorisée
+    const BOOST_AD_VIDEO_URL = ""; // Renseigner une URL MP4 sponsorisée en production
 
-    const CAPACITY_PROFILES = {
-      light:    { label: "Léger (≤ 250 Mo)",      maxBytes: 250 * 1024 * 1024 },
-      standard: { label: "Standard (≤ 1 Go)",     maxBytes: 1024 * 1024 * 1024 },
-      heavy:    { label: "Lourd (≤ 2,5 Go)",      maxBytes: 2.5 * 1024 * 1024 * 1024 },
-      ultra:    { label: "Ultra (4 Go+ · 2h+)",   maxBytes: 8 * 1024 * 1024 * 1024 }
-    };
-
-    const VIDEO_LANGUAGES = [
-      ["fr", "Français"], ["en", "Anglais (English)"], ["ln", "Lingala"], ["sw", "Swahili"],
-      ["lua", "Tshiluba"], ["kg", "Kikongo"], ["es", "Espagnol (Español)"], ["pt", "Portugais (Português)"],
-      ["ar", "Arabe (العربية)"], ["zh", "Chinois mandarin (中文)"], ["ja", "Japonais (日本語)"],
-      ["ko", "Coréen (한국어)"], ["de", "Allemand (Deutsch)"], ["it", "Italien (Italiano)"],
-      ["ru", "Russe (Русский)"], ["hi", "Hindi (हिन्दी)"], ["tr", "Turc (Türkçe)"],
-      ["nl", "Néerlandais (Nederlands)"], ["pl", "Polonais (Polski)"], ["vi", "Vietnamien (Tiếng Việt)"],
-      ["th", "Thaï (ไทย)"], ["id", "Indonésien (Bahasa Indonesia)"], ["ha", "Haoussa"],
-      ["yo", "Yoruba"], ["am", "Amharique"], ["uk", "Ukrainien"], ["fa", "Persan (فارسی)"],
-      ["ur", "Ourdou (اردو)"], ["bn", "Bengali (বাংলা)"], ["ta", "Tamoul (தமிழ்)"],
-      ["zu", "Zoulou (isiZulu)"], ["rw", "Kinyarwanda"]
+    const ALL_COUNTRIES = [
+      ["CD", "RD Congo"], ["BJ", "Bénin"], ["CI", "Côte d'Ivoire"], ["CM", "Cameroun"], ["NG", "Nigeria"], ["IN", "Inde"],
+      ["RU", "Russie"], ["CN", "Chine"], ["BR", "Brésil"], ["JP", "Japon"], ["SG", "Singapour"], ["QA", "Qatar"],
+      ["US", "USA"], ["CA", "Canada"], ["FR", "France"], ["BE", "Belgique"], ["CH", "Suisse"], ["ZA", "Afrique du Sud"],
+      ["SN", "Sénégal"], ["ML", "Mali"], ["BF", "Burkina Faso"], ["TG", "Togo"], ["GA", "Gabon"], ["CG", "Congo-Brazzaville"],
+      ["KE", "Kenya"], ["TZ", "Tanzanie"], ["UG", "Ouganda"], ["RW", "Rwanda"], ["MA", "Maroc"], ["TN", "Tunisie"],
+      ["AE", "Émirats arabes unis"], ["GB", "Royaume-Uni"], ["DE", "Allemagne"], ["ES", "Espagne"], ["IT", "Italie"]
     ];
 
-    const COUNTRIES = {
-      eco: [["CD", "RD Congo"], ["BJ", "Bénin"], ["CI", "Côte d'Ivoire"], ["CM", "Cameroun"], ["NG", "Nigeria"], ["IN", "Inde"]],
-      standard: [["RU", "Russie"], ["CN", "Chine"], ["BR", "Brésil"], ["JP", "Japon"], ["SG", "Singapour"], ["QA", "Qatar"]],
-      prioritaire: [["US", "USA"], ["CA", "Canada"], ["FR", "France"], ["BE", "Belgique"], ["CH", "Suisse"], ["ZA", "Afrique du Sud"]]
+    const TIER_DEFAULTS = { eco: "CD", standard: "RU", prioritaire: "US" };
+
+    const VIDEO_LANGUAGES = [
+      ["fr", "Français"], ["en", "Anglais"], ["ln", "Lingala"], ["sw", "Swahili"], ["lua", "Tshiluba"], ["kg", "Kikongo"],
+      ["es", "Espagnol"], ["pt", "Portugais"], ["ar", "Arabe"], ["zh", "Chinois"], ["ja", "Japonais"], ["ko", "Coréen"],
+      ["de", "Allemand"], ["it", "Italien"], ["ru", "Russe"], ["hi", "Hindi"], ["tr", "Turc"], ["nl", "Néerlandais"],
+      ["pl", "Polonais"], ["vi", "Vietnamien"], ["th", "Thaï"], ["id", "Indonésien"], ["ha", "Haoussa"], ["yo", "Yoruba"],
+      ["am", "Amharique"], ["uk", "Ukrainien"], ["fa", "Persan"], ["ur", "Ourdou"], ["bn", "Bengali"], ["ta", "Tamoul"],
+      ["zu", "Zoulou"], ["rw", "Kinyarwanda"]
+    ];
+
+    const CAPACITY_PROFILES = {
+      light: { label: "Léger (≤ 250 Mo)", maxBytes: 250 * 1024 * 1024 },
+      standard: { label: "Standard (≤ 1 Go)", maxBytes: 1024 * 1024 * 1024 },
+      heavy: { label: "Lourd (≤ 2,5 Go)", maxBytes: 2.5 * 1024 * 1024 * 1024 },
+      ultra: { label: "Ultra (4 Go+ · 2h+)", maxBytes: 8 * 1024 * 1024 * 1024 }
     };
 
     let cdfRate = 2500;
     let selectedTier = "eco";
+    let selectedCap = "light";
 
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
+    const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const idemKey = (p) => `${p}-${crypto.randomUUID ? crypto.randomUUID() : Date.now()}`;
+    const fmtBytes = (b) => !b ? "0 o" : `${(b / Math.pow(1024, Math.min(3, Math.floor(Math.log(b) / Math.log(1024))))).toFixed(2)} ${["o", "Ko", "Mo", "Go"][Math.min(3, Math.floor(Math.log(b) / Math.log(1024)))]}`;
 
-    function filterNewsItems(items) {
-      if (!Array.isArray(items)) return [];
-      return items.filter((item) => {
-        const hay = `${item?.title || ""} ${item?.slug || ""} ${item?.url || item?.link || ""}`.toLowerCase();
-        return !hay.includes("validation-key") && !hay.endsWith(".txt");
-      });
-    }
-
-    function createIdempotencyKey(prefix = "req") {
-      return `${prefix}-${crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`}`;
-    }
-
-    function formatBytes(bytes) {
-      if (!bytes) return "0 o";
-      const units = ["o", "Ko", "Mo", "Go"];
-      const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
-    }
-
-    function populateMerchantDetails() {
+    function populateMerchant() {
       document.getElementById("merchant-usdt-order").textContent = MERCHANT_PAYMENT.usdtTrc20;
       document.getElementById("merchant-momo-order").textContent = MERCHANT_PAYMENT.momoLabel;
       document.querySelectorAll(".merchant-usdt-text").forEach((el) => { el.textContent = MERCHANT_PAYMENT.usdtTrc20; });
-      document.querySelectorAll(".merchant-momo-text").forEach((el) => { el.textContent = MERCHANT_PAYMENT.momoLabel; });
-      document.getElementById("whatsapp-support-link").href =
-        `https://wa.me/${SUPPORT_WHATSAPP_PHONE}?text=${encodeURIComponent("Bonjour équipe SMS Direct")}`;
+      document.getElementById("whatsapp-support-link").href = `https://wa.me/${SUPPORT_WHATSAPP_PHONE}`;
     }
 
-    // Navigation 5 onglets
     const tabButtons = document.querySelectorAll(".tab-btn");
     const panels = document.querySelectorAll(".panel");
     function showTab(id) {
@@ -760,550 +492,207 @@
       if (id === "tab-tools") loadNews();
     }
     tabButtons.forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+    document.getElementById("jump-translate-btn").addEventListener("click", () => {
+      showTab("tab-tools");
+      document.getElementById("video-translate-box").scrollIntoView({ behavior: "smooth" });
+    });
 
-    // Paliers & pays
     const countrySel = document.getElementById("order-country");
-    function setTier(tier, code) {
-      selectedTier = tier;
-      document.querySelectorAll(".tier").forEach((el) => el.classList.toggle("active", el.dataset.tier === tier));
-      const list = COUNTRIES[tier] || COUNTRIES.eco;
-      countrySel.innerHTML = list.map(([c, n]) => `<option value="${c}">${n} (${c})</option>`).join("");
-      if (code && list.some(([c]) => c === code)) countrySel.value = code;
-    }
-    document.querySelectorAll(".tier").forEach((el) => el.addEventListener("click", () => setTier(el.dataset.tier, el.dataset.country)));
-    document.getElementById("sticky-order-btn").addEventListener("click", () => {
-      showTab("tab-order");
-      document.getElementById("order-form").scrollIntoView({ behavior: "smooth" });
-    });
+    countrySel.innerHTML = ALL_COUNTRIES.map(([c, n]) => `<option value="${c}">${n} (${c})</option>`).join("");
+    document.querySelectorAll(".tier").forEach((el) => el.addEventListener("click", () => {
+      selectedTier = el.dataset.tier;
+      document.querySelectorAll(".tier").forEach((t) => t.classList.toggle("active", t === el));
+      if (TIER_DEFAULTS[selectedTier]) countrySel.value = TIER_DEFAULTS[selectedTier];
+    }));
 
-    // Commande idempotente
-    document.getElementById("order-form").addEventListener("submit", async (e) => {
+    document.getElementById("sticky-order-btn").addEventListener("click", () => { showTab("tab-order"); });
+
+    // Ambassadeur
+    document.getElementById("ambassador-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const errEl = document.getElementById("order-error");
-      errEl.textContent = "";
-      const ref = document.getElementById("order-reference").value.trim();
-      const idemKey = createIdempotencyKey(`order-${ref}`);
-
-      try {
-        const res = await fetch("/api/orders/whatsapp-auto", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Idempotency-Key": idemKey },
-          body: JSON.stringify({
-            tier: selectedTier,
-            service: document.getElementById("order-service").value,
-            country: countrySel.value,
-            payment_method: document.getElementById("order-payment").value,
-            phone: document.getElementById("order-phone").value.trim(),
-            reference: ref
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.order) {
-          errEl.textContent = data.error || "Commande refusée.";
-          return;
-        }
-        document.getElementById("my-order-id").textContent = data.order.id;
-        document.getElementById("my-order-status").textContent = data.order.status || "waiting_sms";
-        document.getElementById("my-order-otp").textContent = data.order.otp_code || "------";
-        showTab("tab-orders");
-      } catch {
-        errEl.textContent = "Erreur réseau.";
-      }
+      const list = JSON.parse(localStorage.getItem("smsdirect_ambassadors") || "[]");
+      list.push({
+        name: document.getElementById("amb-name").value.trim(),
+        country: document.getElementById("amb-country").value.trim(),
+        channel: document.getElementById("amb-channel").value.trim(),
+        wallet: document.getElementById("amb-wallet").value.trim()
+      });
+      localStorage.setItem("smsdirect_ambassadors", JSON.stringify(list));
+      document.getElementById("amb-status").textContent = "Candidature ambassadeur enregistrée.";
+      e.target.reset();
     });
 
-    // Mes commandes
-    document.getElementById("lookup-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const id = document.getElementById("lookup-id").value.trim();
-      const res = await fetch(`/api/orders/${encodeURIComponent(id)}/otp`);
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.order) {
-        document.getElementById("my-order-id").textContent = data.order.id;
-        document.getElementById("my-order-status").textContent = data.order.status || "";
-        document.getElementById("my-order-otp").textContent = data.order.otp_code || "------";
-      }
-    });
-
-    // Gagner (parrainage unique)
-    function initEarn() {
-      const count = Number(localStorage.getItem("smsdirect_ref_count") || "0");
-      const rate = count >= 100 ? "25%" : count >= 30 ? "15%" : count >= 10 ? "10%" : "5%";
-      document.getElementById("earn-count").textContent = String(count);
-      document.getElementById("earn-rate").textContent = rate;
-      document.getElementById("earn-code").textContent = REF_CODE;
-      document.getElementById("earn-link").value = `${location.origin}/?ref=${REF_CODE}`;
-    }
-    document.getElementById("copy-earn-link").addEventListener("click", () => {
-      navigator.clipboard?.writeText(document.getElementById("earn-link").value).catch(() => {});
-    });
-
-    // Convertisseur USD/USDT <-> CDF
+    // Convertisseur
     const usdInput = document.getElementById("conv-usd");
     const cdfInput = document.getElementById("conv-cdf");
-    function syncConverter(fromUsd) {
+    const syncConv = (fromUsd) => {
       if (fromUsd) cdfInput.value = String(Math.round(Number(usdInput.value || 0) * cdfRate));
       else usdInput.value = (Number(cdfInput.value || 0) / cdfRate).toFixed(2);
-    }
-    usdInput.addEventListener("input", () => syncConverter(true));
-    cdfInput.addEventListener("input", () => syncConverter(false));
+    };
+    usdInput.addEventListener("input", () => syncConv(true));
+    cdfInput.addEventListener("input", () => syncConv(false));
 
-    // Traduction vidéo (30+ langues · 2h+ · multi-capacités · ligne lente · <= 5s gratuit · 100 pts = 15s direct)
+    // Traduction vidéo & documents
     (() => {
-      const FREE_LIMIT = 5;
-      const FREE_BONUS_15S = 15;
-      const POINTS_FOR_15S = 100;
-      const PTS_KEY = "smsdirect_vt_points";
-      const ADS_KEY = "smsdirect_vt_ads_watched";
-
       const srcSel = document.getElementById("vt-source-lang");
       const tgtSel = document.getElementById("vt-target-lang");
-      const badgeEl = document.getElementById("vt-lang-badge");
-      const unlockBadge = document.getElementById("vt-unlock-badge");
-      const capChips = document.querySelectorAll(".cap-chip");
-      const capLabelEl = document.getElementById("vt-cap-label");
       const fileInp = document.getElementById("vt-file");
-      const fileMetaEl = document.getElementById("vt-file-meta");
       const durEl = document.getElementById("vt-duration");
       const sizeEl = document.getElementById("vt-size");
       const priceEl = document.getElementById("vt-price");
-      const progressFill = document.getElementById("vt-progress-fill");
       const ptsEl = document.getElementById("vt-points");
       const adsEl = document.getElementById("vt-ads-watched");
+      const unlockBadge = document.getElementById("vt-unlock-badge");
       const boostBtn = document.getElementById("boost-ad-btn");
       const redeemBtn = document.getElementById("redeem-15s-btn");
       const playerBox = document.getElementById("boost-ad-player");
       const playerVid = document.getElementById("boost-ad-video");
       const playerStatus = document.getElementById("boost-ad-status");
-      const payBtn = document.getElementById("vt-pay-btn");
       const statusEl = document.getElementById("vt-status");
-      const resultEl = document.getElementById("vt-result");
-      const form = document.getElementById("vt-form");
-      const submitBtn = document.getElementById("vt-submit");
-      const speedSel = document.getElementById("vt-crawl-speed");
+      const progressFill = document.getElementById("vt-progress-fill");
       const tickerTrack = document.getElementById("vt-ticker-track");
       const tickerA = document.getElementById("vt-ticker-a");
       const tickerB = document.getElementById("vt-ticker-b");
-      const toggleCrawlBtn = document.getElementById("vt-toggle-crawl");
-      const downloadBtn = document.getElementById("vt-download-btn");
-
-      let selectedCap = "light";
-      let externalPayUrl = "";
       let detectedDuration = 0;
       let credit15sActive = false;
-      let adRewardedThisSession = false;
-      let lastDownloadContent = "";
-      let lastDownloadName = "traduction.srt";
 
-      VIDEO_LANGUAGES.forEach(([code, label]) => {
-        srcSel.add(new Option(label, code));
-        tgtSel.add(new Option(label, code));
-      });
+      VIDEO_LANGUAGES.forEach(([c, l]) => { srcSel.add(new Option(l, c)); tgtSel.add(new Option(l, c)); });
       tgtSel.value = "en";
-      badgeEl.textContent = `${VIDEO_LANGUAGES.length} langues · ≤ 5 s gratuit`;
+      document.getElementById("vt-lang-badge").textContent = `${VIDEO_LANGUAGES.length} langues · ≤ 5 s gratuit`;
 
-      function setTickerText(text) {
-        const clean = String(text || "").replace(/\s+/g, " ").trim();
+      const getPts = () => Number(localStorage.getItem("smsdirect_vt_points") || "0");
+      const setPts = (n) => localStorage.setItem("smsdirect_vt_points", String(Math.max(0, n)));
+      const getAds = () => Number(localStorage.getItem("smsdirect_vt_ads") || "0");
+      const setAds = (n) => localStorage.setItem("smsdirect_vt_ads", String(Math.max(0, n)));
+
+      function renderPts() {
+        const p = getPts();
+        ptsEl.textContent = String(p);
+        adsEl.textContent = String(getAds());
+        unlockBadge.textContent = credit15sActive ? "15 s direct activées" : `${p} / 100 pts`;
+        redeemBtn.disabled = credit15sActive || p < 100;
+        redeemBtn.textContent = credit15sActive ? "Crédit 15 s activé" : p >= 100 ? "Débloquer 15 s direct (100 pts)" : `100 points requis (${p} / 100)`;
+      }
+
+      function setTicker(txt) {
+        const clean = String(txt || "").replace(/\s+/g, " ").trim();
         tickerA.textContent = clean;
         tickerB.textContent = clean;
       }
 
-      speedSel.addEventListener("change", () => {
-        tickerTrack.style.setProperty("--crawl-speed", speedSel.value);
+      document.querySelectorAll(".cap-chip").forEach((chip) => chip.addEventListener("click", () => {
+        selectedCap = chip.dataset.cap;
+        document.querySelectorAll(".cap-chip").forEach((c) => c.classList.toggle("active", c === chip));
+        document.getElementById("vt-cap-label").textContent = CAPACITY_PROFILES[selectedCap].label;
+      }));
+
+      document.getElementById("vt-crawl-speed").addEventListener("change", (e) => {
+        tickerTrack.style.setProperty("--crawl-speed", e.target.value);
       });
-      tickerTrack.style.setProperty("--crawl-speed", speedSel.value);
-
-      toggleCrawlBtn.addEventListener("click", () => {
-        tickerTrack.classList.toggle("paused");
-      });
-
-      downloadBtn.addEventListener("click", () => {
-        if (!lastDownloadContent) return;
-        const blob = new Blob([lastDownloadContent], { type: "text/plain;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = lastDownloadName;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      });
-
-      capChips.forEach((chip) => {
-        chip.addEventListener("click", () => {
-          selectedCap = chip.dataset.cap;
-          capChips.forEach((c) => c.classList.toggle("active", c === chip));
-          const prof = CAPACITY_PROFILES[selectedCap] || CAPACITY_PROFILES.light;
-          capLabelEl.textContent = prof.label;
-        });
-      });
-
-      function getPoints() { return Number(localStorage.getItem(PTS_KEY) || "0"); }
-      function setPoints(n) { localStorage.setItem(PTS_KEY, String(Math.max(0, n))); }
-      function getAdsWatched() { return Number(localStorage.getItem(ADS_KEY) || "0"); }
-      function setAdsWatched(n) { localStorage.setItem(ADS_KEY, String(Math.max(0, n))); }
-
-      function renderPointsUI() {
-        const pts = getPoints();
-        ptsEl.textContent = String(pts);
-        adsEl.textContent = String(getAdsWatched());
-        if (credit15sActive) {
-          unlockBadge.textContent = "15 s direct activées";
-          redeemBtn.disabled = true;
-          redeemBtn.textContent = "Crédit 15 s gratuites activé (100 points consommés)";
-        } else if (pts >= POINTS_FOR_15S) {
-          unlockBadge.textContent = "15 s direct prêtes !";
-          redeemBtn.disabled = false;
-          redeemBtn.textContent = "Débloquer 15 s gratuites en direct (100 points)";
-        } else {
-          unlockBadge.textContent = `${pts} / 100 pts`;
-          redeemBtn.disabled = true;
-          redeemBtn.textContent = `100 points requis pour 15 s gratuites (${pts} / 100)`;
-        }
-      }
-
-      function estimateQuote(seconds) {
-        if (!seconds || seconds <= FREE_LIMIT) {
-          return { free: true, label: "Gratuit en direct (≤ 5 s · 0 USD / 0 USDT)" };
-        }
-        if (credit15sActive && seconds <= FREE_BONUS_15S) {
-          return { free: true, label: "Gratuit en direct (100 points · 15 s)" };
-        }
-        let usd = 40;
-        if (seconds <= 300) usd = 3;
-        else if (seconds <= 1800) usd = 12;
-        else if (seconds <= 3600) usd = 22;
-        else if (seconds <= 7200) usd = 40;
-        else usd = 40 + Math.ceil((seconds - 7200) / 3600) * 20;
-        return {
-          free: false,
-          label: `${usd} USD / ${usd} USDT (≈ ${(usd * cdfRate).toLocaleString("fr-FR")} CDF)`
-        };
-      }
-
-      function fmtDur(sec) {
-        const s = Math.max(0, Math.round(sec));
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const r = s % 60;
-        return h > 0 ? `${h}h ${m}m ${r}s` : `${m}m ${r}s`;
-      }
+      document.getElementById("vt-toggle-crawl").addEventListener("click", () => tickerTrack.classList.toggle("paused"));
 
       boostBtn.addEventListener("click", async () => {
         boostBtn.disabled = true;
-        adRewardedThisSession = false;
         playerBox.style.display = "block";
-        playerStatus.textContent = "Lecture de la vidéo publicitaire en cours (+1 point à la fin)...";
-
-        const finishAd = () => {
-          if (adRewardedThisSession) return;
-          adRewardedThisSession = true;
-          const nextPts = getPoints() + 1;
-          setPoints(nextPts);
-          setAdsWatched(getAdsWatched() + 1);
-          renderPointsUI();
-          playerStatus.textContent = `+1 point ajouté ! Total : ${nextPts} / 100 points.`;
+        playerStatus.textContent = "Lecture sponsorisée en cours...";
+        const reward = () => {
+          setPts(getPts() + 1);
+          setAds(getAds() + 1);
+          renderPts();
+          playerStatus.textContent = `+1 point ! Total : ${getPts()} / 100`;
           boostBtn.disabled = false;
-          if (detectedDuration > 0) {
-            const q = estimateQuote(detectedDuration);
-            priceEl.textContent = q.label;
-            if (q.free) payBtn.style.display = "none";
-          }
         };
-
-        if (BOOST_AD_VIDEO_URL && /^https?:\/\//i.test(BOOST_AD_VIDEO_URL)) {
+        if (BOOST_AD_VIDEO_URL) {
           playerVid.src = BOOST_AD_VIDEO_URL;
           playerVid.play().catch(() => {});
-          playerVid.onended = finishAd;
-          setTimeout(() => { if (!adRewardedThisSession) finishAd(); }, 12000);
+          playerVid.onended = reward;
+          setTimeout(() => { if (boostBtn.disabled) reward(); }, 15000);
         } else {
-          await new Promise((r) => setTimeout(r, 3000));
-          finishAd();
+          await new Promise((r) => setTimeout(r, 2500));
+          reward();
         }
       });
 
       redeemBtn.addEventListener("click", () => {
-        const pts = getPoints();
-        if (pts < POINTS_FOR_15S || credit15sActive) return;
-        setPoints(pts - POINTS_FOR_15S);
+        if (getPts() < 100 || credit15sActive) return;
+        setPts(getPts() - 100);
         credit15sActive = true;
-        renderPointsUI();
-        payBtn.style.display = "none";
-        statusEl.textContent = "15 secondes gratuites en direct activées (100 points utilisés).";
-        if (detectedDuration > 0) priceEl.textContent = estimateQuote(detectedDuration).label;
+        renderPts();
       });
 
       fileInp.addEventListener("change", () => {
-        const file = fileInp.files && fileInp.files[0];
-        resultEl.innerHTML = "";
-        payBtn.style.display = "none";
-        externalPayUrl = "";
+        const f = fileInp.files?.[0];
         detectedDuration = 0;
-        progressFill.style.width = "0%";
-        if (!file) return;
-
-        sizeEl.textContent = formatBytes(file.size);
-        const prof = CAPACITY_PROFILES[selectedCap] || CAPACITY_PROFILES.light;
-        const capWarning = file.size > prof.maxBytes
-          ? " · Conseil : passez au profil de capacité supérieur pour éviter tout rejet."
-          : " · Capacité compatible.";
-        fileMetaEl.innerHTML = `Fichier : <strong>${escapeHtml(file.name)}</strong> (${formatBytes(file.size)})${escapeHtml(capWarning)}`;
-
-        const vid = document.createElement("video");
-        vid.preload = "metadata";
-        vid.onloadedmetadata = () => {
-          URL.revokeObjectURL(vid.src);
-          detectedDuration = vid.duration || 0;
-          const q = estimateQuote(detectedDuration);
-          durEl.textContent = fmtDur(detectedDuration);
-          priceEl.textContent = q.label;
-          if (!q.free) payBtn.style.display = "inline-block";
-        };
-        vid.src = URL.createObjectURL(file);
+        if (!f) return;
+        sizeEl.textContent = fmtBytes(f.size);
+        document.getElementById("vt-file-meta").textContent = `${f.name} (${fmtBytes(f.size)})`;
+        if (f.type.startsWith("video/")) {
+          const v = document.createElement("video");
+          v.preload = "metadata";
+          v.onloadedmetadata = () => {
+            URL.revokeObjectURL(v.src);
+            detectedDuration = v.duration || 0;
+            durEl.textContent = `${Math.round(detectedDuration)} s`;
+            const free = detectedDuration <= 5 || (credit15sActive && detectedDuration <= 15);
+            priceEl.textContent = free ? "Gratuit en direct (0 USD / 0 USDT)" : "3 USD / 3 USDT+";
+          };
+          v.src = URL.createObjectURL(f);
+        } else {
+          durEl.textContent = "Document";
+          priceEl.textContent = "3 USD / 3 USDT";
+        }
       });
 
-      payBtn.addEventListener("click", () => {
-        if (externalPayUrl && /^https?:\/\//i.test(externalPayUrl)) {
-          window.open(externalPayUrl, "_blank", "noopener");
+      document.getElementById("vt-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = fileInp.files?.[0];
+        if (!f) return;
+        statusEl.textContent = "Envoi vers /api/translate-video...";
+        progressFill.style.width = "30%";
+        const fd = new FormData();
+        fd.append("file", f);
+        fd.append("durationSec", String(Math.round(detectedDuration)));
+        fd.append("sourceLang", srcSel.value);
+        fd.append("targetLang", tgtSel.value);
+        fd.append("credit15s", credit15sActive ? "1" : "0");
+        const res = await fetch("/api/translate-video", { method: "POST", headers: { "Idempotency-Key": idemKey("vt") }, body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          statusEl.textContent = `Erreur : ${data.error || "Erreur serveur (" + res.status + ")"} — vérifiez que la route backend /api/translate-video est déployée.`;
           return;
         }
-        showTab("tab-order");
-        document.getElementById("order-form").scrollIntoView({ behavior: "smooth" });
+        credit15sActive = false;
+        renderPts();
+        progressFill.style.width = "100%";
+        setTicker(data.srt || data.text || "Traduction prête.");
+        statusEl.textContent = "Traduction lancée.";
       });
 
-      function uploadWithProgress(fd, idemKey) {
-        return new Promise((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open("POST", "/api/translate-video");
-          xhr.setRequestHeader("Idempotency-Key", idemKey);
-          xhr.upload.onprogress = (ev) => {
-            if (ev.lengthComputable) {
-              const pct = Math.round((ev.loaded / ev.total) * 100);
-              progressFill.style.width = `${pct}%`;
-              statusEl.textContent = `Téléversement de la vidéo : ${pct}%...`;
-            }
-          };
-          xhr.onload = () => {
-            let data = {};
-            try { data = JSON.parse(xhr.responseText || "{}"); } catch {}
-            resolve({ status: xhr.status, data });
-          };
-          xhr.onerror = () => reject(new Error("Erreur réseau pendant l'envoi."));
-          xhr.send(fd);
-        });
-      }
-
-      async function pollJob(jobId) {
-        while (true) {
-          await new Promise((r) => setTimeout(r, 4000));
-          const res = await fetch(`/api/translate-video/${encodeURIComponent(jobId)}`);
-          if (!res.ok) throw new Error("Impossible de lire l'état du job.");
-          const data = await res.json();
-          const pct = Number(data.progress || 0);
-          if (pct > 0) progressFill.style.width = `${Math.min(100, pct)}%`;
-          statusEl.textContent = `Statut : ${data.status}${pct ? ` (${pct}%)` : ""}`;
-          if (Array.isArray(data.lines) && data.lines.length) {
-            setTickerText(data.lines.join("   •   "));
-          }
-          if (data.status === "completed") {
-            progressFill.style.width = "100%";
-            const textOut = data.srt || data.text || "";
-            if (textOut) {
-              lastDownloadContent = textOut;
-              lastDownloadName = data.filename || "traduction.srt";
-              downloadBtn.style.display = "inline-block";
-              setTickerText(textOut);
-            }
-            if (data.downloadUrl && /^https?:\/\//i.test(data.downloadUrl)) {
-              const a = document.createElement("a");
-              a.href = data.downloadUrl;
-              a.download = "";
-              a.textContent = "Télécharger le fichier traduit";
-              a.style.cssText = "color:var(--accent);font-weight:700;";
-              resultEl.replaceChildren(a);
-            }
-            break;
-          }
-          if (data.status === "failed") throw new Error(data.error || "Échec de la traduction.");
-        }
-      }
-
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const file = fileInp.files && fileInp.files[0];
-        if (!file) return;
-        submitBtn.disabled = true;
-        resultEl.innerHTML = "";
-        downloadBtn.style.display = "none";
-        progressFill.style.width = "5%";
-        setTickerText("Analyse et traduction en cours... La ligne défilera lentement dès réception des segments.");
-        statusEl.textContent = "Autorisation et envoi de la vidéo...";
-
-        try {
-          const fd = new FormData();
-          fd.append("video", file);
-          fd.append("capacityProfile", selectedCap);
-          fd.append("durationSec", String(Math.round(detectedDuration || 0)));
-          fd.append("sourceLang", srcSel.value);
-          fd.append("targetLang", tgtSel.value);
-          fd.append("outputMode", document.getElementById("vt-output-mode").value);
-          fd.append("authMode", document.getElementById("vt-auth-mode").value);
-          fd.append("credit15s", credit15sActive ? "1" : "0");
-          fd.append("orderId", document.getElementById("vt-order-id").value.trim());
-
-          const { status, data } = await uploadWithProgress(fd, createIdempotencyKey("vt"));
-
-          if (status === 402) {
-            payBtn.style.display = "inline-block";
-            externalPayUrl = data.paymentUrl || "";
-            statusEl.textContent = data.error || "Paiement USD / USDT requis au-delà du quota gratuit.";
-            return;
-          }
-          if (status < 200 || status >= 300) {
-            throw new Error(data.error || `Erreur serveur (${status})`);
-          }
-
-          credit15sActive = false;
-          renderPointsUI();
-
-          if (Array.isArray(data.lines) && data.lines.length) {
-            setTickerText(data.lines.join("   •   "));
-          } else if (data.srt || data.text) {
-            lastDownloadContent = data.srt || data.text;
-            downloadBtn.style.display = "inline-block";
-            setTickerText(lastDownloadContent);
-          }
-
-          if (data.jobId) {
-            statusEl.textContent = `Job lancé (${data.jobId}) — traitement en cours...`;
-            await pollJob(data.jobId);
-          } else {
-            progressFill.style.width = "100%";
-            statusEl.textContent = "Traduction terminée.";
-          }
-        } catch (err) {
-          statusEl.textContent = `Erreur : ${err.message}`;
-        } finally {
-          submitBtn.disabled = false;
-        }
-      });
-
-      renderPointsUI();
+      renderPts();
     })();
 
-    // Blog filtré
     function loadNews() {
       const el = document.getElementById("news-list");
       const cb = "smsNewsCb_" + Date.now();
-      window[cb] = (data) => {
+      window[cb] = (d) => {
         delete window[cb];
-        const raw = (data?.feed?.entry || []).map((entry) => ({
-          title: entry?.title?.$t || "Article",
-          link: (entry?.link || []).find((l) => l.rel === "alternate")?.href || "https://numbinday.blogspot.com"
-        }));
-        const items = filterNewsItems(raw).slice(0, 5);
-        el.innerHTML = items.length
-          ? items.map((i) => `<div class="news-item"><a href="${escapeHtml(i.link)}" target="_blank" rel="noopener">${escapeHtml(i.title)}</a></div>`).join("")
-          : '<div class="news-item">Aucun article disponible.</div>';
+        const items = (d?.feed?.entry || [])
+          .map((e) => ({ title: e?.title?.$t || "Article", link: (e?.link || []).find((l) => l.rel === "alternate")?.href || "#" }))
+          .filter((i) => !i.title.toLowerCase().includes("validation-key") && !i.link.toLowerCase().endsWith(".txt"))
+          .slice(0, 5);
+        el.innerHTML = items.map((i) => `<div class="news-item"><a href="${escapeHtml(i.link)}" target="_blank" rel="noopener">${escapeHtml(i.title)}</a></div>`).join("") || "Aucun article.";
       };
       const s = document.createElement("script");
       s.src = `https://numbinday.blogspot.com/feeds/posts/default?alt=json-in-script&callback=${cb}`;
       document.body.appendChild(s);
     }
-    document.getElementById("refresh-news").addEventListener("click", loadNews);
 
-    // Support
-    function renderSupport() {
-      const box = document.getElementById("support-messages");
-      const msgs = JSON.parse(localStorage.getItem("smsdirect_msgs") || '[{"from":"team","text":"Bonjour, comment aider ?"}]');
-      box.innerHTML = msgs.map((m) => `<div style="margin-bottom:6px;"><strong>${m.from === "user" ? "Vous" : "Équipe"} :</strong> ${escapeHtml(m.text)}</div>`).join("");
-    }
-    document.getElementById("support-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const inp = document.getElementById("support-text");
-      const msgs = JSON.parse(localStorage.getItem("smsdirect_msgs") || "[]");
-      msgs.push({ from: "user", text: inp.value.trim() });
-      localStorage.setItem("smsdirect_msgs", JSON.stringify(msgs));
-      inp.value = "";
-      renderSupport();
-    });
+    document.querySelectorAll("[data-modal]").forEach((b) => b.addEventListener("click", () => document.getElementById(b.dataset.modal).classList.add("open")));
+    document.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", () => b.closest(".modal-backdrop").classList.remove("open")));
+    document.getElementById("open-admin-gate").addEventListener("click", () => document.getElementById("admin-modal").classList.add("open"));
 
-    // Modales & Admin serveur
-    document.querySelectorAll("[data-modal]").forEach((btn) => {
-      btn.addEventListener("click", () => document.getElementById(btn.dataset.modal).classList.add("open"));
-    });
-    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
-      btn.addEventListener("click", () => btn.closest(".modal-backdrop").classList.remove("open"));
-    });
-    document.getElementById("open-admin-gate").addEventListener("click", () => {
-      document.getElementById("admin-modal").classList.add("open");
-    });
-
-    document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msg = document.getElementById("admin-msg");
-      msg.textContent = "";
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: document.getElementById("admin-pass").value })
-      });
-      if (!res.ok) {
-        msg.textContent = "Authentification refusée.";
-        return;
-      }
-      document.getElementById("admin-console").style.display = "block";
-    });
-
-    document.getElementById("adm-verify-btn").addEventListener("click", async () => {
-      const orderId = document.getElementById("adm-order-id").value.trim();
-      const msg = document.getElementById("admin-msg");
-      const res = await fetch(`/api/admin/payments/${encodeURIComponent(orderId)}/verify`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Idempotency-Key": `adm-${orderId}` }
-      });
-      const data = await res.json().catch(() => ({}));
-      msg.textContent = res.ok ? `Validé (replay=${Boolean(data.idempotentReplay)})` : (data.error || "Erreur");
-    });
-
-    // Copie
-    document.querySelectorAll("[data-copy-target]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const txt = document.getElementById(btn.dataset.copyTarget)?.textContent || "";
-        navigator.clipboard?.writeText(txt).catch(() => {});
-      });
-    });
-
-    // Langues + Health
-    const langSel = document.getElementById("lang-select");
-    [["fr", "Français"], ["en", "English"], ["sw", "Kiswahili"], ["ln", "Lingala"]].forEach(([c, l]) => langSel.add(new Option(l, c)));
-
-    async function initHealth() {
-      const badge = document.getElementById("health-badge");
-      try {
-        const r = await fetch("/health");
-        const d = await r.json();
-        if (r.ok && d.ok) {
-          cdfRate = Number(d.cdf_per_usd || 2500);
-          badge.textContent = "En ligne";
-          badge.classList.remove("err");
-        } else {
-          badge.textContent = "Dégradé";
-          badge.classList.add("err");
-        }
-      } catch {
-        badge.textContent = "Hors ligne";
-        badge.classList.add("err");
-      }
-      document.getElementById("rate-label").textContent = `${cdfRate.toLocaleString("fr-FR")} CDF / USD`;
-      syncConverter(true);
-    }
-
-    populateMerchantDetails();
-    setTier("eco", "CD");
-    initEarn();
-    renderSupport();
-    initHealth();
+    populateMerchant();
+    syncConv(true);
   </script>
 </body>
 </html>
