@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — SMS-DIRECT-RDC</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 2rem auto; padding: 0 1rem; }
+    input, button { width: 100%; padding: 0.7rem; margin: 0.4rem 0; box-sizing: border-box; }
+    pre { background: #f4f4f5; padding: 0.8rem; overflow: auto; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h2>Administration SMS-DIRECT-RDC</h2>
+
+  <form id="loginForm">
+    <input id="password" type="password" placeholder="Mot de passe admin" required />
+    <button type="submit">Connexion</button>
+  </form>
+
+  <button id="logoutBtn" type="button">Déconnexion</button>
+
+  <hr />
+
+  <form id="verifyForm">
+    <input id="orderId" type="text" placeholder="ID de commande (orderId)" required />
+    <button type="submit">Vérifier le paiement (idempotent)</button>
+  </form>
+
+  <pre id="output">Prêt.</pre>
+
+  <script>
+    const out = document.getElementById("output");
+    const show = (obj) => { out.textContent = JSON.stringify(obj, null, 2); };
+
+    async function adminFetch(path, { method = "GET", body, idempotencyKey } = {}) {
+      const headers = {};
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+
+      const res = await fetch(path, {
+        method,
+        credentials: "include",
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json().catch(() => ({}));
+      return { status: res.status, data };
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = document.getElementById("password").value;
+      show(await adminFetch("/api/admin/login", { method: "POST", body: { password } }));
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      show(await adminFetch("/api/admin/logout", { method: "POST" }));
+    });
+
+    document.getElementById("verifyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const orderId = encodeURIComponent(document.getElementById("orderId").value.trim());
+      const key = crypto.randomUUID();
+      show(await adminFetch(`/api/admin/payments/${orderId}/verify`, {
+        method: "POST",
+        idempotencyKey: key,
+        body: { source: "admin_ui" },
+      }));
+    });
+  </script>
+</body>
+</html>
