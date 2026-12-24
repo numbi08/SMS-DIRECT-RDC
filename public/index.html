@@ -273,6 +273,25 @@
       background: #05091f;
     }
 
+    .ad-slot img:not([src]),
+    .ad-slot img[src=""],
+    .ad-slot img.is-broken,
+    .ad-slot video:not([src]),
+    .ad-slot video[src=""],
+    .ad-slot video.is-broken {
+      display: none;
+    }
+
+    .ad-empty {
+      margin-top: 8px;
+      padding: 16px 12px;
+      border-radius: 10px;
+      background: #05091f;
+      color: var(--muted-light);
+      font-size: 0.84rem;
+      text-align: center;
+    }
+
     .section-head {
       display: flex;
       justify-content: space-between;
@@ -381,7 +400,6 @@
       <button type="button" class="tab-btn" data-tab="blog-panel" id="tab-blog">Blog Blogger</button>
     </div>
 
-    <!-- COMMANDES + TOUS LES PAYS VISIBLES -->
     <section id="order-panel">
       <div class="tier-list" id="tier-list">
         <button type="button" class="tier-card" data-tier="prioritaire" data-country="US" data-min-usd="10" data-max-usd="12">
@@ -423,7 +441,7 @@
         <div class="country-chips" id="all-countries-chips"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="paiement">
         <form id="order-form">
           <div class="grid-2">
             <div>
@@ -495,25 +513,26 @@
       <div class="ad-grid">
         <div class="ad-slot">
           <strong>Publicité Image</strong>
-          <img id="ad-image-preview" alt="Publicité image" />
+          <img id="ad-image-preview" class="is-broken" alt="Publicité image" />
+          <div id="ad-image-empty" class="ad-empty">Aucune bannière image configurée.</div>
         </div>
         <div class="ad-slot">
           <strong>Publicité Vidéo</strong>
-          <video id="ad-video-preview" controls muted playsinline></video>
+          <video id="ad-video-preview" class="is-broken" controls muted playsinline preload="none"></video>
+          <div id="ad-video-empty" class="ad-empty">Aucune vidéo promotionnelle configurée.</div>
         </div>
       </div>
 
       <div class="ad-slot" id="adsterra-box">
         <strong>Sponsorisé — Adsterra</strong>
         <div id="adsterra-banner-mount" style="margin-top:8px; min-height:60px;"></div>
-        <a id="adsterra-direct-link" href="#" target="_blank" rel="noopener nofollow"
+        <a id="adsterra-direct-link" target="_blank" rel="noopener nofollow"
            class="secondary-btn" style="display:none; text-align:center; text-decoration:none;">
           Découvrir l'offre sponsorisée
         </a>
       </div>
     </section>
 
-    <!-- PARRAINAGE (CONSERVÉ SANS AJOUT MANUEL) -->
     <section id="referral-panel" class="panel" style="display:none;">
       <h2>Parrainage &amp; Invités</h2>
       <p class="subtitle">Partagez votre lien de parrainage : le nombre de personnes parrainées apparaît automatiquement.</p>
@@ -540,7 +559,6 @@
       </div>
     </section>
 
-    <!-- AMBASSADEURS -->
     <section id="ambassador-panel" class="panel" style="display:none;">
       <h2>Programme Ambassadeurs</h2>
       <p class="subtitle">Barème : <strong>1–9 invités = 5%</strong> · <strong>10–29 invités = 10%</strong> · <strong>30–99 invités = 15%</strong> · <strong>100+ invités = 25%</strong>.</p>
@@ -560,7 +578,6 @@
       </form>
     </section>
 
-    <!-- PARTENARIAT (50$ - 100$ / MOIS + PAIEMENT SÉPARÉ) -->
     <section id="partner-panel" class="panel" style="display:none;">
       <h2>Formulaire de partenariat</h2>
       <form id="partner-form">
@@ -593,7 +610,6 @@
       </form>
     </section>
 
-    <!-- PUBLICITÉ (50$ - 100$ / MOIS + PAIEMENT SÉPARÉ + RÉGIES + ADSTERRA) -->
     <section id="ads-panel" class="panel" style="display:none;">
       <h2>Formulaire de publicité (50 $ – 100 $ / mois)</h2>
       <form id="ads-campaign-form" class="sub-box">
@@ -644,7 +660,6 @@
       </form>
     </section>
 
-    <!-- PROFIL + PHOTO -->
     <section id="profile-panel" class="panel" style="display:none;">
       <h2>Profil utilisateur</h2>
       <div class="grid-2">
@@ -658,7 +673,6 @@
       <button type="button" class="submit-btn" id="save-profile-btn">Enregistrer le profil</button>
     </section>
 
-    <!-- SUPPORT DIRECT -->
     <section id="support-panel" class="panel" style="display:none;">
       <h2>Support direct avec l'équipe</h2>
       <div class="chat-box" id="support-chat"></div>
@@ -672,13 +686,84 @@
       </a>
     </section>
 
-    <!-- BLOG BLOGGER -->
     <section id="blog-panel" class="panel" style="display:none;">
       <div class="section-head">
         <h2>Numbinday Actu (Blogger)</h2>
         <button type="button" class="mini-btn" id="refresh-blog-tab">Actualiser</button>
       </div>
       <div id="blog-feed-tab">Chargement...</div>
+    </section>
+
+    <section id="video-translate-module" aria-label="Traduction vidéo multilingue" style="max-width:720px;margin:24px auto;padding:20px;border-radius:16px;background:rgba(248,250,252,0.06);border:1px solid rgba(255,255,255,0.14);color:var(--text-light,#ffffff);font-family:inherit;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.15rem;">Traduction vidéo multilingue (2h+ supportées)</h2>
+        <span style="padding:4px 10px;border-radius:999px;font-size:0.8rem;background:var(--chip-eco,#d1fae5);color:var(--chip-eco-text,#047857);font-weight:600;">
+          ≤ 5 s gratuit · &gt; 5 s payant
+        </span>
+      </div>
+
+      <p style="margin:0 0 14px;font-size:0.9rem;color:var(--muted-light,#cbd5e1);">
+        Aperçu gratuit jusqu'à 5 secondes. Au-delà, tarif calculé selon la durée réelle (Airtel Money, M-Pesa, USDT).
+      </p>
+
+      <form id="vt-form" style="display:grid;gap:12px;">
+        <label style="display:grid;gap:6px;font-size:0.9rem;">
+          <span>Fichier vidéo (MP4, MKV, MOV — jusqu'à 2h+)</span>
+          <input id="vt-file" name="video" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/*" required
+            style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;" />
+        </label>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+          <label style="display:grid;gap:6px;font-size:0.9rem;">
+            <span>Langue source</span>
+            <select id="vt-source-lang" name="sourceLang"
+              style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;">
+              <option value="auto" selected>Détection automatique</option>
+            </select>
+          </label>
+
+          <label style="display:grid;gap:6px;font-size:0.9rem;">
+            <span>Langue cible (traduction)</span>
+            <select id="vt-target-lang" name="targetLang"
+              style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;"></select>
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+          <label style="display:grid;gap:6px;font-size:0.9rem;">
+            <span>Mode de sortie</span>
+            <select id="vt-output-mode" name="outputMode"
+              style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;">
+              <option value="srt" selected>Sous-titres SRT + Traduction</option>
+              <option value="vtt">Sous-titres WebVTT (.vtt)</option>
+              <option value="dubbing">Doublage vocal (option payante)</option>
+            </select>
+          </label>
+
+          <label style="display:grid;gap:6px;font-size:0.9rem;">
+            <span>Référence commande / Order ID (si &gt; 5 s)</span>
+            <input id="vt-order-id" name="orderId" type="text" placeholder="Ex. CMD-2026-001 ou TXN..."
+              style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;" />
+          </label>
+        </div>
+
+        <div id="vt-quote-box" style="padding:12px;border-radius:12px;background:rgba(7,13,45,0.65);border:1px solid rgba(52,211,153,0.35);font-size:0.9rem;">
+          Durée détectée : <strong id="vt-duration">--</strong> · Tarif estimé : <strong id="vt-price">Gratuit (≤ 5 s)</strong>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button id="vt-submit" type="submit"
+            style="padding:12px 18px;border:0;border-radius:10px;background:var(--accent,#34d399);color:#070d2d;font-weight:700;cursor:pointer;">
+            Lancer la traduction
+          </button>
+          <a id="vt-pay-link" href="#paiement" style="display:none;padding:11px 16px;border-radius:10px;background:#f59e0b;color:#070d2d;font-weight:700;text-decoration:none;">
+            Payer pour traduire la suite
+          </a>
+        </div>
+      </form>
+
+      <div id="vt-status" style="margin-top:14px;font-size:0.9rem;line-height:1.45;"></div>
+      <div id="vt-result" style="margin-top:10px;"></div>
     </section>
   </div>
 
@@ -695,12 +780,7 @@
   <script>
     "use strict";
 
-    // Valeurs par défaut en production (optionnel : laisse vide pour régler via l'onglet Publicité & Régies)
-    const DEFAULT_ADSTERRA = {
-      directUrl: "",
-      bannerHtml: ""
-    };
-
+    const DEFAULT_ADSTERRA = { directUrl: "", bannerHtml: "" };
     const REF_CODE = "numbi";
     const REF_COUNT_KEY = "smsdirect_referral_count";
 
@@ -743,13 +823,87 @@
     let cdfPerUsd = 2500;
     let activePollTimer = null;
 
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeHttpUrl(url) {
+      const trimmed = String(url || "").trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+    }
+
+    function createIdempotencyKey() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return `idem-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function filterNewsItems(items) {
+      if (!Array.isArray(items)) return [];
+      return items.filter((item) => {
+        const title = String((item && item.title) || "").toLowerCase();
+        const slug = String((item && item.slug) || "").toLowerCase();
+        const url = String((item && (item.url || item.link)) || "").toLowerCase();
+        if (title.includes("validation-key") || slug.includes("validation-key") || url.includes("validation-key")) {
+          return false;
+        }
+        if (title.endsWith(".txt") || slug.endsWith(".txt") || url.endsWith(".txt")) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function setMediaSlot(mediaEl, emptyEl, url) {
+      if (!mediaEl || !emptyEl) return;
+      const safe = safeHttpUrl(url);
+      if (!safe) {
+        mediaEl.removeAttribute("src");
+        mediaEl.classList.add("is-broken");
+        emptyEl.style.display = "block";
+        return;
+      }
+      mediaEl.classList.remove("is-broken");
+      mediaEl.src = safe;
+      emptyEl.style.display = "none";
+    }
+
+    function bindMediaFallbacks() {
+      const imgEl = document.getElementById("ad-image-preview");
+      const imgEmpty = document.getElementById("ad-image-empty");
+      const vidEl = document.getElementById("ad-video-preview");
+      const vidEmpty = document.getElementById("ad-video-empty");
+
+      if (imgEl && imgEmpty) {
+        imgEl.addEventListener("error", () => {
+          imgEl.removeAttribute("src");
+          imgEl.classList.add("is-broken");
+          imgEmpty.style.display = "block";
+        });
+      }
+      if (vidEl && vidEmpty) {
+        vidEl.addEventListener("error", () => {
+          vidEl.removeAttribute("src");
+          vidEl.classList.add("is-broken");
+          vidEmpty.style.display = "block";
+        });
+      }
+    }
+
     function mountAdsterra({ directUrl, bannerHtml }) {
       const linkEl = document.getElementById("adsterra-direct-link");
       const mountEl = document.getElementById("adsterra-banner-mount");
       if (!linkEl || !mountEl) return;
 
-      if (directUrl && /^https?:\/\//i.test(directUrl.trim())) {
-        linkEl.href = directUrl.trim();
+      const safeDirect = safeHttpUrl(directUrl);
+      if (safeDirect) {
+        linkEl.href = safeDirect;
         linkEl.style.display = "block";
       } else {
         linkEl.removeAttribute("href");
@@ -763,6 +917,7 @@
         iframe.style.height = "70px";
         iframe.style.border = "0";
         iframe.loading = "lazy";
+        iframe.sandbox = "allow-scripts allow-same-origin";
         iframe.srcdoc = `<!doctype html><html><body style="margin:0;display:flex;justify-content:center;align-items:center;background:transparent;">${bannerHtml}</body></html>`;
         mountEl.replaceChildren(iframe);
       } else {
@@ -819,6 +974,7 @@
       opt.textContent = label;
       langSelect.appendChild(opt);
     });
+
     function applyLang(code) {
       const pack = I18N[code] || I18N.fr;
       document.documentElement.lang = code;
@@ -834,6 +990,7 @@
       "order-panel", "referral-panel", "ambassador-panel",
       "partner-panel", "ads-panel", "profile-panel", "support-panel", "blog-panel"
     ];
+
     function openTab(id) {
       tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
       sectionIds.forEach((sid) => {
@@ -1000,9 +1157,13 @@
     const supportChat = document.getElementById("support-chat");
     function renderChat() {
       const msgs = JSON.parse(localStorage.getItem("smsdirect_support") || '[{"from":"team","text":"Bonjour, comment pouvons-nous vous aider ?"}]');
-      supportChat.innerHTML = msgs.map((m) => `<div class="msg ${m.from === "user" ? "user" : ""}"><strong>${m.from === "user" ? "Vous" : "Équipe"}:</strong> ${m.text}</div>`).join("");
+      supportChat.innerHTML = msgs.map((m) => {
+        const sender = m.from === "user" ? "Vous" : "Équipe";
+        return `<div class="msg ${m.from === "user" ? "user" : ""}"><strong>${escapeHtml(sender)}:</strong> ${escapeHtml(m.text)}</div>`;
+      }).join("");
       supportChat.scrollTop = supportChat.scrollHeight;
     }
+
     document.getElementById("support-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("support-input");
@@ -1020,19 +1181,28 @@
       ["adsense-client", "propeller-zone", "adsterra-direct-url", "adsterra-banner-html", "monetag-zone", "ad-image-url", "ad-video-url"].forEach((id) => {
         if (cfg[id]) document.getElementById(id).value = cfg[id];
       });
-      if (cfg["ad-image-url"]) document.getElementById("ad-image-preview").src = cfg["ad-image-url"];
-      if (cfg["ad-video-url"]) document.getElementById("ad-video-preview").src = cfg["ad-video-url"];
+
+      setMediaSlot(
+        document.getElementById("ad-image-preview"),
+        document.getElementById("ad-image-empty"),
+        cfg["ad-image-url"]
+      );
+      setMediaSlot(
+        document.getElementById("ad-video-preview"),
+        document.getElementById("ad-video-empty"),
+        cfg["ad-video-url"]
+      );
 
       mountAdsterra({
         directUrl: cfg["adsterra-direct-url"] || DEFAULT_ADSTERRA.directUrl,
         bannerHtml: cfg["adsterra-banner-html"] || DEFAULT_ADSTERRA.bannerHtml
       });
 
-      if (cfg["adsense-client"] && !document.getElementById("adsense-script")) {
+      if (cfg["adsense-client"] && /^ca-pub-\d{10,20}$/.test(cfg["adsense-client"].trim()) && !document.getElementById("adsense-script")) {
         const s = document.createElement("script");
         s.id = "adsense-script";
         s.async = true;
-        s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cfg["adsense-client"])}`;
+        s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cfg["adsense-client"].trim())}`;
         s.crossOrigin = "anonymous";
         document.head.appendChild(s);
       }
@@ -1056,24 +1226,38 @@
       let done = false;
       const fallbackHtml = '<div class="blog-item">Flux indisponible. <a href="https://numbinday.blogspot.com" target="_blank" rel="noopener">Lire Numbinday Actu</a></div>';
       const timer = setTimeout(() => { if (!done) { done = true; targets.forEach((el) => { el.innerHTML = fallbackHtml; }); } }, 6000);
+
       window[cb] = (data) => {
         if (done) return;
         done = true;
         clearTimeout(timer);
-        const entries = (data && data.feed && data.feed.entry) || [];
+        delete window[cb];
+        const rawEntries = (data && data.feed && data.feed.entry) || [];
+        const entries = filterNewsItems(rawEntries.map((entry) => ({
+          title: (entry.title && entry.title.$t) || "Article",
+          link: ((entry.link || []).find((l) => l.rel === "alternate") || {}).href || "https://numbinday.blogspot.com",
+          published: entry.published && entry.published.$t ? new Date(entry.published.$t).toLocaleDateString("fr-FR") : ""
+        })));
+
         const html = entries.length
           ? entries.slice(0, 5).map((entry) => {
-              const title = (entry.title && entry.title.$t) || "Article";
-              const link = ((entry.link || []).find((l) => l.rel === "alternate") || {}).href || "https://numbinday.blogspot.com";
-              const date = entry.published && entry.published.$t ? new Date(entry.published.$t).toLocaleDateString("fr-FR") : "";
-              return `<div class="blog-item"><a href="${link}" target="_blank" rel="noopener">${title}</a>${date ? ` <small style="color:var(--muted-light);">· ${date}</small>` : ""}</div>`;
+              const safeLink = safeHttpUrl(entry.link) || "https://numbinday.blogspot.com";
+              return `<div class="blog-item"><a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener">${escapeHtml(entry.title)}</a>${entry.published ? ` <small style="color:var(--muted-light);">· ${escapeHtml(entry.published)}</small>` : ""}</div>`;
             }).join("")
           : fallbackHtml;
         targets.forEach((el) => { el.innerHTML = html; });
       };
+
       const s = document.createElement("script");
       s.src = `https://numbinday.blogspot.com/feeds/posts/default?alt=json-in-script&callback=${cb}`;
-      s.onerror = () => { if (!done) { done = true; clearTimeout(timer); targets.forEach((el) => { el.innerHTML = fallbackHtml; }); } };
+      s.onerror = () => {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          delete window[cb];
+          targets.forEach((el) => { el.innerHTML = fallbackHtml; });
+        }
+      };
       document.body.appendChild(s);
     }
 
@@ -1087,6 +1271,8 @@
       const payMode = document.getElementById("order-payment-method").value;
       const chainEl = document.getElementById("order-chain");
       const walletEl = document.getElementById("order-wallet");
+      const reference = document.getElementById("reference").value.trim();
+      const idempotencyKey = `order-${reference}-${createIdempotencyKey()}`;
 
       const payload = {
         tier: tierSelect.value,
@@ -1096,13 +1282,16 @@
         blockchain: chainEl ? chainEl.value : null,
         wallet_address: walletEl ? walletEl.value.trim() : null,
         phone: document.getElementById("phone").value.trim(),
-        reference: document.getElementById("reference").value.trim()
+        reference
       };
 
       try {
         const res = await fetch("/api/orders/whatsapp-auto", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey
+          },
           body: JSON.stringify(payload)
         });
         const data = await res.json();
@@ -1162,6 +1351,7 @@
     const savedLang = localStorage.getItem("smsdirect_lang") || "fr";
     langSelect.value = savedLang;
     applyLang(savedLang);
+    bindMediaFallbacks();
     renderProfile();
     renderChat();
     trackIncomingReferral();
@@ -1171,268 +1361,172 @@
     checkHealth();
     loadBloggerFeed(["blog-feed-home"]);
   </script>
-<!-- ===== MODULE TRADUCTION VIDÉO FREEMIUM (ISOLÉ, SANS MODIFIER L'EXISTANT) ===== -->
-<section id="video-translate-module" aria-label="Traduction vidéo multilingue" style="max-width:720px;margin:24px auto;padding:20px;border-radius:16px;background:rgba(248,250,252,0.06);border:1px solid rgba(255,255,255,0.14);color:var(--text-light,#ffffff);font-family:inherit;">
-  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-    <h2 style="margin:0;font-size:1.15rem;">Traduction vidéo multilingue (2h+ supportées)</h2>
-    <span style="padding:4px 10px;border-radius:999px;font-size:0.8rem;background:var(--chip-eco,#d1fae5);color:var(--chip-eco-text,#047857);font-weight:600;">
-      ≤ 5 s gratuit · &gt; 5 s payant
-    </span>
-  </div>
 
-  <p style="margin:0 0 14px;font-size:0.9rem;color:var(--muted-light,#cbd5e1);">
-    Aperçu gratuit jusqu'à 5 secondes. Au-delà, tarif calculé selon la durée réelle (Airtel Money, M-Pesa, USDT).
-  </p>
+  <script>
+    (() => {
+      const VIDEO_LANGUAGES = [
+        ["fr", "Français"], ["en", "Anglais (English)"], ["ln", "Lingala"], ["sw", "Swahili"],
+        ["lua", "Tshiluba"], ["kg", "Kikongo"], ["es", "Espagnol (Español)"], ["pt", "Portugais (Português)"],
+        ["ar", "Arabe (العربية)"], ["zh", "Chinois mandarin (中文)"], ["ja", "Japonais (日本語)"],
+        ["ko", "Coréen (한국어)"], ["de", "Allemand (Deutsch)"], ["it", "Italien (Italiano)"],
+        ["ru", "Russe (Русский)"], ["hi", "Hindi (हिन्दी)"], ["tr", "Turc (Türkçe)"],
+        ["nl", "Néerlandais (Nederlands)"], ["pl", "Polonais (Polski)"], ["vi", "Vietnamien (Tiếng Việt)"],
+        ["th", "Thaï (ไทย)"], ["id", "Indonésien (Bahasa Indonesia)"], ["ha", "Haoussa"],
+        ["yo", "Yoruba"], ["am", "Amharique"]
+      ];
 
-  <form id="vt-form" style="display:grid;gap:12px;">
-    <label style="display:grid;gap:6px;font-size:0.9rem;">
-      <span>Fichier vidéo (MP4, MKV, MOV — jusqu'à 2h+)</span>
-      <input id="vt-file" name="video" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/*" required
-        style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;" />
-    </label>
+      const USD_TO_CDF = 2500;
+      const FREE_LIMIT = 5;
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
-      <label style="display:grid;gap:6px;font-size:0.9rem;">
-        <span>Langue source</span>
-        <select id="vt-source-lang" name="sourceLang"
-          style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;">
-          <option value="auto" selected>Détection automatique</option>
-        </select>
-      </label>
+      const sourceSelect = document.getElementById("vt-source-lang");
+      const targetSelect = document.getElementById("vt-target-lang");
+      const fileInput = document.getElementById("vt-file");
+      const orderInput = document.getElementById("vt-order-id");
+      const form = document.getElementById("vt-form");
+      const submitBtn = document.getElementById("vt-submit");
+      const payLink = document.getElementById("vt-pay-link");
+      const durationEl = document.getElementById("vt-duration");
+      const priceEl = document.getElementById("vt-price");
+      const statusEl = document.getElementById("vt-status");
+      const resultEl = document.getElementById("vt-result");
 
-      <label style="display:grid;gap:6px;font-size:0.9rem;">
-        <span>Langue cible (traduction)</span>
-        <select id="vt-target-lang" name="targetLang"
-          style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;"></select>
-      </label>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
-      <label style="display:grid;gap:6px;font-size:0.9rem;">
-        <span>Mode de sortie</span>
-        <select id="vt-output-mode" name="outputMode"
-          style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;">
-          <option value="srt" selected>Sous-titres SRT + Traduction</option>
-          <option value="vtt">Sous-titres WebVTT (.vtt)</option>
-          <option value="dubbing">Doublage vocal (option payante)</option>
-        </select>
-      </label>
-
-      <label style="display:grid;gap:6px;font-size:0.9rem;">
-        <span>Référence commande / Order ID (si &gt; 5 s)</span>
-        <input id="vt-order-id" name="orderId" type="text" placeholder="Ex. CMD-2026-001 ou TXN..."
-          style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:var(--bg,#070d2d);color:#fff;" />
-      </label>
-    </div>
-
-    <div id="vt-quote-box" style="padding:12px;border-radius:12px;background:rgba(7,13,45,0.65);border:1px solid rgba(52,211,153,0.35);font-size:0.9rem;">
-      Durée détectée : <strong id="vt-duration">--</strong> · Tarif estimé : <strong id="vt-price">Gratuit (≤ 5 s)</strong>
-    </div>
-
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-      <button id="vt-submit" type="submit"
-        style="padding:12px 18px;border:0;border-radius:10px;background:var(--accent,#34d399);color:#070d2d;font-weight:700;cursor:pointer;">
-        Lancer la traduction
-      </button>
-      <a id="vt-pay-link" href="#paiement" style="display:none;padding:11px 16px;border-radius:10px;background:#f59e0b;color:#070d2d;font-weight:700;text-decoration:none;">
-        Payer pour traduire la suite
-      </a>
-    </div>
-  </form>
-
-  <div id="vt-status" style="margin-top:14px;font-size:0.9rem;line-height:1.45;"></div>
-  <div id="vt-result" style="margin-top:10px;"></div>
-</section>
-
-<script>
-(() => {
-  const LANGUAGES = [
-    ["fr", "Français"],
-    ["en", "Anglais (English)"],
-    ["ln", "Lingala"],
-    ["sw", "Swahili"],
-    ["lua", "Tshiluba"],
-    ["kg", "Kikongo"],
-    ["es", "Espagnol (Español)"],
-    ["pt", "Portugais (Português)"],
-    ["ar", "Arabe (العربية)"],
-    ["zh", "Chinois mandarin (中文)"],
-    ["ja", "Japonais (日本語)"],
-    ["ko", "Coréen (한국어)"],
-    ["de", "Allemand (Deutsch)"],
-    ["it", "Italien (Italiano)"],
-    ["ru", "Russe (Русский)"],
-    ["hi", "Hindi (हिन्दी)"],
-    ["tr", "Turc (Türkçe)"],
-    ["nl", "Néerlandais (Nederlands)"],
-    ["pl", "Polonais (Polski)"],
-    ["vi", "Vietnamien (Tiếng Việt)"],
-    ["th", "Thaï (ไทย)"],
-    ["id", "Indonésien (Bahasa Indonesia)"],
-    ["ha", "Haoussa"],
-    ["yo", "Yoruba"],
-    ["am", "Amharique"]
-  ];
-
-  const USD_TO_CDF = 2500;
-  const FREE_LIMIT = 5;
-
-  const sourceSelect = document.getElementById("vt-source-lang");
-  const targetSelect = document.getElementById("vt-target-lang");
-  const fileInput = document.getElementById("vt-file");
-  const orderInput = document.getElementById("vt-order-id");
-  const form = document.getElementById("vt-form");
-  const submitBtn = document.getElementById("vt-submit");
-  const payLink = document.getElementById("vt-pay-link");
-  const durationEl = document.getElementById("vt-duration");
-  const priceEl = document.getElementById("vt-price");
-  const statusEl = document.getElementById("vt-status");
-  const resultEl = document.getElementById("vt-result");
-
-  for (const [code, label] of LANGUAGES) {
-    const optSrc = new Option(label, code);
-    const optTgt = new Option(label, code);
-    sourceSelect.add(optSrc);
-    targetSelect.add(optTgt);
-  }
-  targetSelect.value = "en";
-
-  function estimateQuoteClient(seconds) {
-    if (!seconds || seconds <= FREE_LIMIT) {
-      return { free: true, usd: 0, cdf: 0, label: "Gratuit (≤ 5 s)" };
-    }
-    let usd = 40;
-    if (seconds <= 300) usd = 3;
-    else if (seconds <= 1800) usd = 12;
-    else if (seconds <= 3600) usd = 22;
-    else if (seconds <= 7200) usd = 40;
-    else usd = 40 + Math.ceil((seconds - 7200) / 3600) * 20;
-
-    return {
-      free: false,
-      usd,
-      cdf: Math.round(usd * USD_TO_CDF),
-      label: `${usd} $ · ${(usd * USD_TO_CDF).toLocaleString("fr-FR")} CDF`
-    };
-  }
-
-  function formatDuration(sec) {
-    const s = Math.round(sec);
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const r = s % 60;
-    return h > 0 ? `${h}h ${m}m ${r}s` : `${m}m ${r}s`;
-  }
-
-  fileInput.addEventListener("change", () => {
-    const file = fileInput.files && fileInput.files[0];
-    resultEl.innerHTML = "";
-    payLink.style.display = "none";
-    if (!file) return;
-
-    const video = document.createElement("video");
-    video.preload = "metadata";
-    video.onloadedmetadata = () => {
-      URL.revokeObjectURL(video.src);
-      const q = estimateQuoteClient(video.duration);
-      durationEl.textContent = formatDuration(video.duration);
-      priceEl.textContent = q.label;
-      if (!q.free) payLink.style.display = "inline-block";
-    };
-    video.src = URL.createObjectURL(file);
-  });
-
-  async function pollJob(jobId) {
-    while (true) {
-      await new Promise((r) => setTimeout(r, 4000));
-      const res = await fetch(`/api/translate-video/${encodeURIComponent(jobId)}`);
-      if (!res.ok) throw new Error("Impossible de lire l'état du job.");
-      const data = await res.json();
-
-      statusEl.textContent = `Statut : ${data.status}${data.progress ? ` (${data.progress}%)` : ""}`;
-
-      if (data.status === "completed") {
-        resultEl.innerHTML = data.downloadUrl
-          ? `<a href="${data.downloadUrl}" download style="color:var(--accent,#34d399);font-weight:700;">Télécharger la traduction</a>`
-          : `<pre style="white-space:pre-wrap;max-height:260px;overflow:auto;background:#020617;padding:12px;border-radius:10px;">${data.srt || ""}</pre>`;
-        break;
+      for (const [code, label] of VIDEO_LANGUAGES) {
+        sourceSelect.add(new Option(label, code));
+        targetSelect.add(new Option(label, code));
       }
-      if (data.status === "failed") {
-        throw new Error(data.error || "Échec de la traduction.");
-      }
-    }
-  }
+      targetSelect.value = "en";
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const file = fileInput.files && fileInput.files[0];
-    if (!file) return;
+      function estimateQuoteClient(seconds) {
+        if (!seconds || seconds <= FREE_LIMIT) {
+          return { free: true, usd: 0, cdf: 0, label: "Gratuit (≤ 5 s)" };
+        }
+        let usd = 40;
+        if (seconds <= 300) usd = 3;
+        else if (seconds <= 1800) usd = 12;
+        else if (seconds <= 3600) usd = 22;
+        else if (seconds <= 7200) usd = 40;
+        else usd = 40 + Math.ceil((seconds - 7200) / 3600) * 20;
 
-    submitBtn.disabled = true;
-    resultEl.innerHTML = "";
-    statusEl.textContent = "Envoi de la vidéo et vérification du quota...";
-
-    try {
-      const fd = new FormData();
-      fd.append("video", file);
-      fd.append("sourceLang", sourceSelect.value);
-      fd.append("targetLang", targetSelect.value);
-      fd.append("outputMode", document.getElementById("vt-output-mode").value);
-      fd.append("orderId", orderInput.value.trim());
-
-      const res = await fetch("/api/translate-video", { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
-
-      if (res.status === 402) {
-        payLink.style.display = "inline-block";
-        if (data.paymentUrl) payLink.href = data.paymentUrl;
-        statusEl.textContent = data.error || "Paiement requis pour les vidéos de plus de 5 secondes.";
-        return;
+        return {
+          free: false,
+          usd,
+          cdf: Math.round(usd * USD_TO_CDF),
+          label: `${usd} $ · ${(usd * USD_TO_CDF).toLocaleString("fr-FR")} CDF`
+        };
       }
 
-      if (!res.ok) {
-        throw new Error(data.error || `Erreur serveur (${res.status})`);
+      function formatDuration(sec) {
+        const s = Math.round(sec);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return h > 0 ? `${h}h ${m}m ${r}s` : `${m}m ${r}s`;
       }
 
-      if (data.jobId) {
-        statusEl.textContent = `Job lancé (${data.jobId}) — traitement asynchrone en cours...`;
-        await pollJob(data.jobId);
-      } else {
-        resultEl.innerHTML = `<pre style="white-space:pre-wrap;">${JSON.stringify(data, null, 2)}</pre>`;
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        resultEl.innerHTML = "";
+        payLink.style.display = "none";
+        if (!file) return;
+
+        const video = document.createElement("video");
+        video.preload = "metadata";
+        video.onloadedmetadata = () => {
+          URL.revokeObjectURL(video.src);
+          const q = estimateQuoteClient(video.duration);
+          durationEl.textContent = formatDuration(video.duration);
+          priceEl.textContent = q.label;
+          if (!q.free) payLink.style.display = "inline-block";
+        };
+        video.src = URL.createObjectURL(file);
+      });
+
+      payLink.addEventListener("click", (e) => {
+        if (payLink.getAttribute("href") === "#paiement") {
+          e.preventDefault();
+          openTab("order-panel");
+          document.getElementById("paiement")?.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+
+      async function pollJob(jobId) {
+        while (true) {
+          await new Promise((r) => setTimeout(r, 4000));
+          const res = await fetch(`/api/translate-video/${encodeURIComponent(jobId)}`);
+          if (!res.ok) throw new Error("Impossible de lire l'état du job.");
+          const data = await res.json();
+
+          statusEl.textContent = `Statut : ${data.status}${data.progress ? ` (${data.progress}%)` : ""}`;
+
+          if (data.status === "completed") {
+            if (data.downloadUrl && /^https?:\/\//i.test(data.downloadUrl)) {
+              const a = document.createElement("a");
+              a.href = data.downloadUrl;
+              a.download = "";
+              a.textContent = "Télécharger la traduction";
+              a.style.cssText = "color:var(--accent,#34d399);font-weight:700;";
+              resultEl.replaceChildren(a);
+            } else {
+              const pre = document.createElement("pre");
+              pre.style.cssText = "white-space:pre-wrap;max-height:260px;overflow:auto;background:#020617;padding:12px;border-radius:10px;";
+              pre.textContent = data.srt || "";
+              resultEl.replaceChildren(pre);
+            }
+            break;
+          }
+          if (data.status === "failed") {
+            throw new Error(data.error || "Échec de la traduction.");
+          }
+        }
       }
-    } catch (err) {
-      statusEl.textContent = `Erreur : ${err.message}`;
-    } finally {
-      submitBtn.disabled = false;
-    }
-  });
-})();
-</script>
-<script>
-  function filterNewsItems(items) {
-    if (!Array.isArray(items)) return [];
-    return items.filter(function (item) {
-      var title = String((item && item.title) || '').toLowerCase();
-      var slug = String((item && item.slug) || '').toLowerCase();
-      var url = String((item && (item.url || item.link)) || '').toLowerCase();
 
-      if (
-        title.indexOf('validation-key') !== -1 ||
-        slug.indexOf('validation-key') !== -1 ||
-        url.indexOf('validation-key') !== -1
-      ) {
-        return false;
-      }
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
 
-      if (title.endsWith('.txt') || slug.endsWith('.txt') || url.endsWith('.txt')) {
-        return false;
-      }
+        submitBtn.disabled = true;
+        resultEl.innerHTML = "";
+        statusEl.textContent = "Envoi de la vidéo et vérification du quota...";
 
-      return true;
-    });
-  }
-</script>
+        try {
+          const fd = new FormData();
+          fd.append("video", file);
+          fd.append("sourceLang", sourceSelect.value);
+          fd.append("targetLang", targetSelect.value);
+          fd.append("outputMode", document.getElementById("vt-output-mode").value);
+          fd.append("orderId", orderInput.value.trim());
 
+          const res = await fetch("/api/translate-video", { method: "POST", body: fd });
+          const data = await res.json().catch(() => ({}));
 
+          if (res.status === 402) {
+            payLink.style.display = "inline-block";
+            if (data.paymentUrl && /^https?:\/\//i.test(data.paymentUrl)) payLink.href = data.paymentUrl;
+            statusEl.textContent = data.error || "Paiement requis pour les vidéos de plus de 5 secondes.";
+            return;
+          }
+
+          if (!res.ok) {
+            throw new Error(data.error || `Erreur serveur (${res.status})`);
+          }
+
+          if (data.jobId) {
+            statusEl.textContent = `Job lancé (${data.jobId}) — traitement asynchrone en cours...`;
+            await pollJob(data.jobId);
+          } else {
+            const pre = document.createElement("pre");
+            pre.style.whiteSpace = "pre-wrap";
+            pre.textContent = JSON.stringify(data, null, 2);
+            resultEl.replaceChildren(pre);
+          }
+        } catch (err) {
+          statusEl.textContent = `Erreur : ${err.message}`;
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
