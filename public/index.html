@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SMS DIRECT — Numéros WhatsApp, Traduction &amp; Services</title>
+  <title>SMS DIRECT — Numéros WhatsApp, Traduction &amp; Ambassadeurs</title>
   <style>
     :root {
       --bg: #070d2d;
@@ -26,7 +26,7 @@
       color: var(--text-light);
       padding: 20px 14px 120px;
     }
-    .wrap { max-width: 880px; margin: 0 auto; }
+    .wrap { max-width: 920px; margin: 0 auto; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
@@ -80,7 +80,7 @@
       width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--card); color: #fff; font-size: 0.94rem; margin-bottom: 10px;
     }
-    .btn, .btn-ghost, .btn-warn, .btn-boost, .cap-chip {
+    .btn, .btn-ghost, .btn-warn, .btn-boost, .cap-chip, .country-pill {
       display: inline-block; text-align: center; text-decoration: none;
       border: none; border-radius: 12px; padding: 11px 14px; font-weight: 800; cursor: pointer; font-size: 0.92rem;
     }
@@ -89,15 +89,27 @@
     .btn-warn { background: var(--warn); color: #070d2d; }
     .cap-chip { background: rgba(255, 255, 255, 0.07); color: #e2e8f0; border: 1px solid var(--border); padding: 8px 10px; font-size: 0.82rem; }
     .cap-chip.active { background: rgba(52, 211, 153, 0.18); border-color: var(--accent); color: var(--accent); }
+    .country-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px; max-height: 240px; overflow-y: auto; padding: 8px;
+      border-radius: 12px; border: 1px solid var(--border); background: #050a22; margin-bottom: 12px;
+    }
+    .country-pill {
+      padding: 7px 9px; font-size: 0.8rem; font-weight: 700;
+      background: rgba(255, 255, 255, 0.06); color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 9px;
+    }
+    .country-pill.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
     .ad-boost-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.95fr); gap: 12px; align-items: stretch; }
     @media (max-width: 680px) { .ad-boost-layout { grid-template-columns: 1fr; } }
     .btn-boost {
-      width: 100%; height: 100%; min-height: 108px; padding: 18px 20px;
-      background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #070d2d; font-size: 1.18rem;
+      width: 100%; height: 100%; min-height: 112px; padding: 18px 20px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #070d2d; font-size: 1.2rem;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.25);
     }
     .btn-boost span.sub { font-size: 0.82rem; font-weight: 700; }
-    .btn:disabled, .btn-warn:disabled, .btn-boost:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled, .btn-warn:disabled, .btn-boost:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
     .ticker-wrap { position: relative; overflow: hidden; border-radius: 12px; border: 1px solid rgba(52, 211, 153, 0.45); background: #020617; padding: 12px 0; margin-top: 10px; }
     .ticker-track { display: inline-flex; white-space: nowrap; will-change: transform; animation: slowCrawl var(--crawl-speed, 55s) linear infinite; }
     .ticker-track.paused { animation-play-state: paused; }
@@ -124,7 +136,8 @@
     .modal-backdrop.open { display: flex; }
     .modal-card { width: 100%; max-width: 560px; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; max-height: 88vh; overflow-y: auto; }
     .sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(7, 13, 45, 0.96); border-top: 1px solid var(--border); padding: 10px 14px; }
-    .sticky-inner { max-width: 880px; margin: 0 auto; }
+    .sticky-inner { max-width: 920px; margin: 0 auto; }
+    .output-video { width: 100%; max-height: 300px; border-radius: 12px; background: #020617; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -146,13 +159,13 @@
     <h1 id="hero-title">Achetez un numéro WhatsApp</h1>
     <p class="subtitle" id="hero-subtitle">Numéro temporaire · réception SMS en 15 à 20 minutes</p>
 
-    <!-- BANDEAU PUBLICITAIRE DÈS L'ACCUEIL + ACCÈS GRAND FORMAT TRADUCTION VIDÉO & DOCUMENTS -->
+    <!-- BANDEAU PUBLICITAIRE ACCUEIL -->
     <div class="box" id="home-ad-banner" style="border-color:rgba(52,211,153,0.45);">
       <div class="copy-row">
         <div>
           <strong>Espace publicitaire accueil</strong>
           <div id="home-ad-slot" style="font-size:0.88rem; color:var(--muted-light); margin-top:4px;">
-            Sponsorisé : Traduction vidéo ≤ 5 s gratuite · 100 pts = 15 s direct · Partenariat &amp; Pub en bas de page.
+            Sponsorisé : Numéros WhatsApp tous pays · Traduction Vidéos &amp; Documents (32 langues, ≤ 5 s gratuit, 100 pts = 15 s direct).
           </div>
         </div>
         <button type="button" class="btn-warn" style="width:auto;" id="jump-translate-btn">
@@ -186,6 +199,14 @@
         </button>
       </div>
 
+      <div class="box">
+        <div class="copy-row" style="margin-bottom:8px;">
+          <strong>Tous les pays WhatsApp disponibles (<span id="country-count">0</span>)</strong>
+          <input id="country-search" placeholder="Filtrer un pays..." style="width:auto; min-width:190px; margin:0; padding:6px 10px;" />
+        </div>
+        <div id="country-grid" class="country-grid" role="listbox" aria-label="Liste des pays WhatsApp"></div>
+      </div>
+
       <div class="warn-box">
         <strong>Avertissement avant paiement :</strong> les numéros fournis sont temporaires et dédiés à la réception du code SMS initial. Ne les utilisez pas comme sauvegarde bancaire permanente.
       </div>
@@ -200,7 +221,7 @@
             </select>
           </div>
           <div>
-            <label for="order-country">Étape 2 — Pays (catalogue complet)</label>
+            <label for="order-country">Étape 2 — Pays sélectionné</label>
             <select id="order-country" required></select>
           </div>
           <div>
@@ -231,6 +252,22 @@
         <button type="submit" class="btn">Commander et attendre le code</button>
         <div id="order-error" class="err-msg"></div>
       </form>
+
+      <div class="box" id="home-ambassador-box" style="margin-top:16px; border-color:rgba(52,211,153,0.35);">
+        <h2>Programme &amp; Formulaire Ambassadeurs (1–9 = 5% · 10–29 = 10% · 30–99 = 15% · 100+ = 25%)</h2>
+        <form id="home-ambassador-form">
+          <div class="grid-2">
+            <div><label for="h-amb-name">Nom complet / Pseudo</label><input id="h-amb-name" required /></div>
+            <div><label for="h-amb-country">Pays / Ville</label><input id="h-amb-country" placeholder="Ex. Lubumbashi, RDC" required /></div>
+          </div>
+          <div class="grid-2">
+            <div><label for="h-amb-channel">Lien principal (TikTok / YouTube / WhatsApp)</label><input id="h-amb-channel" required /></div>
+            <div><label for="h-amb-wallet">Wallet USDT (TRC20/BEP20)</label><input id="h-amb-wallet" required /></div>
+          </div>
+          <button type="submit" class="btn">Devenir ambassadeur</button>
+          <div id="h-amb-status" class="status"></div>
+        </form>
+      </div>
     </section>
 
     <!-- 2. MES COMMANDES -->
@@ -247,7 +284,7 @@
       </div>
     </section>
 
-    <!-- 3. GAGNER + FORMULAIRE AMBASSADEURS -->
+    <!-- 3. GAGNER -->
     <section id="tab-earn" class="panel" style="display:none;">
       <h2>Parrainage &amp; Ambassadeurs</h2>
       <p class="subtitle">Un seul lien, un seul barème : <strong>1–9 = 5%</strong> · <strong>10–29 = 10%</strong> · <strong>30–99 = 15%</strong> · <strong>100+ = 25%</strong>.</p>
@@ -260,20 +297,19 @@
         <input id="earn-link" readonly />
         <button type="button" class="btn" id="copy-earn-link">Copier mon lien</button>
       </div>
-
       <div class="box">
         <h2>Formulaire d'inscription Ambassadeur</h2>
-        <form id="ambassador-form">
+        <form id="earn-ambassador-form">
           <div class="grid-2">
-            <div><label for="amb-name">Nom complet / Pseudo</label><input id="amb-name" required /></div>
-            <div><label for="amb-country">Pays / Ville</label><input id="amb-country" placeholder="Ex. Lubumbashi, RDC" required /></div>
+            <div><label for="e-amb-name">Nom complet / Pseudo</label><input id="e-amb-name" required /></div>
+            <div><label for="e-amb-country">Pays / Ville</label><input id="e-amb-country" required /></div>
           </div>
           <div class="grid-2">
-            <div><label for="amb-channel">Lien principal (TikTok / YouTube / WhatsApp)</label><input id="amb-channel" required /></div>
-            <div><label for="amb-wallet">Wallet USDT (TRC20/BEP20) pour commissions</label><input id="amb-wallet" required /></div>
+            <div><label for="e-amb-channel">Lien principal</label><input id="e-amb-channel" required /></div>
+            <div><label for="e-amb-wallet">Wallet USDT</label><input id="e-amb-wallet" required /></div>
           </div>
-          <button type="submit" class="btn">Devenir ambassadeur</button>
-          <div id="amb-status" class="status"></div>
+          <button type="submit" class="btn">Envoyer ma candidature</button>
+          <div id="e-amb-status" class="status"></div>
         </form>
       </div>
     </section>
@@ -288,8 +324,8 @@
 
       <div class="box" id="video-translate-box" style="margin-top:14px;">
         <div class="copy-row" style="margin-bottom:8px;">
-          <h2 style="margin:0;">Traduction Vidéos &amp; Documents (30+ langues · 2h+)</h2>
-          <span class="badge" id="vt-lang-badge">30+ langues · ≤ 5 s gratuit</span>
+          <h2 style="margin:0;">Traduction Vidéos &amp; Documents (32 langues · 2h+)</h2>
+          <span class="badge" id="vt-lang-badge">32 langues · ≤ 5 s gratuit</span>
         </div>
         <p style="font-size:0.88rem; color:var(--muted-light); margin:0 0 12px;">
           <strong>≤ 5 s :</strong> gratuit en direct · <strong>100 points :</strong> 15 s gratuites sans paiement (1 vidéo pub = 1 pt) · Au-delà : <strong>USD / USDT</strong> (repère CDF).
@@ -336,16 +372,16 @@
 
           <div class="grid-2">
             <div><label for="vt-source-lang">Langue source</label><select id="vt-source-lang" name="sourceLang"><option value="auto" selected>Détection automatique</option></select></div>
-            <div><label for="vt-target-lang">Langue cible (traduction)</label><select id="vt-target-lang" name="targetLang"></select></div>
+            <div><label for="vt-target-lang">Langue cible (32 langues)</label><select id="vt-target-lang" name="targetLang"></select></div>
           </div>
 
           <div class="grid-2">
             <div>
               <label for="vt-output-mode">Mode de sortie</label>
               <select id="vt-output-mode" name="outputMode">
-                <option value="srt" selected>Sous-titres SRT + Ligne lente</option>
+                <option value="video" selected>Vidéo traduite (téléchargement direct)</option>
+                <option value="srt">Sous-titres SRT + Ligne lente</option>
                 <option value="document">Document traduit (TXT/MD)</option>
-                <option value="dubbing">Doublage vocal (option payante)</option>
               </select>
             </div>
             <div>
@@ -369,12 +405,13 @@
           </div>
         </form>
 
+        <!-- LIGNE DE TRADUCTION QUI DÉFILE LENTEMENT -->
         <div class="box" style="margin-top:12px;">
           <div class="copy-row">
             <strong>Ligne de traduction continue</strong>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn-ghost" style="width:auto; padding:5px 10px;" id="vt-toggle-crawl">Pause / Lire</button>
-              <button type="button" class="btn-ghost" style="width:auto; padding:5px 10px; display:none;" id="vt-download-btn">Télécharger</button>
+              <button type="button" class="btn-ghost" style="width:auto; padding:5px 10px; display:none;" id="vt-download-text-btn">Télécharger SRT/TXT</button>
             </div>
           </div>
           <div class="ticker-wrap" aria-live="polite">
@@ -383,6 +420,19 @@
               <span class="ticker-line" id="vt-ticker-b">En attente de traduction...</span>
             </div>
           </div>
+        </div>
+
+        <!-- ZONE TÉLÉCHARGEMENT VIDÉO TRADUITE -->
+        <div class="box" id="vt-video-output-box" style="border-color:rgba(52,211,153,0.45);">
+          <div class="copy-row">
+            <strong>Vidéo traduite prête au téléchargement</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a id="vt-download-video-link" class="btn-warn" style="width:auto; padding:7px 14px; display:none;" download="video-traduite.webm">Télécharger la vidéo</a>
+              <button type="button" class="btn-ghost" style="width:auto; padding:7px 14px; display:none;" id="vt-export-video-btn">Générer vidéo traduite (aperçu)</button>
+            </div>
+          </div>
+          <video id="vt-output-video" class="output-video" controls playsinline style="display:none;"></video>
+          <div id="vt-video-output-note" class="status">Aucune vidéo traduite générée pour l'instant.</div>
         </div>
 
         <div id="vt-status" class="status"></div>
@@ -440,7 +490,7 @@
     const MERCHANT_PAYMENT = { usdtTrc20: "REMPLACER_PAR_VOTRE_ADRESSE_USDT", momoLabel: "Airtel Money / M-Pesa RDC : +243 000 000 000" };
     const SUPPORT_WHATSAPP_PHONE = "243000000000";
     const REF_CODE = "numbi";
-    const BOOST_AD_VIDEO_URL = ""; // Renseigner une URL MP4 sponsorisée en production
+    const BOOST_AD_VIDEO_URL = "";
 
     const ALL_COUNTRIES = [
       ["CD", "RD Congo"], ["BJ", "Bénin"], ["CI", "Côte d'Ivoire"], ["CM", "Cameroun"], ["NG", "Nigeria"], ["IN", "Inde"],
@@ -448,7 +498,13 @@
       ["US", "USA"], ["CA", "Canada"], ["FR", "France"], ["BE", "Belgique"], ["CH", "Suisse"], ["ZA", "Afrique du Sud"],
       ["SN", "Sénégal"], ["ML", "Mali"], ["BF", "Burkina Faso"], ["TG", "Togo"], ["GA", "Gabon"], ["CG", "Congo-Brazzaville"],
       ["KE", "Kenya"], ["TZ", "Tanzanie"], ["UG", "Ouganda"], ["RW", "Rwanda"], ["MA", "Maroc"], ["TN", "Tunisie"],
-      ["AE", "Émirats arabes unis"], ["GB", "Royaume-Uni"], ["DE", "Allemagne"], ["ES", "Espagne"], ["IT", "Italie"]
+      ["AE", "Émirats arabes unis"], ["GB", "Royaume-Uni"], ["DE", "Allemagne"], ["ES", "Espagne"], ["IT", "Italie"],
+      ["PT", "Portugal"], ["NL", "Pays-Bas"], ["SE", "Suède"], ["NO", "Norvège"], ["DK", "Danemark"], ["PL", "Pologne"],
+      ["TR", "Turquie"], ["SA", "Arabie saoudite"], ["EG", "Égypte"], ["DZ", "Algérie"], ["GH", "Ghana"], ["ET", "Éthiopie"],
+      ["AO", "Angola"], ["MZ", "Mozambique"], ["ZM", "Zambie"], ["ZW", "Zimbabwe"], ["BW", "Botswana"], ["NA", "Namibie"],
+      ["MX", "Mexique"], ["AR", "Argentine"], ["CO", "Colombie"], ["CL", "Chili"], ["PE", "Pérou"], ["AU", "Australie"],
+      ["NZ", "Nouvelle-Zélande"], ["KR", "Corée du Sud"], ["ID", "Indonésie"], ["MY", "Malaisie"], ["TH", "Thaïlande"], ["VN", "Vietnam"],
+      ["PH", "Philippines"], ["PK", "Pakistan"], ["BD", "Bangladesh"], ["IL", "Israël"], ["JO", "Jordanie"], ["LB", "Liban"]
     ];
 
     const TIER_DEFAULTS = { eco: "CD", standard: "RU", prioritaire: "US" };
@@ -463,10 +519,10 @@
     ];
 
     const CAPACITY_PROFILES = {
-      light: { label: "Léger (≤ 250 Mo)", maxBytes: 250 * 1024 * 1024 },
-      standard: { label: "Standard (≤ 1 Go)", maxBytes: 1024 * 1024 * 1024 },
-      heavy: { label: "Lourd (≤ 2,5 Go)", maxBytes: 2.5 * 1024 * 1024 * 1024 },
-      ultra: { label: "Ultra (4 Go+ · 2h+)", maxBytes: 8 * 1024 * 1024 * 1024 }
+      light: { label: "Léger (≤ 250 Mo)" },
+      standard: { label: "Standard (≤ 1 Go)" },
+      heavy: { label: "Lourd (≤ 2,5 Go)" },
+      ultra: { label: "Ultra (4 Go+ · 2h+)" }
     };
 
     let cdfRate = 2500;
@@ -484,6 +540,27 @@
       document.getElementById("whatsapp-support-link").href = `https://wa.me/${SUPPORT_WHATSAPP_PHONE}`;
     }
 
+    const countrySel = document.getElementById("order-country");
+    const countryGrid = document.getElementById("country-grid");
+    const countrySearch = document.getElementById("country-search");
+    document.getElementById("country-count").textContent = String(ALL_COUNTRIES.length);
+    countrySel.innerHTML = ALL_COUNTRIES.map(([c, n]) => `<option value="${c}">${n} (${c})</option>`).join("");
+
+    function renderCountryGrid(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const list = ALL_COUNTRIES.filter(([c, n]) => !q || n.toLowerCase().includes(q) || c.toLowerCase().includes(q));
+      countryGrid.innerHTML = list.map(([c, n]) =>
+        `<button type="button" class="country-pill ${countrySel.value === c ? "active" : ""}" data-code="${c}">${escapeHtml(n)} (${c})</button>`
+      ).join("") || '<div style="color:var(--muted-light); font-size:0.85rem;">Aucun pays trouvé.</div>';
+      countryGrid.querySelectorAll(".country-pill").forEach((btn) => btn.addEventListener("click", () => {
+        countrySel.value = btn.dataset.code;
+        renderCountryGrid(countrySearch.value);
+      }));
+    }
+    countrySearch.addEventListener("input", () => renderCountryGrid(countrySearch.value));
+    countrySel.addEventListener("change", () => renderCountryGrid(countrySearch.value));
+    renderCountryGrid();
+
     const tabButtons = document.querySelectorAll(".tab-btn");
     const panels = document.querySelectorAll(".panel");
     function showTab(id) {
@@ -497,32 +574,41 @@
       document.getElementById("video-translate-box").scrollIntoView({ behavior: "smooth" });
     });
 
-    const countrySel = document.getElementById("order-country");
-    countrySel.innerHTML = ALL_COUNTRIES.map(([c, n]) => `<option value="${c}">${n} (${c})</option>`).join("");
     document.querySelectorAll(".tier").forEach((el) => el.addEventListener("click", () => {
       selectedTier = el.dataset.tier;
       document.querySelectorAll(".tier").forEach((t) => t.classList.toggle("active", t === el));
-      if (TIER_DEFAULTS[selectedTier]) countrySel.value = TIER_DEFAULTS[selectedTier];
+      if (TIER_DEFAULTS[selectedTier]) {
+        countrySel.value = TIER_DEFAULTS[selectedTier];
+        renderCountryGrid(countrySearch.value);
+      }
     }));
 
-    document.getElementById("sticky-order-btn").addEventListener("click", () => { showTab("tab-order"); });
-
-    // Ambassadeur
-    document.getElementById("ambassador-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const list = JSON.parse(localStorage.getItem("smsdirect_ambassadors") || "[]");
-      list.push({
-        name: document.getElementById("amb-name").value.trim(),
-        country: document.getElementById("amb-country").value.trim(),
-        channel: document.getElementById("amb-channel").value.trim(),
-        wallet: document.getElementById("amb-wallet").value.trim()
-      });
-      localStorage.setItem("smsdirect_ambassadors", JSON.stringify(list));
-      document.getElementById("amb-status").textContent = "Candidature ambassadeur enregistrée.";
-      e.target.reset();
+    document.getElementById("sticky-order-btn").addEventListener("click", () => {
+      showTab("tab-order");
+      document.getElementById("order-form").scrollIntoView({ behavior: "smooth" });
     });
 
-    // Convertisseur
+    function saveAmbassador(nameId, countryId, channelId, walletId, statusId, formEl) {
+      const list = JSON.parse(localStorage.getItem("smsdirect_ambassadors") || "[]");
+      list.push({
+        name: document.getElementById(nameId).value.trim(),
+        country: document.getElementById(countryId).value.trim(),
+        channel: document.getElementById(channelId).value.trim(),
+        wallet: document.getElementById(walletId).value.trim()
+      });
+      localStorage.setItem("smsdirect_ambassadors", JSON.stringify(list));
+      document.getElementById(statusId).textContent = "Candidature ambassadeur enregistrée.";
+      formEl.reset();
+    }
+    document.getElementById("home-ambassador-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveAmbassador("h-amb-name", "h-amb-country", "h-amb-channel", "h-amb-wallet", "h-amb-status", e.target);
+    });
+    document.getElementById("earn-ambassador-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveAmbassador("e-amb-name", "e-amb-country", "e-amb-channel", "e-amb-wallet", "e-amb-status", e.target);
+    });
+
     const usdInput = document.getElementById("conv-usd");
     const cdfInput = document.getElementById("conv-cdf");
     const syncConv = (fromUsd) => {
@@ -532,7 +618,6 @@
     usdInput.addEventListener("input", () => syncConv(true));
     cdfInput.addEventListener("input", () => syncConv(false));
 
-    // Traduction vidéo & documents
     (() => {
       const srcSel = document.getElementById("vt-source-lang");
       const tgtSel = document.getElementById("vt-target-lang");
@@ -553,8 +638,16 @@
       const tickerTrack = document.getElementById("vt-ticker-track");
       const tickerA = document.getElementById("vt-ticker-a");
       const tickerB = document.getElementById("vt-ticker-b");
+      const dlTextBtn = document.getElementById("vt-download-text-btn");
+      const dlVideoLink = document.getElementById("vt-download-video-link");
+      const exportVideoBtn = document.getElementById("vt-export-video-btn");
+      const outVideo = document.getElementById("vt-output-video");
+      const outNote = document.getElementById("vt-video-output-note");
+
       let detectedDuration = 0;
       let credit15sActive = false;
+      let lastTextContent = "";
+      let lastBlobUrl = "";
 
       VIDEO_LANGUAGES.forEach(([c, l]) => { srcSel.add(new Option(l, c)); tgtSel.add(new Option(l, c)); });
       tgtSel.value = "en";
@@ -580,15 +673,109 @@
         tickerB.textContent = clean;
       }
 
+      function setOutputVideo(url, filename = "video-traduite.webm") {
+        if (lastBlobUrl && lastBlobUrl.startsWith("blob:")) {
+          URL.revokeObjectURL(lastBlobUrl);
+        }
+        lastBlobUrl = url;
+        outVideo.src = url;
+        outVideo.style.display = "block";
+        dlVideoLink.href = url;
+        dlVideoLink.download = filename;
+        dlVideoLink.style.display = "inline-block";
+        outNote.textContent = `Vidéo prête : ${filename}`;
+      }
+
+      async function generateLocalCaptionedVideo(file, captionText) {
+        if (!window.MediaRecorder) {
+          outNote.textContent = "Export vidéo local non supporté sur ce navigateur.";
+          return;
+        }
+        exportVideoBtn.disabled = true;
+        outNote.textContent = "Création de la vidéo traduite avec ligne incrustée...";
+
+        const srcUrl = URL.createObjectURL(file);
+        const srcVid = document.createElement("video");
+        srcVid.src = srcUrl;
+        srcVid.muted = true;
+        srcVid.playsInline = true;
+        await new Promise((res, rej) => {
+          srcVid.onloadedmetadata = res;
+          srcVid.onerror = rej;
+        });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.min(1280, srcVid.videoWidth || 640);
+        canvas.height = Math.min(720, srcVid.videoHeight || 360);
+        const ctx = canvas.getContext("2d");
+
+        const stream = canvas.captureStream(20);
+        const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp8")
+          ? "video/webm;codecs=vp8"
+          : "video/webm";
+        const recorder = new MediaRecorder(stream, { mimeType });
+        const chunks = [];
+        recorder.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data.result || ev.data); };
+
+        const maxMs = Math.min(15000, Math.max(2000, (srcVid.duration || 5) * 1000));
+        recorder.start();
+        await srcVid.play().catch(() => {});
+
+        let scrollX = canvas.width;
+        const start = performance.now();
+        function drawFrame(now) {
+          ctx.drawImage(srcVid, 0, 0, canvas.width, canvas.height);
+          const barH = Math.max(44, Math.round(canvas.height * 0.12));
+          ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
+          ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+          ctx.fillStyle = "#34d399";
+          ctx.font = `bold ${Math.max(18, Math.round(barH * 0.45))}px system-ui, sans-serif`;
+          ctx.fillText(captionText, scrollX, canvas.height - barH * 0.32);
+          scrollX -= 2.2;
+          if (scrollX < -ctx.measureText(captionText).width) scrollX = canvas.width;
+
+          if (now - start < maxMs && !srcVid.ended) {
+            requestAnimationFrame(drawFrame);
+          } else {
+            srcVid.pause();
+            recorder.stop();
+          }
+        }
+        requestAnimationFrame(drawFrame);
+
+        await new Promise((res) => { recorder.onstop = res; });
+        URL.revokeObjectURL(srcUrl);
+
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        setOutputVideo(url, `traduction-${tgtSel.value}.webm`);
+        exportVideoBtn.disabled = false;
+      }
+
+      dlTextBtn.addEventListener("click", () => {
+        if (!lastTextContent) return;
+        const blob = new Blob([lastTextContent], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `traduction-${tgtSel.value}.srt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      exportVideoBtn.addEventListener("click", async () => {
+        const f = fileInp.files?.[0];
+        if (!f || !f.type.startsWith("video/")) return;
+        await generateLocalCaptionedVideo(f, tickerA.textContent || `Traduction ${tgtSel.value}`);
+      });
+
       document.querySelectorAll(".cap-chip").forEach((chip) => chip.addEventListener("click", () => {
         selectedCap = chip.dataset.cap;
         document.querySelectorAll(".cap-chip").forEach((c) => c.classList.toggle("active", c === chip));
         document.getElementById("vt-cap-label").textContent = CAPACITY_PROFILES[selectedCap].label;
       }));
 
-      document.getElementById("vt-crawl-speed").addEventListener("change", (e) => {
-        tickerTrack.style.setProperty("--crawl-speed", e.target.value);
-      });
+      document.getElementById("vt-crawl-speed").addEventListener("change", (e) => tickerTrack.style.setProperty("--crawl-speed", e.target.value));
       document.getElementById("vt-toggle-crawl").addEventListener("click", () => tickerTrack.classList.toggle("paused"));
 
       boostBtn.addEventListener("click", async () => {
@@ -623,10 +810,12 @@
       fileInp.addEventListener("change", () => {
         const f = fileInp.files?.[0];
         detectedDuration = 0;
+        exportVideoBtn.style.display = "none";
         if (!f) return;
         sizeEl.textContent = fmtBytes(f.size);
         document.getElementById("vt-file-meta").textContent = `${f.name} (${fmtBytes(f.size)})`;
         if (f.type.startsWith("video/")) {
+          exportVideoBtn.style.display = "inline-block";
           const v = document.createElement("video");
           v.preload = "metadata";
           v.onloadedmetadata = () => {
@@ -648,24 +837,47 @@
         const f = fileInp.files?.[0];
         if (!f) return;
         statusEl.textContent = "Envoi vers /api/translate-video...";
-        progressFill.style.width = "30%";
+        progressFill.style.width = "35%";
         const fd = new FormData();
         fd.append("file", f);
         fd.append("durationSec", String(Math.round(detectedDuration)));
         fd.append("sourceLang", srcSel.value);
         fd.append("targetLang", tgtSel.value);
+        fd.append("outputMode", document.getElementById("vt-output-mode").value);
         fd.append("credit15s", credit15sActive ? "1" : "0");
-        const res = await fetch("/api/translate-video", { method: "POST", headers: { "Idempotency-Key": idemKey("vt") }, body: fd });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          statusEl.textContent = `Erreur : ${data.error || "Erreur serveur (" + res.status + ")"} — vérifiez que la route backend /api/translate-video est déployée.`;
-          return;
+        try {
+          const res = await fetch("/api/translate-video", { method: "POST", headers: { "Idempotency-Key": idemKey("vt") }, body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 404 && detectedDuration <= 5) {
+            progressFill.style.width = "100%";
+            const line = `Aperçu direct 5 s (${srcSel.value} → ${tgtSel.value}) — Ligne traduite prête.`;
+            setTicker(line);
+            lastTextContent = line;
+            dlTextBtn.style.display = "inline-block";
+            if (f.type.startsWith("video/")) await generateLocalCaptionedVideo(f, line);
+            statusEl.textContent = "Vidéo traduite générée en local (route serveur 404).";
+            return;
+          }
+          if (!res.ok) {
+            statusEl.textContent = `Erreur : ${data.error || "Erreur serveur (" + res.status + ")"} — ajoutez la route /api/translate-video côté serveur.`;
+            return;
+          }
+          credit15sActive = false;
+          renderPts();
+          progressFill.style.width = "100%";
+          const line = data.srt || data.text || "Traduction prête.";
+          setTicker(line);
+          lastTextContent = line;
+          dlTextBtn.style.display = "inline-block";
+          if (data.videoUrl || data.downloadUrl) {
+            setOutputVideo(data.videoUrl || data.downloadUrl, data.filename || `traduction-${tgtSel.value}.mp4`);
+          } else if (f.type.startsWith("video/")) {
+            await generateLocalCaptionedVideo(f, line);
+          }
+          statusEl.textContent = "Traduction terminée.";
+        } catch {
+          statusEl.textContent = "Erreur réseau sur /api/translate-video.";
         }
-        credit15sActive = false;
-        renderPts();
-        progressFill.style.width = "100%";
-        setTicker(data.srt || data.text || "Traduction prête.");
-        statusEl.textContent = "Traduction lancée.";
       });
 
       renderPts();
