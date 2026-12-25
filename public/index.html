@@ -12,6 +12,7 @@
       --text-light: #ffffff;
       --text-dark: #0f172a;
       --muted: #cbd5e1;
+      --muted-dark: #475569;
       --accent: #34d399;
       --accent-dark: #059669;
       --warn: #f59e0b;
@@ -56,7 +57,7 @@
     }
     .slot-card.active, .partner-card.active { border-color: var(--accent); }
     .slot-price { font-size: 1.2rem; font-weight: 900; color: var(--accent-dark); }
-    .slot-meta { font-size: 0.85rem; color: var(--muted-dark, #475569); }
+    .slot-meta { font-size: 0.85rem; color: var(--muted-dark); }
 
     .dur-card {
       background: #050a22; border: 2px solid var(--border); border-radius: 12px; padding: 10px;
@@ -80,6 +81,7 @@
     .btn { background: var(--accent); color: #052e16; width: 100%; }
     .btn-warn { background: var(--warn); color: #070d2d; }
     .btn-ghost { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     .doc-chip, .cap-chip {
       background: rgba(255, 255, 255, 0.06); color: #e2e8f0;
       border: 1px solid var(--border); padding: 7px 10px; font-size: 0.8rem;
@@ -119,10 +121,28 @@
     .status { color: #a7f3d0; font-size: 0.88rem; margin-top: 6px; }
     .err { color: #fca5a5; font-size: 0.88rem; margin-top: 6px; }
     .warn-note { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; border-radius: 10px; padding: 10px; font-size: 0.84rem; margin-bottom: 10px; }
+    .fee-banner {
+      background: rgba(52, 211, 153, 0.09); border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+    }
+    .dropzone {
+      border: 2px dashed rgba(52, 211, 153, 0.55); background: #050a22;
+      border-radius: 12px; padding: 14px; text-align: center; cursor: pointer; margin-bottom: 10px;
+    }
+    .dropzone.drag { border-color: var(--warn); background: rgba(245, 158, 11, 0.1); }
+    .page-list { display: grid; gap: 8px; margin-bottom: 12px; }
+    .page-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: #050a22; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+    }
+    .page-thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+    .result-card {
+      background: #050a22; border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+    }
     .ad-frame { width: 300px; max-width: 100%; height: 250px; border: 0; border-radius: 10px; background: #050a22; display: block; margin: 8px auto 0; }
     .sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(7, 13, 45, 0.96); border-top: 1px solid var(--border); padding: 10px 14px; }
     .sticky-inner { max-width: 980px; margin: 0 auto; }
-    .doc-preview { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid var(--border); display: none; margin-top: 8px; }
     .product-showcase {
       display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
       background: #050a22; border: 1px dashed rgba(52, 211, 153, 0.5); border-radius: 12px; padding: 12px; margin-bottom: 12px;
@@ -162,17 +182,17 @@
       <div class="box row" style="border-color:rgba(52,211,153,0.45);">
         <div>
           <strong>Options de traduction &amp; régie</strong>
-          <div style="font-size:0.85rem; color:var(--muted);">5 s gratuit · 100 pts = 15 s · Espaces produits &amp; Partenaires 100 $ / 1 000 $ / mois</div>
+          <div style="font-size:0.85rem; color:var(--muted);">Passeport/Docs : 10 $ / page · Vidéos 5 s gratuit · Partenaires 100 $ / 1 000 $ / mois</div>
         </div>
         <div class="row">
           <button type="button" class="btn-warn" id="go-translate-btn">Traducteur des vidéos</button>
-          <button type="button" class="btn-ghost" id="go-passport-btn">Passeport &amp; documents</button>
+          <button type="button" class="btn-ghost" id="go-passport-btn">Passeport (10$/page)</button>
           <button type="button" class="btn-ghost" id="go-ads-btn">Espaces pub</button>
           <button type="button" class="btn-ghost" id="go-partners-btn">Partenaires</button>
         </div>
       </div>
 
-      <!-- BANNIÈRE PUBLICITAIRE 300x250 (CODE 2) -->
+      <!-- BANNIÈRE PUBLICITAIRE 300x250 -->
       <div class="box">
         <div class="row">
           <strong>Espace sponsorisé</strong>
@@ -368,23 +388,35 @@
       <div id="vt-err" class="err"></div>
     </section>
 
-    <!-- 5. TRADUCTEUR DE PASSEPORT & DOCUMENTS -->
+    <!-- 5. TRADUCTEUR DE PASSEPORT & DOCUMENTS (10 $ / PAGE + ENVOI & TÉLÉCHARGEMENT FACILES) -->
     <section id="tab-passport" class="panel" style="display:none;">
       <div class="box" style="border-color:rgba(52,211,153,0.45);">
         <div class="row" style="margin-bottom:8px;">
-          <strong>Traducteur de passeport &amp; documents (PDF, photo, tout format)</strong>
-          <span class="badge" id="pass-cap-badge">Léger · ≤ 250 Mo</span>
+          <strong>Traducteur de passeport &amp; documents (10 $ USD / page · 32 langues)</strong>
+          <span class="badge" id="pass-cap-badge">1 page · 10 USD</span>
         </div>
         <div class="warn-note">
           Aperçu de traduction automatique pour préparation de dossier. Ne remplace pas une traduction assermentée officielle si exigée par une administration.
         </div>
 
-        <label>Capacité de documents</label>
+        <label>Capacité de traitement (multi-pages / fichiers lourds)</label>
         <div class="grid-4" id="pass-cap-chips" style="margin-bottom:10px;">
           <button type="button" class="cap-chip active" data-cap="Léger · ≤ 250 Mo">Léger · ≤ 250 Mo</button>
           <button type="button" class="cap-chip" data-cap="Standard · ≤ 1 Go">Standard · ≤ 1 Go</button>
           <button type="button" class="cap-chip" data-cap="Lourd · ≤ 2,5 Go">Lourd · ≤ 2,5 Go</button>
           <button type="button" class="cap-chip" data-cap="Ultra · 4 Go+ (multi-pages)">Ultra · 4 Go+</button>
+        </div>
+
+        <div class="fee-banner row">
+          <div>
+            Pages : <strong id="pass-pages-count" style="color:var(--accent);">1</strong> × <strong>10 USD</strong>
+            = <strong id="pass-fee-usd" style="color:var(--accent); font-size:1.05rem;">10 USD / USDT</strong>
+            (<strong id="pass-fee-cdf">25 000 CDF</strong> repère)
+          </div>
+          <div class="row">
+            <button type="button" class="btn-ghost btn-sm" id="pass-minus-page">- Page</button>
+            <button type="button" class="btn-ghost btn-sm" id="pass-plus-page">+ Page</button>
+          </div>
         </div>
 
         <div class="row" id="pass-chips" style="margin-bottom:10px; justify-content:flex-start;">
@@ -396,6 +428,15 @@
           <button type="button" class="doc-chip" data-doc="Permis de conduire">Permis</button>
           <button type="button" class="doc-chip" data-doc="Diplôme / Relevé de notes">Diplôme</button>
         </div>
+
+        <!-- Envoi de pages facile (Glisser-déposer + multi-fichiers) -->
+        <div id="pass-dropzone" class="dropzone" role="button" tabindex="0">
+          <strong>Glissez vos pages ici ou cliquez pour ajouter (Photo, PDF, TXT, DOC)</strong>
+          <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">Chaque fichier ajouté incrémente automatiquement le nombre de pages (10 $ / page).</div>
+          <input id="pass-files" type="file" accept="image/*,.pdf,.txt,.doc,.docx" multiple style="display:none;" />
+        </div>
+
+        <div id="pass-page-list" class="page-list"></div>
 
         <form id="passport-form">
           <div class="grid-3">
@@ -411,46 +452,62 @@
                 <option value="Diplôme / Relevé de notes">Diplôme / Relevé de notes</option>
               </select>
             </div>
-            <div><label for="pass-target-lang">Langue de traduction</label><select id="pass-target-lang"></select></div>
-            <div><label for="pass-file">PDF, photo ou document</label><input id="pass-file" type="file" accept="image/*,.pdf,.txt,.doc,.docx" /></div>
+            <div><label for="pass-target-lang">Langue de traduction (32 langues)</label><select id="pass-target-lang"></select></div>
+            <div><label for="pass-page-qty">Nombre de pages facturées</label><input id="pass-page-qty" type="number" min="1" max="200" value="1" required /></div>
           </div>
+
           <div class="grid-3">
+            <div>
+              <label for="pass-payment">Mode de paiement</label>
+              <select id="pass-payment">
+                <option value="usdt">USDT (TRC20 / BEP20)</option>
+                <option value="airtel_money">Airtel Money</option>
+                <option value="mpesa">M-Pesa</option>
+                <option value="orange_money">Orange Money</option>
+                <option value="africell">Africell</option>
+                <option value="tmb_pepele">TMB / Pepele Mobile</option>
+                <option value="western_union">Western Union</option>
+              </select>
+            </div>
+            <div><label for="pass-reference">Référence / Hash paiement</label><input id="pass-reference" placeholder="TXN-... ou Hash USDT (requis)" required /></div>
             <div><label for="pass-country">Pays émetteur</label><input id="pass-country" placeholder="Ex. RD Congo" /></div>
+          </div>
+
+          <div class="grid-3">
             <div><label for="pass-number">Numéro de document</label><input id="pass-number" placeholder="Ex. OP1234567" /></div>
             <div><label for="pass-holder">Nom &amp; Prénoms</label><input id="pass-holder" placeholder="Ex. NUMBI NDAY GUY" /></div>
-          </div>
-          <div class="grid-3">
             <div><label for="pass-dob">Date de naissance</label><input id="pass-dob" placeholder="JJ/MM/AAAA" /></div>
+          </div>
+
+          <div class="grid-2">
             <div><label for="pass-expiry">Date d'expiration</label><input id="pass-expiry" placeholder="JJ/MM/AAAA" /></div>
             <div><label for="pass-mrz">Ligne MRZ / Mentions</label><input id="pass-mrz" placeholder="P&lt;COD..." /></div>
           </div>
+
           <label for="pass-notes">Texte complémentaire / Tampons à traduire</label>
-          <textarea id="pass-notes" rows="2" placeholder="Mentions visibles sur la page..."></textarea>
+          <textarea id="pass-notes" rows="2" placeholder="Mentions visibles sur les pages..."></textarea>
+
           <div class="row">
-            <button type="submit" class="btn" style="width:auto; flex:1 1 220px;">Traduire le document</button>
+            <button type="submit" class="btn" style="width:auto; flex:1 1 220px;" id="pass-submit-btn">Envoyer &amp; traduire (10 USD)</button>
             <button type="button" class="btn-ghost" id="pass-speak-btn" style="display:none;">Écouter synthèse</button>
-            <a id="pass-dl-txt" class="btn-ghost" style="display:none;" download="document-traduit.txt">Télécharger TXT</a>
-            <button type="button" class="btn-warn" id="pass-print-btn" style="display:none;">Fiche imprimable / PDF</button>
+            <a id="pass-dl-all-txt" class="btn-warn" style="display:none;" download="passeport-traduit-complet.txt">Télécharger tout (TXT)</a>
+            <button type="button" class="btn-ghost" id="pass-print-btn" style="display:none;">Fiche imprimable / PDF</button>
           </div>
         </form>
 
-        <img id="pass-preview-img" class="doc-preview" alt="Aperçu du document" />
         <div id="pass-status" class="status"></div>
-        <pre id="pass-output" class="box" style="margin-top:8px; white-space:pre-wrap; font-size:0.86rem; display:none;"></pre>
+        <div id="pass-err" class="err"></div>
+        <div id="pass-results"></div>
       </div>
     </section>
 
-    <!-- 6. OPTION DÉDIÉE : ESPACES PUBLICITAIRES (ACHAT D'ESPACE PRODUIT + PRIX AFFICHÉS) -->
+    <!-- 6. ESPACES PUBLICITAIRES -->
     <section id="tab-ads" class="panel" style="display:none;">
       <div class="box" style="border-color:rgba(52,211,153,0.45);">
         <div class="row" style="margin-bottom:8px;">
           <strong>Espaces publicitaires — Achetez un espace pour vos produits</strong>
           <span class="badge">Tarifs affichés en direct</span>
         </div>
-        <p style="color:var(--muted); font-size:0.88rem; margin:0 0 12px;">
-          Choisissez l'emplacement de votre produit : le tarif est affiché directement sur chaque carte et dans l'aperçu de réservation.
-        </p>
-
         <div class="grid-3" id="ad-slots-grid" style="margin-bottom:14px;">
           <button type="button" class="slot-card active" data-slot="Bannière Accueil 300×250" data-usd="25">
             <div><strong>Bannière Accueil</strong><div class="slot-meta">Visible dès l'arrivée · 30 jours</div></div>
@@ -506,17 +563,13 @@
       </div>
     </section>
 
-    <!-- 7. OPTION DÉDIÉE : PARTENAIRES PUBLICITAIRES (100 $ / 1 000 $ PAR MOIS) -->
+    <!-- 7. PARTENAIRES PUBLICITAIRES -->
     <section id="tab-partners" class="panel" style="display:none;">
       <div class="box" style="border-color:rgba(245,158,11,0.55);">
         <div class="row" style="margin-bottom:8px;">
           <strong>Partenaires publicitaires — Formules mensuelles</strong>
           <span class="badge">100 $ &amp; 1 000 $ / mois</span>
         </div>
-        <p style="color:var(--muted); font-size:0.88rem; margin:0 0 12px;">
-          Devenez partenaire officiel de SMS DIRECT avec visibilité dédiée sur l'accueil, les outils de traduction et le réseau ambassadeurs.
-        </p>
-
         <div class="grid-2" style="margin-bottom:14px;">
           <button type="button" class="partner-card active" data-partner="Partenaire Argent (100 $ / mois)" data-usd="100">
             <div class="row"><strong>Partenaire Argent</strong><span class="slot-price">100 $ / mois</span></div>
@@ -571,6 +624,7 @@
     "use strict";
     const SUPPORT_WA = "243000000000";
     const CDF_RATE = 2500;
+    const PASSPORT_PRICE_PER_PAGE = 10; // 10 $ USD par page
     const DIRECT_AD_URL = "https://araplhn.org/4/513e92342fbfbbc12e454abf7ed19161";
     const BANNER_KEY = "54cf56369ea243431eb07f24881101b9";
     const BANNER_SRC = "https://bauval.org/22/54cf56369ea243431eb07f24881101b9";
@@ -609,6 +663,9 @@
 
     let durationSec = 0;
     let uiSoundEnabled = true;
+
+    const fmtNum = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    const fmtCdf = (usd) => `${fmtNum(usd * CDF_RATE)} CDF`;
 
     function playUiSound(type = "chime") {
       if (!uiSoundEnabled || type === "none") return;
@@ -883,60 +940,211 @@
       v.src = URL.createObjectURL(f);
     });
 
-    // Passeport & documents
+    // Passeport & documents : 10 $ / page + envoi multi-pages + téléchargement facile
     const passDocSelect = document.getElementById("pass-doc-type");
+    const passQtyInput = document.getElementById("pass-page-qty");
+    const passDropzone = document.getElementById("pass-dropzone");
+    const passFilesInput = document.getElementById("pass-files");
+    const passPageList = document.getElementById("pass-page-list");
+    const passResults = document.getElementById("pass-results");
+
     let passCapacity = "Léger · ≤ 250 Mo";
+    let uploadedPages = []; // { name, size, previewUrl, textSnippet }
+    let lastCombinedText = "";
+    let lastBlobUrl = "";
+
+    const getPageCount = () => Math.max(1, Number(passQtyInput.value || 1));
+
+    const syncPassportPricing = () => {
+      const pages = getPageCount();
+      const totalUsd = pages * PASSPORT_PRICE_PER_PAGE;
+      document.getElementById("pass-pages-count").textContent = String(pages);
+      document.getElementById("pass-fee-usd").textContent = `${fmtNum(totalUsd)} USD / USDT`;
+      document.getElementById("pass-fee-cdf").textContent = fmtCdf(totalUsd);
+      document.getElementById("pass-cap-badge").textContent = `${pages} page${pages > 1 ? "s" : ""} · ${fmtNum(totalUsd)} USD`;
+      document.getElementById("pass-submit-btn").textContent = `Envoyer & traduire (${fmtNum(totalUsd)} USD)`;
+    };
+
+    const renderUploadedPages = () => {
+      if (!uploadedPages.length) {
+        passPageList.innerHTML = "";
+        return;
+      }
+      passPageList.innerHTML = uploadedPages.map((p, idx) => `
+        <div class="page-item">
+          <div class="row">
+            ${p.previewUrl ? `<img class="page-thumb" src="${p.previewUrl}" alt="Page ${idx + 1}" />` : `<span class="badge">DOC</span>`}
+            <div>
+              <strong>Page ${idx + 1} · ${p.name}</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">${(p.size / 1024).toFixed(1)} Ko · 10 USD</div>
+            </div>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" data-rm="${idx}">Retirer</button>
+        </div>
+      `).join("");
+      passPageList.querySelectorAll("button[data-rm]").forEach((btn) => btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.rm);
+        const removed = uploadedPages.splice(idx, 1)[0];
+        if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+        passQtyInput.value = String(Math.max(1, uploadedPages.length || 1));
+        syncPassportPricing();
+        renderUploadedPages();
+      }));
+    };
+
+    async function addPages(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      for (const f of files) {
+        const previewUrl = f.type.startsWith("image/") ? URL.createObjectURL(f) : "";
+        let textSnippet = "";
+        if (f.type === "text/plain" || f.name.toLowerCase().endsWith(".txt")) {
+          textSnippet = (await f.text().catch(() => "")).slice(0, 600);
+        }
+        uploadedPages.push({ name: f.name, size: f.size, previewUrl, textSnippet });
+      }
+      passQtyInput.value = String(Math.max(1, uploadedPages.length));
+      syncPassportPricing();
+      renderUploadedPages();
+      playUiSound("chime");
+    }
+
+    passDropzone.addEventListener("click", () => passFilesInput.click());
+    passDropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") passFilesInput.click(); });
+    passDropzone.addEventListener("dragover", (e) => { e.preventDefault(); passDropzone.classList.add("drag"); });
+    passDropzone.addEventListener("dragleave", () => passDropzone.classList.remove("drag"));
+    passDropzone.addEventListener("drop", (e) => { e.preventDefault(); passDropzone.classList.remove("drag"); addPages(e.dataTransfer?.files); });
+    passFilesInput.addEventListener("change", (e) => addPages(e.target.files));
+
+    document.getElementById("pass-minus-page").addEventListener("click", () => {
+      passQtyInput.value = String(Math.max(1, getPageCount() - 1));
+      syncPassportPricing();
+    });
+    document.getElementById("pass-plus-page").addEventListener("click", () => {
+      passQtyInput.value = String(Math.min(200, getPageCount() + 1));
+      syncPassportPricing();
+    });
+    passQtyInput.addEventListener("input", syncPassportPricing);
+
     document.querySelectorAll("#pass-cap-chips .cap-chip").forEach((chip) => chip.addEventListener("click", () => {
       document.querySelectorAll("#pass-cap-chips .cap-chip").forEach((c) => c.classList.toggle("active", c === chip));
-      passCapacity = chip.dataset.cap; document.getElementById("pass-cap-badge").textContent = passCapacity;
+      passCapacity = chip.dataset.cap;
+      playUiSound("chime");
     }));
+
     document.querySelectorAll("#pass-chips .doc-chip").forEach((chip) => chip.addEventListener("click", () => {
       document.querySelectorAll("#pass-chips .doc-chip").forEach((c) => c.classList.toggle("active", c === chip));
       passDocSelect.value = chip.dataset.doc;
     }));
-    const passFile = document.getElementById("pass-file");
-    const passImg = document.getElementById("pass-preview-img");
-    passFile.addEventListener("change", () => {
-      const f = passFile.files?.[0];
-      if (f && f.type.startsWith("image/")) { passImg.src = URL.createObjectURL(f); passImg.style.display = "block"; }
-      else passImg.style.display = "none";
-    });
-    let lastPassText = "";
-    document.getElementById("passport-form").addEventListener("submit", (e) => {
+
+    const downloadTextFile = (filename, content) => {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    document.getElementById("passport-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      lastPassText = [
-        `DOCUMENT : ${passDocSelect.value}`,
-        `CAPACITÉ : ${passCapacity}`,
-        `LANGUE : ${pSel.value.toUpperCase()}`,
-        `TITULAIRE : ${document.getElementById("pass-holder").value.trim() || "-"}`,
-        `NUMÉRO : ${document.getElementById("pass-number").value.trim() || "-"}`,
-        `MENTIONS : ${document.getElementById("pass-notes").value.trim() || "-"}`
-      ].join("\n");
-      const out = document.getElementById("pass-output");
-      out.textContent = lastPassText; out.style.display = "block";
-      const dl = document.getElementById("pass-dl-txt");
-      dl.href = URL.createObjectURL(new Blob([lastPassText], { type: "text/plain;charset=utf-8" }));
-      dl.style.display = "inline-block";
+      const errEl = document.getElementById("pass-err");
+      const statusEl = document.getElementById("pass-status");
+      errEl.textContent = ""; statusEl.textContent = "";
+
+      const pages = getPageCount();
+      const totalUsd = pages * PASSPORT_PRICE_PER_PAGE;
+      const paymentMethod = document.getElementById("pass-payment").value;
+      const reference = document.getElementById("pass-reference").value.trim();
+
+      if (!reference) {
+        errEl.textContent = `Paiement ${fmtNum(totalUsd)} USD (${fmtCdf(totalUsd)}) requis : saisissez la référence ou le hash.`;
+        return;
+      }
+
+      const targetLang = pSel.value;
+      const holder = document.getElementById("pass-holder").value.trim() || "-";
+      const number = document.getElementById("pass-number").value.trim() || "-";
+      const country = document.getElementById("pass-country").value.trim() || "-";
+      const dob = document.getElementById("pass-dob").value.trim() || "-";
+      const expiry = document.getElementById("pass-expiry").value.trim() || "-";
+      const mrz = document.getElementById("pass-mrz").value.trim() || "-";
+      const notes = document.getElementById("pass-notes").value.trim() || "-";
+
+      const fd = new FormData();
+      fd.append("docType", passDocSelect.value);
+      fd.append("capacity", passCapacity);
+      fd.append("pages", String(pages));
+      fd.append("pricePerPageUsd", String(PASSPORT_PRICE_PER_PAGE));
+      fd.append("totalUsd", String(totalUsd));
+      fd.append("paymentMethod", paymentMethod);
+      fd.append("reference", reference);
+      fd.append("targetLang", targetLang);
+      uploadedPages.forEach((p, i) => { if (p.name) fd.append(`page_${i + 1}_name`, p.name); });
+
+      await fetch("/api/translate-passport", { method: "POST", body: fd }).catch(() => null);
+
+      const pageBlocks = Array.from({ length: pages }, (_, idx) => {
+        const up = uploadedPages[idx];
+        return [
+          `=== PAGE ${idx + 1} / ${pages} (${PASSPORT_PRICE_PER_PAGE} USD) ===`,
+          `Fichier : ${up ? up.name : "Saisie manuelle"}`,
+          `Document : ${passDocSelect.value} · Langue : ${targetLang.toUpperCase()}`,
+          `Pays : ${country} · Numéro : ${number}`,
+          `Titulaire : ${holder} · Naissance : ${dob} · Expiration : ${expiry}`,
+          `MRZ : ${mrz}`,
+          `Mentions : ${up?.textSnippet || notes}`,
+          `Note : Brouillon généré localement (non assermenté).`
+        ].join("\n");
+      });
+
+      lastCombinedText = [
+        `DOSSIER TRADUIT — ${pages} PAGE(S) × ${PASSPORT_PRICE_PER_PAGE} USD = ${totalUsd} USD (${fmtCdf(totalUsd)})`,
+        `PAIEMENT : ${paymentMethod} · RÉF : ${reference} · CAPACITÉ : ${passCapacity}`,
+        "",
+        ...pageBlocks
+      ].join("\n\n");
+
+      passResults.innerHTML = pageBlocks.map((block, idx) => `
+        <div class="result-card">
+          <div class="row" style="margin-bottom:6px;">
+            <strong>Page ${idx + 1} traduite</strong>
+            <button type="button" class="btn-ghost btn-sm" data-dl-page="${idx}">Télécharger Page ${idx + 1}</button>
+          </div>
+          <pre style="margin:0; white-space:pre-wrap; font-size:0.82rem;">${block.replace(/</g, "&lt;")}</pre>
+        </div>
+      `).join("");
+
+      passResults.querySelectorAll("button[data-dl-page]").forEach((btn) => btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.dl-page);
+        downloadTextFile(`page-${idx + 1}-traduite-${targetLang}.txt`, pageBlocks[idx]);
+      }));
+
+      if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+      const dlAll = document.getElementById("pass-dl-all-txt");
+      lastBlobUrl = URL.createObjectURL(new Blob([lastCombinedText], { type: "text/plain;charset=utf-8" }));
+      dlAll.href = lastBlobUrl; dlAll.style.display = "inline-block";
       document.getElementById("pass-print-btn").style.display = "inline-block";
       document.getElementById("pass-speak-btn").style.display = "inline-block";
       playUiSound("chime");
-      document.getElementById("pass-status").textContent = "Traduction brouillon prête.";
+      statusEl.textContent = `${pages} page(s) prêtes au téléchargement (${totalUsd} USD).`;
     });
-    document.getElementById("pass-speak-btn").addEventListener("click", () => speakText(lastPassText, pSel.value));
+
+    document.getElementById("pass-speak-btn").addEventListener("click", () => speakText(lastCombinedText, pSel.value));
     document.getElementById("pass-print-btn").addEventListener("click", () => {
       const w = window.open("", "_blank");
       if (!w) return;
       const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-      w.document.write(`<pre>${esc(lastPassText)}</pre>`); w.document.close(); w.print();
+      w.document.write(`<pre>${esc(lastCombinedText)}</pre>`); w.document.close(); w.print();
     });
 
-    // Option 6 : Espaces publicitaires (prix affichés directement)
+    // Option 6 : Espaces publicitaires
     let selectedSlotName = "Bannière Accueil 300×250";
     let selectedSlotUsd = 25;
     const syncSlotUi = () => {
       document.getElementById("selected-slot-name").textContent = selectedSlotName;
       document.getElementById("selected-slot-usd").textContent = String(selectedSlotUsd);
-      document.getElementById("selected-slot-cdf").textContent = String(selectedSlotUsd * CDF_RATE).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      document.getElementById("selected-slot-cdf").textContent = fmtNum(selectedSlotUsd * CDF_RATE);
     };
     document.querySelectorAll(".slot-card").forEach((card) => card.addEventListener("click", () => {
       document.querySelectorAll(".slot-card").forEach((c) => c.classList.toggle("active", c === card));
@@ -956,7 +1164,7 @@
       e.target.reset();
     });
 
-    // Option 7 : Partenaires publicitaires (100 $ / 1 000 $ par mois)
+    // Option 7 : Partenaires publicitaires
     document.querySelectorAll(".partner-card").forEach((card) => card.addEventListener("click", () => {
       document.querySelectorAll(".partner-card").forEach((c) => c.classList.toggle("active", c === card));
       document.getElementById("pt-plan").value = card.dataset.partner;
@@ -968,6 +1176,7 @@
       e.target.reset(); document.getElementById("pt-plan").value = "Partenaire Argent (100 $ / mois)";
     });
 
+    syncPassportPricing();
     syncSlotUi();
     syncPtsUI();
   </script>
