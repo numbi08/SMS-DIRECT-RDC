@@ -1,5 +1,300 @@
-Reportages, analyses et brèves de la rédaction."]
-].map(([i,s,title,body])=>({source:`Journal #${i} · ${s}`,title,body,link:BLOG}));
+
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMS DIRECT — WhatsApp, Traduction Vidéo/Photo/Docs, Pub &amp; News Actualité</title><style>:root{--bg:#070d2d;--card:#0b1338;--muted:#cbd5e1;--accent:#34d399;--warn:#f59e0b;--border:rgba(255,255,255,.16)}
+*{box-sizing:border-box;min-width:0}body{margin:0;overflow-x:hidden;font-family:system-ui,sans-serif;background:var(--bg);color:#fff;padding:14px 8px 110px;overflow-wrap:anywhere}
+.wrap{max-width:1040px;margin:0 auto}.top-bar,.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.brand{display:flex;gap:10px;align-items:center}
+.logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#34d399,#059669);color:var(--bg);font-weight:900;font-size:1.55rem;display:grid;place-items:center}
+.badge{padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(52,211,153,.16);color:var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tab-btn{padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:#fff;font-weight:700;font-size:.82rem}.tab-btn.active{background:var(--accent);color:#052e16}
+.panel{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:16px;padding:14px}.box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
+.grid-2,.grid-3,.journals-grid{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:740px){.grid-2,.grid-3,.journals-grid{grid-template-columns:1fr}}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}input,select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:#050a22;color:#fff;margin-bottom:8px;font-size:16px}
+.btn,.btn-warn,.btn-ghost,.btn-boost,.btn-mega{display:inline-block;border:0;border-radius:10px;padding:10px 12px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center}
+.btn,.btn-mega{background:var(--accent);color:#052e16;width:100%}.btn-mega{padding:15px;font-size:1.05rem}.btn-warn{background:var(--warn);color:#070d2d}.btn-ghost{background:rgba(255,255,255,.12);color:#fff}.btn-sm{padding:6px 10px;font-size:.78rem}
+.btn-boost{background:var(--warn);color:#070d2d;width:100%;min-height:86px}.btn-boost span{display:block}
+table{width:100%;border-collapse:collapse;font-size:.8rem;background:#050a22}th,td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left}th{color:var(--accent)}
+.journal-card,.result-box{background:#050a22;border:1px solid rgba(52,211,153,.35);border-radius:12px;padding:12px}.result-box{white-space:pre-wrap;margin-top:8px}.journal-tag{font-size:.72rem;color:var(--accent);font-weight:800}
+.ad-box{width:300px;max-width:100%;min-height:250px;margin:8px auto 0;background:#050a22;overflow:hidden}
+.progress-wrap{height:10px;border-radius:9px;background:#020617;overflow:hidden;margin-top:6px;display:none}.progress-bar{height:100%;width:0;background:var(--accent)}
+.preview-media{max-width:100%;max-height:260px;display:none;margin-top:8px}.status{color:#a7f3d0;font-size:.86rem}.err{color:#fca5a5;font-size:.86rem}
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:10px 12px;z-index:30}
+.hero{padding:22px 16px;border-radius:16px;background:linear-gradient(135deg,#0f766e,#0b1338);margin-top:12px}.hero h1{margin:0 0 6px;font-size:1.5rem}
+.card-img{width:100%;height:150px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px}
+#gate{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;place-content:center;justify-items:center;gap:14px;padding:20px}
+#avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#050a22}
+</style></head><body><div id="gate"><h2>SMS DIRECT</h2><div>Connectez-vous avec Google</div><div id="g-btn"></div></div>
+<div class="wrap">
+<header class="top-bar"><div class="brand"><div class="logo">3</div><div><strong>SMS DIRECT</strong><div style="font-size:.82rem;color:var(--muted)">Support &amp; Airtel Money : +243992964774</div></div></div>
+<div class="row"><select id="global-lang" style="width:auto;margin:0" aria-label="Langue globale"></select><button type="button" class="btn-warn btn-sm" id="global-tr-btn">Traduire</button><span class="badge" id="pts-badge"></span></div></header>
+<div class="hero" style="text-align:center"><div class="logo" style="margin:0 auto 8px">3</div><h1>Numéros, traduction et actualité</h1><div>Choisissez un service ou cherchez un pays, une option, un article.</div></div>
+<input id="search" type="search" placeholder="Rechercher…" style="margin-top:10px"><div id="search-results"></div>
+<div style="width:320px;height:50px;margin:10px auto"><script>
+  atOptions = {
+    'key' : 'd1e6c42e11a015268053979e6b8d7c9a',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/d1e6c42e11a015268053979e6b8d7c9a"></script></div>
+<nav class="tabs"><button type="button" class="tab-btn active" data-tab="tab-whatsapp">1. WhatsApp</button><button type="button" class="tab-btn" data-tab="tab-media">2. Traducteur Photo/Vidéo</button><button type="button" class="tab-btn" data-tab="tab-docs">3. Traducteur Documents</button><button type="button" class="tab-btn" data-tab="tab-ads">4. Pub &amp; Booster</button><button type="button" class="tab-btn" data-tab="tab-news">5. News Actualité (3 Journaux)</button><button type="button" class="tab-btn" data-tab="tab-help">6. Aide &amp; Support</button>
+<button type="button" class="tab-btn" data-tab="tab-prog">7. Ambassadeur &amp; Partenaires</button>
+<button type="button" class="tab-btn" data-tab="tab-account">8. Mon compte</button></nav>
+<section id="tab-whatsapp" class="panel">
+<div class="box"><div class="row"><strong>Tableau principal — WhatsApp</strong><span class="badge" id="country-count"></span></div>
+<table><tr><th>Service</th><th>Pays</th><th>Paiements</th><th>Essai</th></tr><tr><td><strong>WhatsApp</strong></td><td id="tbl-country">RD Congo (+243)</td><td>Airtel Money · M-Pesa · USDT Tron · USDT Binance · USDT Solana · USDT Polygon</td><td>Validation manuelle</td></tr></table></div>
+<div class="box"><div class="grid-3"><div><label for="order-country">Pays</label><select id="order-country"></select></div><div><label for="order-payment">Paiement</label><select id="order-payment"></select></div><div><label for="order-ref">Référence de paiement / Hash</label><input id="order-ref" placeholder="Obligatoire"></div></div>
+<button type="button" class="btn-mega" id="auto-wa-btn">🛒 ACHETER MON NUMÉRO WHATSAPP</button><div id="price-line" class="status"></div><div id="pay-info" class="result-box"></div><div id="order-msg" class="status"></div></div>
+<div class="box"><strong>Annonces</strong><div id="sponsors" class="journals-grid"></div></div>
+<div class="box"><div class="row"><strong>3 Journaux / Publications — Numbinday Actu</strong><button type="button" class="btn-ghost btn-sm" id="home-refresh-journals">Actualiser les 3 journaux</button></div><div id="home-journals" class="journals-grid"></div></div>
+<div class="box"><div class="row"><strong>Espace Publicitaire (300×250)</strong><a id="ad-direct-1" class="btn-warn btn-sm" target="_blank" rel="noopener noreferrer">Ouvrir la pub</a></div>
+<div class="ad-box"><script>
+  atOptions = {
+    'key' : '54cf56369ea243431eb07f24881101b9',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/54cf56369ea243431eb07f24881101b9"></script></div></div></section>
+<section id="tab-media" class="panel" style="display:none"><div class="box"><strong>Traducteur de Photo &amp; Vidéo</strong>
+<div class="grid-3"><div><label for="media-file">Fichier photo ou vidéo</label><input id="media-file" type="file" accept="image/*,video/*"></div><div><label for="media-src">Langue parlée ou écrite dans le fichier</label><select id="media-src"></select></div><div><label for="media-tgt">Langue cible</label><select id="media-tgt"></select></div></div>
+<label for="media-text">Texte détecté (automatique, modifiable)</label><textarea id="media-text" rows="4"></textarea>
+<div class="row"><button type="button" class="btn" id="media-run-btn">Lancer la traduction Photo/Vidéo</button><button type="button" class="btn-ghost" id="media-speak-btn">Écouter TTS</button></div>
+<div class="progress-wrap" id="media-prog-wrap"><div class="progress-bar" id="media-prog-bar"></div></div><div id="media-status" class="status"></div><p class="status">5 secondes gratuites. 100 points = 15 secondes de plus. Au-delà : code de paiement.</p><input id="video-code" placeholder="Code vidéo (après paiement)">
+<img id="media-img-preview" class="preview-media" alt="Aperçu photo"><video id="media-vid-preview" class="preview-media" controls playsinline></video><div id="media-result" class="result-box" style="display:none"></div></div></section>
+<section id="tab-docs" class="panel" style="display:none"><div class="box"><strong>Traducteur de Documents &amp; Passeports (essai gratuit puis 10 $/page)</strong>
+<form id="doc-form"><div class="grid-3"><div><label for="doc-file">Fichier (TXT, CSV, JSON, MD, Image, PDF)</label><input id="doc-file" type="file" accept=".txt,.csv,.json,.md,.pdf,image/*"></div><div><label for="doc-src">Langue source</label><select id="doc-src"></select></div><div><label for="doc-tgt">Langue cible</label><select id="doc-tgt"></select></div></div>
+<label for="doc-text">Contenu du document</label><textarea id="doc-text" rows="5"></textarea>
+<div class="row"><button type="submit" class="btn">Traduire le document</button><a id="doc-dl-btn" class="btn-warn" style="display:none" download="document-traduit.txt">Télécharger TXT</a><button type="button" class="btn-ghost" id="doc-print-btn" style="display:none">Imprimer / PDF</button></div></form>
+<p class="status">Traduction automatique, non certifiée. Le texte est envoyé à un service de traduction externe.</p>
+<div id="doc-status" class="status"></div><div id="doc-err" class="err"></div>
+<div id="pay-box" style="display:none"><a id="pay-btn" class="btn-warn" target="_blank" rel="noopener">Payer les pages restantes</a><input id="pay-code" placeholder="Code d’activation reçu après paiement" style="margin-top:8px"><p class="status">Saisissez le code puis relancez la traduction.</p></div>
+<div id="doc-result" class="result-box" style="display:none"></div></div></section>
+<section id="tab-ads" class="panel" style="display:none"><div class="grid-2"><div class="box"><strong>Booster Publicitaire (+1 pt / pub)</strong><p class="status">100 points = 15 secondes vidéo offertes.</p>
+<button type="button" class="btn-boost" id="boost-btn"><span>BOOSTER MAINTENANT</span><span id="boost-sub"></span></button><div id="boost-status" class="status"></div><a id="claim" class="btn" style="display:none" target="_blank" rel="noopener">Réclamer mes 15 s de vidéo</a></div><div class="box"><div class="row"><strong>Bloc Pub #2 (300×250)</strong><a id="ad-direct-2" class="btn-warn btn-sm" target="_blank" rel="noopener noreferrer">Ouvrir la pub</a></div>
+<p class="status">Bannière affichée sur la page d’accueil. Utilisez « Lien direct » pour l’annonce sponsorisée.</p></div></div></section>
+<section id="tab-news" class="panel" style="display:none"><div class="box"><div class="row"><strong>News Actualité — Les 3 Journaux</strong><div class="row"><select id="news-lang" style="width:auto;margin:0"></select><button type="button" class="btn-warn btn-sm" id="news-tr-btn">Traduire les 3 journaux</button></div></div><div id="news-journals" class="journals-grid"></div></div></section>
+<section id="tab-help" class="panel" style="display:none"><div class="box"><strong>Support &amp; Airtel Money : +243992964774</strong><form id="help-form"><input id="help-name" placeholder="Votre nom" required><input id="help-contact" placeholder="Votre numéro ou e-mail" required><textarea id="help-msg" rows="3" placeholder="Décris ton besoin..." required></textarea><button type="submit" class="btn">Envoyer sur WhatsApp (+243992964774)</button></form></div></section>
+<section id="tab-prog" class="panel" style="display:none"><div class="box"><strong>Ambassadeur, parrainage, partenariat, publicité</strong>
+<p class="status" id="tiers"></p><form id="prog-form"><label for="p-type">Demande</label><select id="p-type"><option>Ambassadeur</option><option>Parrainage</option><option>Partenariat</option><option>Achat d’espace publicitaire</option></select>
+<input id="p-name" placeholder="Nom complet" required><input id="p-contact" placeholder="Numéro WhatsApp ou e-mail" required>
+<textarea id="p-msg" rows="3" placeholder="Votre projet, ou le texte de votre annonce" required></textarea>
+<div id="ad-fields" style="display:none"><p class="status" id="ad-price"></p><input id="p-ref" placeholder="Référence de paiement"><p class="status">Joignez votre photo dans la discussion WhatsApp.</p></div>
+<button class="btn" type="submit">Envoyer sur WhatsApp</button></form></div></section>
+<section id="tab-account" class="panel" style="display:none"><div class="box"><strong>Mon compte</strong><p><img id="avatar" alt="Photo de profil"></p>
+<label for="u-photo">Photo</label><input id="u-photo" type="file" accept="image/*"><label for="u-name">Nom</label><input id="u-name"><label for="u-mail">E-mail</label><input id="u-mail" type="email">
+<button type="button" class="btn" id="u-save">Enregistrer</button><div id="u-status" class="status"></div></div><div class="box"><strong>Parrainage : 5 %</strong><label for="ref-link">Votre lien</label><input id="ref-link" readonly><button type="button" class="btn-ghost" id="ref-copy">Copier mon lien</button><p class="status" id="ref-balance"></p><a id="ref-cash" class="btn-warn" target="_blank" rel="noopener">Demander mon retrait</a></div></section>
+</div><div class="sticky-cta"><button type="button" class="btn" id="sticky-boost-btn">Booster Pub · Support +243992964774</button></div>
+<script>
+"use strict";
+/* ===== À CONFIGURER ===== */
+const SUPPORT_WA="243992964774";
+const NUMBER_PRICE="";   // ex. "3 $" (prix d’un numéro)
+const WALLETS={usdt_tron:"",usdt_binance:"",usdt_solana:""}; // vos adresses
+const PAGE_PRICE=10;     // $ par page après la page d’essai
+const CODES={};          // {"empreinte SHA-256 du code": nombre de pages}
+const DIRECT_AD_URL="https://araplhn.org/4/513e92342fbfbbc12e454abf7ed19161";
+const BLOG="https://numbinday.blogspot.com/";
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const wa=t=>`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent(t+(store.get("ref")?"\nParrain : "+store.get("ref"):""))}`;
+
+const COUNTRIES=[["CD", "RD Congo", "+243"], ["US", "États-Unis", "+1"], ["FR", "France", "+33"], ["BE", "Belgique", "+32"], ["CH", "Suisse", "+41"], ["CA", "Canada", "+1"], ["GB", "Royaume-Uni", "+44"], ["DE", "Allemagne", "+49"], ["ES", "Espagne", "+34"], ["IT", "Italie", "+39"], ["PT", "Portugal", "+351"], ["NL", "Pays-Bas", "+31"], ["BJ", "Bénin", "+229"], ["CI", "Côte d'Ivoire", "+225"], ["CM", "Cameroun", "+237"], ["NG", "Nigeria", "+234"], ["SN", "Sénégal", "+221"], ["ML", "Mali", "+223"], ["BF", "Burkina Faso", "+226"], ["TG", "Togo", "+228"], ["GA", "Gabon", "+241"], ["CG", "Congo-Brazzaville", "+242"], ["KE", "Kenya", "+254"], ["TZ", "Tanzanie", "+255"], ["UG", "Ouganda", "+256"], ["RW", "Rwanda", "+250"], ["ZA", "Afrique du Sud", "+27"], ["MA", "Maroc", "+212"], ["TN", "Tunisie", "+216"], ["DZ", "Algérie", "+213"], ["EG", "Égypte", "+20"], ["AE", "Émirats", "+971"], ["SA", "Arabie saoudite", "+966"], ["QA", "Qatar", "+974"], ["TR", "Turquie", "+90"], ["IN", "Inde", "+91"], ["CN", "Chine", "+86"], ["JP", "Japon", "+81"], ["KR", "Corée du Sud", "+82"], ["SG", "Singapour", "+65"], ["BR", "Brésil", "+55"], ["RU", "Russie", "+7"], ["AU", "Australie", "+61"], ["GH", "Ghana", "+233"], ["ET", "Éthiopie", "+251"], ["AO", "Angola", "+244"], ["MZ", "Mozambique", "+258"], ["ZM", "Zambie", "+260"]];
+const PAYMENTS=[["airtel_money", "Airtel Money (+243992964774)"], ["mpesa", "M-Pesa (+243819176715)"], ["usdt_tron", "USDT Tron (TRC20)"], ["usdt_binance", "USDT Binance (BEP20)"], ["usdt_solana", "USDT Solana (SPL)"]];
+const LANGS=[["fr", "Français"], ["en", "Anglais"], ["zh", "Chinois"], ["ln", "Lingala"], ["sw", "Swahili"], ["es", "Espagnol"], ["pt", "Portugais"], ["ar", "Arabe"], ["de", "Allemand"], ["it", "Italien"], ["ru", "Russe"], ["ja", "Japonais"], ["ko", "Coréen"]];
+// code : [OCR, reconnaissance vocale]
+const L={fr:["fra","french"],en:["eng","english"],zh:["chi_sim","chinese"],ln:["fra","lingala"],sw:["swa","swahili"],es:["spa","spanish"],pt:["por","portuguese"],ar:["ara","arabic"],de:["deu","german"],it:["ita","italian"],ru:["rus","russian"],ja:["jpn","japanese"],ko:["kor","korean"]};
+
+const openTab=id=>{
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+  document.querySelectorAll(".panel").forEach(p=>p.style.display=p.id===id?"block":"none");
+};
+document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+$("sticky-boost-btn").onclick=()=>openTab("tab-ads");
+
+const opts=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join("");
+for(const [id,v] of [["global-lang","fr"],["media-src","fr"],["media-tgt","en"],["doc-src","fr"],["doc-tgt","en"],["news-lang","en"]]){$(id).innerHTML=opts;$(id).value=v;}
+
+/* WhatsApp */
+$("order-country").innerHTML=COUNTRIES.map(([c,n,d])=>`<option value="${c}">${n} (${d})</option>`).join("");
+$("order-payment").innerHTML=PAYMENTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
+$("country-count").textContent=`${COUNTRIES.length} pays`;
+const country=()=>COUNTRIES.find(c=>c[0]===$("order-country").value);
+$("order-country").onchange=()=>{const c=country();$("tbl-country").textContent=`${c[1]} (${c[2]})`;};
+$("order-payment").onchange=()=>{
+  const k=$("order-payment").value,a=WALLETS[k];
+  $("order-msg").textContent=k.startsWith("usdt")?(a?`Adresse de paiement : ${a}`:"Demandez l’adresse au support avant de payer."):"";
+};
+$("auto-wa-btn").onclick=()=>{
+  const ref=$("order-ref").value.trim(),m=$("order-msg");
+  if(!ref){m.textContent="Payez d’abord, puis saisissez la référence de paiement.";return;}
+  const c=country(),id="CMD-"+Date.now().toString(36).toUpperCase();
+  const url=wa(`SMS DIRECT ${id}\nNuméro WhatsApp : ${c[1]} (${c[2]})\nPrix : ${NUMBER_PRICE||"à confirmer"}\nPaiement : ${$("order-payment").value}\nRéf : ${ref}`);
+  m.innerHTML=`${id} prête. <a style="color:#fbbf24" target="_blank" rel="noopener" href="${esc(url)}">Envoyer la commande sur WhatsApp</a>. Le numéro est remis après vérification du paiement.`;
+};
+
+/* Traduction réelle, par morceaux */
+const tl=c=>c==="zh"?"zh-CN":c;
+async function piece(q,s,t){
+  try{
+    const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${tl(s)}&tl=${tl(t)}&dt=t&q=${encodeURIComponent(q)}`);
+    if(r.ok){const j=await r.json();return j[0].map(x=>x[0]).join("");}
+  }catch{}
+  const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${tl(s)}|${tl(t)}`);
+  const j=await r.json(),out=j?.responseData?.translatedText;
+  if(Number(j.responseStatus)!==200||!out)throw new Error("Service de traduction indisponible, réessayez.");
+  return out;
+}
+async function translate(text,s,t){
+  if(s===t)return text;
+  const max=/^(ar|ru|zh|ja|ko)$/.test(s)?150:400, out=[];
+  for(const line of text.split("\n")){
+    let rest=line.trim(); const parts=[];
+    while(rest){
+      let cut=rest.length<=max?rest.length:rest.lastIndexOf(" ",max);
+      if(cut<1)cut=max;
+      parts.push(await piece(rest.slice(0,cut),s,t)); rest=rest.slice(cut).trim();
+    }
+    out.push(parts.join(" "));
+  }
+  return out.join("\n");
+}
+
+/* Chargement des moteurs OCR / PDF */
+const loaded={};
+const load=u=>loaded[u]||(loaded[u]=new Promise((ok,ko)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>{delete loaded[u];ko(new Error("Chargement impossible, vérifiez la connexion."));};document.head.appendChild(s);}));
+async function ocr(img,lang){
+  await load("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+  if(img instanceof File){const b=await createImageBitmap(img),k=Math.min(3,Math.max(1,2000/b.width)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.3)";x.drawImage(b,0,0,c.width,c.height);img=c;}
+  const w=await Tesseract.createWorker(L[lang][0]);
+  try{return (await w.recognize(img)).data.text.trim();}finally{await w.terminate();}
+}
+async function readPdf(file,lang){
+  const base="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  await load(base+"pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.js";
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise, pages=[];
+  for(let i=1;i<=pdf.numPages;i++){
+    const p=await pdf.getPage(i);
+    let t=(await p.getTextContent()).items.map(x=>x.str+(x.hasEOL?"\n":" ")).join("").trim();
+    if(!t){const v=p.getViewport({scale:2}),c=document.createElement("canvas");c.width=v.width;c.height=v.height;
+      await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;t=await ocr(c,lang);}
+    pages.push(t);
+  }
+  return pages;
+}
+
+/* Vidéo : reconnaissance vocale dans le navigateur (Whisper) */
+let asr;
+async function transcribe(file,lang,max){
+  if(!asr){
+    const {pipeline,env}=await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");
+    env.allowLocalModels=false;
+    asr=await pipeline("automatic-speech-recognition","Xenova/whisper-base");
+  }
+  const ctx=new AudioContext({sampleRate:16000});
+  const buf=await ctx.decodeAudioData(await file.arrayBuffer()); await ctx.close();
+  const a=buf.getChannelData(0);
+  const r=await asr(a.slice(0,Math.floor(16000*max)),{language:L[lang][1],task:"transcribe",chunk_length_s:30,stride_length_s:5,return_timestamps:true});
+  return r.chunks;
+}
+
+/* Photo / Vidéo */
+let mediaTr="",chunks=null;
+$("media-file").onchange=e=>{
+  const f=e.target.files[0],img=$("media-img-preview"),vid=$("media-vid-preview");
+  img.style.display=vid.style.display="none"; chunks=null; mediaTr=""; $("media-text").value=""; $("media-result").style.display="none";
+  vid.querySelectorAll("track").forEach(t=>t.remove());
+  if(!f)return;
+  const el=f.type.startsWith("video/")?vid:img; el.src=URL.createObjectURL(f); el.style.display="block";
+};
+const stamp=s=>new Date(Math.round(s*1000)).toISOString().slice(11,23);
+$("media-run-btn").onclick=async()=>{
+  const s=$("media-src").value,t=$("media-tgt").value,f=$("media-file").files[0],st=$("media-status"),btn=$("media-run-btn");
+  const bar=v=>{$("media-prog-wrap").style.display="block";$("media-prog-bar").style.width=v+"%";};
+  btn.disabled=true;
+  try{
+    let text=$("media-text").value.trim();
+    if(f&&f.type.startsWith("video/")&&!chunks){
+      st.textContent="Écoute de la vidéo (le premier chargement est long)…";bar(25);
+      const g=await allowance();chunks=await transcribe(f,s,g.max);used=g;used.dur=$("media-vid-preview").duration; text=chunks.map(c=>c.text.trim()).join("\n");
+    }else if(!text&&f&&f.type.startsWith("image/")){st.textContent="Lecture du texte de l’image…";bar(25);text=await ocr(f,s);}
+    if(!text)throw new Error("Aucun texte détecté.");
+    $("media-text").value=text; st.textContent="Traduction…";bar(65);
+    mediaTr=await translate(text,s,t);
+    $("media-result").textContent=mediaTr;$("media-result").style.display="block";
+    if(chunks){
+      const lines=mediaTr.split("\n"),vid=$("media-vid-preview");
+      const vtt="WEBVTT\n\n"+chunks.map((c,i)=>`${stamp(c.timestamp[0])} --> ${stamp(c.timestamp[1]??c.timestamp[0]+3)}\n${lines[i]||""}`).join("\n\n");
+      vid.querySelectorAll("track").forEach(x=>x.remove());
+      const tr=document.createElement("track");tr.kind="subtitles";tr.srclang=t;tr.default=true;
+      tr.src=URL.createObjectURL(new Blob([vtt],{type:"text/vtt"}));vid.appendChild(tr);tr.track.mode="showing";
+    }
+    bar(100);st.textContent="Terminé.";
+    if(used){const u=used;used=null;
+      if(u.bonus&&u.dur>5){pts-=100;store.set("sms_pts",pts);sync();}
+      if(u.code)store.set("used_"+u.code.h,"1");
+      if(u.dur>u.max)st.textContent=`Traduit : ${u.max} s sur ${Math.round(u.dur)||"?"} s. Pour le reste, payez (${MINUTE_PRICE||"prix sur devis"} par minute) puis saisissez le code.`;
+      if(u.dur>u.max){const a=document.createElement("a");a.className="btn-warn btn-sm";a.target="_blank";a.href=wa(`Paiement vidéo : ${Math.ceil(u.dur/60)} minute(s)`);a.textContent="Payer ma vidéo";st.append(" ",a);}}
+  }catch(e){st.textContent="Échec : "+e.message;}
+  btn.disabled=false;
+};
+$("media-speak-btn").onclick=()=>{
+  if(!mediaTr||!window.speechSynthesis)return;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(mediaTr);u.lang=tl($("media-tgt").value);speechSynthesis.speak(u);
+};
+
+/* Documents : 1 page d’essai, puis PAGE_PRICE $ par page */
+let pages=null,docOut="";
+const split=t=>t.match(/[\s\S]{1,1800}(\s|$)|[\s\S]{1,1800}/g)||[];
+$("doc-text").oninput=()=>pages=null;
+$("doc-file").onchange=async e=>{
+  const f=e.target.files[0],st=$("doc-status");if(!f)return;
+  pages=null;$("doc-text").value="";$("doc-err").textContent="";st.textContent="Lecture du document…";
+  try{
+    const s=$("doc-src").value;
+    const p=/\.pdf$/i.test(f.name)?await readPdf(f,s):f.type.startsWith("image/")?[await ocr(f,s)]:split(await f.text());
+    pages=p;$("doc-text").value=p.join("\n\n");st.textContent=`${f.name} : ${p.length} page(s). Vérifiez le texte.`;
+  }catch(err){st.textContent="";$("doc-err").textContent=err.message;}
+};
+async function codePages(code){
+  if(!code)return 0;
+  const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code));
+  const h=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  return store.get("used_"+h)?0:(CODES[h]?{n:CODES[h],h}:0);
+}
+$("doc-form").onsubmit=async e=>{
+  e.preventDefault();$("doc-err").textContent="";
+  const text=$("doc-text").value.trim();
+  if(!text){$("doc-err").textContent="Ajoutez un document ou collez un texte.";return;}
+  const all=pages||split(text),free=store.get("trial_used")?0:1;
+  try{
+    const code=await codePages($("pay-code").value.trim());
+    const n=Math.min(all.length,free+(code?code.n:0));
+    if(n){
+      $("doc-status").textContent="Traduction en cours…";
+      docOut=await translate(all.slice(0,n).join("\n\n"),$("doc-src").value,$("doc-tgt").value);
+      if(free)store.set("trial_used","1");
+      if(code&&n>free)store.set("used_"+code.h,"1");
+      $("doc-result").textContent=docOut;$("doc-result").style.display="block";
+      $("doc-dl-btn").href=URL.createObjectURL(new Blob([docOut],{type:"text/plain;charset=utf-8"}));
+      $("doc-dl-btn").style.display=$("doc-print-btn").style.display="inline-block";
+    }
+    const due=all.length-n;
+    $("pay-box").style.display=due?"block":"none";
+    $("pay-btn").href=wa(`SMS DIRECT : traduction de ${due} page(s) = ${due*PAGE_PRICE} $. Airtel Money.`);
+    $("doc-status").textContent=due?`${n} page(s) traduite(s). Reste ${due} page(s) : ${due*PAGE_PRICE} $.`:`${n} page(s) traduite(s).`;
+  }catch(err){$("doc-status").textContent="";$("doc-err").textContent=err.message;}
+};
+$("doc-print-btn").onclick=()=>{const w=open("","_blank");if(!w)return;w.document.write(`<pre style="white-space:pre-wrap">${esc(docOut)}</pre>`);w.document.close();w.print();};
+
+/* Journaux (JSONP : contourne le blocage CORS de Blogger) */
+let journals=[{"source": "Journal #1 · Numbinday Actu", "title": "Économie & Crypto RDC : marchés et mobile money", "body": "Suivi quotidien des taux, échanges P2P et adoption locale à Lubumbashi.", "link": "https://numbinday.blogspot.com/"}, {"source": "Journal #2 · Tech & IA", "title": "Traduction multimédia : sous-titres et accessibilité", "body": "Outils pratiques pour traduire textes, documents et contenus vidéo.", "link": "https://numbinday.blogspot.com/"}, {"source": "Journal #3 · Société", "title": "Initiatives locales et entrepreneuriat numérique", "body": "Reportages, analyses et brèves de la rédaction.", "link": "https://numbinday.blogspot.com/"}];
 function render(){
   $("home-journals").innerHTML=$("news-journals").innerHTML=journals.map(j=>`<article class="journal-card"><div><div class="journal-tag">${esc(j.source)}</div><strong style="display:block;margin:4px 0">${esc(j.title)}</strong><p style="margin:0;font-size:.84rem;color:var(--muted)">${esc(j.body)}</p></div><a href="${esc(j.link)}" target="_blank" rel="noopener" style="color:var(--accent)">Lire →</a></article>`).join("");
 }
@@ -12,11 +307,8 @@ function loadJournals(){const s=document.createElement("script");s.src=`${BLOG}f
 $("home-refresh-journals").onclick=loadJournals;
 $("news-tr-btn").onclick=async()=>{
   const t=$("news-lang").value;
-  try{
-    const out=[];
-    for(const j of journals)out.push({...j,title:await translate(j.title,"fr",t),body:await translate(j.body,"fr",t)});
-    const keep=journals;journals=out;render();journals=keep;
-  }catch(e){alert(e.message);}
+  try{const out=[];for(const j of journals)out.push({...j,title:await translate(j.title,"fr",t),body:await translate(j.body,"fr",t)});
+    const keep=journals;journals=out;render();journals=keep;}catch(e){alert(e.message);}
 };
 render();loadJournals();
 
@@ -31,20 +323,187 @@ function sync(){
 $("boost-btn").onclick=()=>{
   if(Date.now()-last<15000){$("boost-status").textContent="Patientez 15 secondes.";return;}
   last=Date.now();open(DIRECT_AD_URL,"_blank","noopener");
-  pts=Math.min(100,pts+1);store.set("sms_pts",pts);sync();
-  $("boost-status").textContent="Pub ouverte, +1 point.";
+  $("boost-status").textContent="Regardez la pub : le point arrive dans 15 secondes.";
+  setTimeout(()=>{pts=Math.min(100,pts+1);store.set("sms_pts",pts);sync();$("boost-status").textContent=pts>=100?"100 points : 15 secondes de traduction débloquées.":"+1 point.";},15000);
 };
 sync();
 
 $("global-tr-btn").onclick=async()=>{
   const t=$("global-lang").value;
-  try{
-    for(const el of document.querySelectorAll(".panel .box strong:not(.journal-card strong), .brand strong")){
-      el.dataset.orig??=el.textContent;el.textContent=await translate(el.dataset.orig,"fr",t);
-    }
-  }catch(e){alert(e.message);}
+  try{for(const el of document.querySelectorAll(".panel .box strong:not(.journal-card strong), .brand strong")){
+    el.dataset.orig??=el.textContent;el.textContent=await translate(el.dataset.orig,"fr",t);}}catch(e){alert(e.message);}
 };
-$("help-form").onsubmit=e=>{e.preventDefault();open(wa($("help-msg").value.trim()),"_blank","noopener");};
+$("help-form").onsubmit=e=>{e.preventDefault();open(wa(`Support\nNom : ${$("help-name").value}\nContact : ${$("help-contact").value}\n${$("help-msg").value.trim()}`),"_blank","noopener");};
 </script>
-</body>
-</html>
+<script>
+"use strict";
+/* ===== À REMPLIR ===== */
+const PRICES={};          // prix par pays, ex. {CD:"3 $",FR:"5 $"}
+const MPESA_NUMBER="+243819176715";    // votre numéro M-Pesa
+const PAY_LINKS={airtel_money:"",mpesa:"",usdt_tron:"",usdt_binance:"",usdt_solana:""}; // liens de paiement
+const MINUTE_PRICE="";    // ex. "2 $"
+const AD_PRICE="100 $";        // ex. "10 $ par semaine"
+const TIERS="Ambassadeur et parrainage : 5 % de l’argent des clients que vous amenez.";
+const GOOGLE_CLIENT_ID="286690907547-rd8o8f90jdht68vhba4sif3l7sr3pits.apps.googleusercontent.com"; // identifiant OAuth Web de Google
+const SPONSORS=[];        // {titre:"",texte:"",image:"https://…",video:"https://….mp4",lien:"https://…"}
+
+/* Tous les pays */
+const DIAL="AF93,AL355,DZ213,AD376,AO244,AG1,AR54,AM374,AU61,AT43,AZ994,BS1,BH973,BD880,BB1,BY375,BE32,BZ501,BJ229,BT975,BO591,BA387,BW267,BR55,BN673,BG359,BF226,BI257,CV238,KH855,CM237,CA1,CF236,TD235,CL56,CN86,CO57,KM269,CG242,CD243,CR506,CI225,HR385,CU53,CY357,CZ420,DK45,DJ253,DM1,DO1,EC593,EG20,SV503,GQ240,ER291,EE372,SZ268,ET251,FJ679,FI358,FR33,GA241,GM220,GE995,DE49,GH233,GR30,GD1,GT502,GN224,GW245,GY592,HT509,HN504,HU36,IS354,IN91,ID62,IR98,IQ964,IE353,IL972,IT39,JM1,JP81,JO962,KZ7,KE254,KI686,KP850,KR82,KW965,KG996,LA856,LV371,LB961,LS266,LR231,LY218,LI423,LT370,LU352,MG261,MW265,MY60,MV960,ML223,MT356,MH692,MR222,MU230,MX52,FM691,MD373,MC377,MN976,ME382,MA212,MZ258,MM95,NA264,NR674,NP977,NL31,NZ64,NI505,NE227,NG234,MK389,NO47,OM968,PK92,PW680,PS970,PA507,PG675,PY595,PE51,PH63,PL48,PT351,QA974,RO40,RU7,RW250,KN1,LC1,VC1,WS685,SM378,ST239,SA966,SN221,RS381,SC248,SL232,SG65,SK421,SI386,SB677,SO252,ZA27,SS211,ES34,LK94,SD249,SR597,SE46,CH41,SY963,TW886,TJ992,TZ255,TH66,TL670,TG228,TO676,TT1,TN216,TR90,TM993,TV688,UG256,UA380,AE971,GB44,US1,UY598,UZ998,VU678,VA39,VE58,VN84,YE967,ZM260,ZW263";
+const names=new Intl.DisplayNames(["fr"],{type:"region"});
+COUNTRIES.length=0;
+DIAL.split(",").forEach(x=>COUNTRIES.push([x.slice(0,2),names.of(x.slice(0,2)),"+"+x.slice(2)]));
+COUNTRIES.sort((a,b)=>a[1].localeCompare(b[1],"fr"));
+$("order-country").innerHTML=COUNTRIES.map(([c,n,d])=>`<option value="${c}">${esc(n)} (${d}) : ${PRICES[c]||"sur devis"}</option>`).join("");
+$("order-country").value="CD";$("country-count").textContent=`${COUNTRIES.length} pays`;
+
+/* Paiement */
+function payInfo(){
+  const k=$("order-payment").value,c=$("order-country").value;
+  const num=k==="airtel_money"?"+243992964774":k==="mpesa"?MPESA_NUMBER:WALLETS[k];
+  $("price-line").textContent=`Prix : ${PRICES[c]||"sur devis, confirmé sur WhatsApp"}`;
+  const b=$("pay-info");b.textContent=num?`Payez à : ${num} `:"Demandez le numéro ou l’adresse au support. ";
+  if(num){const x=document.createElement("button");x.type="button";x.className="btn-ghost btn-sm";x.textContent="Copier";x.onclick=()=>navigator.clipboard.writeText(num).then(()=>x.textContent="Copié");b.append(x);}
+  if(PAY_LINKS[k]){const a=document.createElement("a");a.className="btn-warn btn-sm";a.href=PAY_LINKS[k];a.target="_blank";a.textContent="Payer maintenant";b.append(a);}
+}
+$("order-payment").onchange=payInfo;
+$("order-country").addEventListener("change",payInfo);payInfo();
+$("auto-wa-btn").onclick=()=>{
+  const ref=$("order-ref").value.trim(),m=$("order-msg");
+  if(!ref){m.textContent="Payez d’abord, puis saisissez la référence.";return;}
+  const c=country();
+  open(wa(`Commande numéro WhatsApp\nPays : ${c[1]} (${c[2]})\nPrix : ${PRICES[c[0]]||"à confirmer"}\nPaiement : ${$("order-payment").value}\nRéf : ${ref}`),"_blank","noopener");
+  m.textContent="Envoyez le message WhatsApp. Le numéro est remis après vérification.";
+};
+
+/* Vidéo : droits */
+let used=null;
+async function allowance(){
+  const code=await codePages($("video-code").value.trim()),bonus=pts>=100;
+  return {max:5+(bonus?15:0)+(code?code.n*60:0),bonus,code};
+}
+$("video-code").onchange=()=>{chunks=null;$("media-text").value="";};
+
+/* Voix traduite pendant la lecture */
+const vd=$("media-vid-preview"),cap=document.createElement("div");
+cap.className="result-box";cap.style.display="none";vd.after(cap);
+let cur=-1;
+vd.onloadstart=()=>{vd.muted=false;cur=-1;cap.style.display="none";};
+vd.ontimeupdate=()=>{
+  if(!chunks||!mediaTr)return;
+  const i=chunks.findIndex(c=>vd.currentTime>=c.timestamp[0]&&vd.currentTime<(c.timestamp[1]??1e9));
+  if(i<0||i===cur)return; cur=i;
+  cap.textContent=mediaTr.split("\n")[i]||"";cap.style.display="block";
+  if(!window.speechSynthesis)return;
+  vd.muted=true;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(cap.textContent);u.lang=tl($("media-tgt").value);u.rate=1.15;speechSynthesis.speak(u);
+};
+vd.onpause=()=>window.speechSynthesis?.cancel();
+vd.onseeking=()=>cur=-1;
+vd.onerror=()=>{cap.textContent="Vidéo illisible ici. Convertissez-la en MP4 (H.264).";cap.style.display="block";};
+
+/* Blog avec photos */
+const card=j=>`<article class="journal-card">${j.img?`<img class="card-img" src="${esc(j.img)}" alt="">`:""}<strong>${esc(j.title)}</strong><p style="margin:0;font-size:.84rem">${esc(j.body)}</p><a href="${esc(j.link)}" target="_blank" rel="noopener" style="color:var(--accent)">Lire l’article</a></article>`;
+render=()=>{$("home-journals").innerHTML=$("news-journals").innerHTML=journals.map(card).join("");};
+window.onFeed=data=>{
+  const e=data?.feed?.entry||[];
+  if(e.length)journals=e.slice(0,3).map(x=>{
+    const html=(x.content||x.summary||{$t:""}).$t,doc=new DOMParser().parseFromString(html,"text/html");
+    const img=doc.querySelector("img")?.getAttribute("src")||x.media$thumbnail?.url.replace(/\/s72[^/]*\//,"/s600/");
+    return {img,title:x.title.$t,body:doc.body.textContent.trim().slice(0,140),link:(x.link.find(l=>l.rel==="alternate")||{}).href||BLOG};
+  });
+  render();
+};
+render();loadJournals();
+
+/* Annonces vendues */
+$("sponsors").innerHTML=SPONSORS.length?SPONSORS.map(s=>`<article class="journal-card">${s.video?`<video class="card-img" src="${esc(s.video)}" controls playsinline></video>`:s.image?`<img class="card-img" src="${esc(s.image)}" alt="">`:""}<strong>${esc(s.titre)}</strong><p>${esc(s.texte)}</p>${s.lien?`<a class="btn-warn btn-sm" href="${esc(s.lien)}" target="_blank" rel="noopener">Voir</a>`:""}</article>`).join(""):"<div>Votre annonce ici : onglet 7, « Achat d’espace publicitaire ».</div>";
+
+/* Formulaires */
+$("tiers").textContent=TIERS;$("ad-price").textContent=`Tarif : ${AD_PRICE||"sur devis"}`;
+$("p-type").onchange=()=>$("ad-fields").style.display=$("p-type").value.startsWith("Achat")?"block":"none";
+$("prog-form").onsubmit=e=>{e.preventDefault();open(wa(`${$("p-type").value}\nNom : ${$("p-name").value}\nContact : ${$("p-contact").value}\n${$("p-msg").value}\nRéf : ${$("p-ref").value||"-"}`),"_blank","noopener");};
+
+/* Compte (gardé sur ce téléphone) */
+let user={};try{user=JSON.parse(store.get("user")||"{}");}catch{}
+const show=()=>{$("u-name").value=user.name||"";$("u-mail").value=user.email||"";if(user.photo)$("avatar").src=user.photo;};
+const save=()=>{store.set("user",JSON.stringify(user));show();};
+$("u-photo").onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await createImageBitmap(f),c=document.createElement("canvas"),m=Math.min(b.width,b.height);c.width=c.height=192;c.getContext("2d").drawImage(b,(b.width-m)/2,(b.height-m)/2,m,m,0,0,192,192);user.photo=c.toDataURL("image/jpeg",.8);save();};
+$("u-save").onclick=()=>{user.name=$("u-name").value;user.email=$("u-mail").value;save();$("u-status").textContent="Profil enregistré.";};
+show();
+if(GOOGLE_CLIENT_ID&&!user.google){
+  $("gate").style.display="grid";
+  load("https://accounts.google.com/gsi/client").then(()=>{
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>{
+      const p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+      user={google:true,name:p.name,email:p.email,photo:user.photo||p.picture};save();$("gate").style.display="none";openTab("tab-account");
+    }});
+    google.accounts.id.renderButton($("g-btn"),{theme:"filled_blue",size:"large"});
+  }).catch(e=>$("g-btn").textContent=e.message);
+}
+
+/* Recherche */
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+$("search").oninput=()=>{
+  const q=norm($("search").value.trim()),out=$("search-results");out.innerHTML="";
+  if(q.length<2)return;
+  const add=(label,go)=>{const b=document.createElement("button");b.className="btn-ghost btn-sm";b.style.margin="3px";b.textContent=label;b.onclick=go;out.append(b);};
+  COUNTRIES.filter(c=>norm(c[1]+" "+c[2]).includes(q)).slice(0,6).forEach(c=>add(`${c[1]} ${c[2]}`,()=>{openTab("tab-whatsapp");$("order-country").value=c[0];$("order-country").dispatchEvent(new Event("change"));$("order-country").scrollIntoView();}));
+  document.querySelectorAll(".panel").forEach(p=>{if(norm(p.textContent).includes(q))add(document.querySelector(`[data-tab="${p.id}"]`).textContent,()=>{openTab(p.id);p.scrollIntoView();});});
+  if(!out.children.length)out.textContent="Aucun résultat.";
+};
+</script>
+<script>
+"use strict";
+const BALANCES={}; // soldes de parrainage que vous mettez à jour, ex. {"P1A2B3":"4 $"}
+WALLETS.usdt_polygon="";   // votre adresse USDT Polygon
+$("order-payment").add(new Option("USDT Polygon","usdt_polygon"));
+PAY_LINKS.usdt_polygon="";
+let mine=store.get("my_ref");
+if(!mine){mine="P"+Math.random().toString(36).slice(2,8).toUpperCase();store.set("my_ref",mine);}
+const from=new URLSearchParams(location.search).get("ref");
+if(from&&from!==mine&&/^[A-Z0-9]{4,12}$/.test(from))store.set("ref",from);
+$("ref-link").value=location.origin+location.pathname+"?ref="+mine;
+$("ref-copy").onclick=()=>navigator.clipboard.writeText($("ref-link").value).then(()=>$("ref-copy").textContent="Copié");
+$("ref-balance").textContent=`Code ${mine} · Solde : ${BALANCES[mine]||"0 $"}`;
+$("ref-cash").href=wa(`Retrait parrainage, code ${mine}`);
+</script>
+<script>
+"use strict";
+/* ===== PRIX (modifiables) ===== */
+const ZONE_PRICES={CD:"3 $",AF:"4 $",NA:"5 $",EU:"8 $",OTHER:"6 $"};
+const VIDEO_PRICES=[[1,1],[3,2],[5,3],[10,5],[30,12],[60,20],[120,35]]; // [minutes, $]
+const EXTRA_MINUTE=0.3; // $ par minute au-delà de 120
+const AF="DZ AO BJ BW BF BI CV CM CF TD KM CG CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW".split(" ");
+const EU="AL AD AT BY BE BA BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA".split(" ");
+COUNTRIES.forEach(([c])=>{PRICES[c]??=ZONE_PRICES[c==="CD"?"CD":AF.includes(c)?"AF":EU.includes(c)?"EU":["US","CA"].includes(c)?"NA":"OTHER"];});
+for(const o of $("order-country").options){const c=COUNTRIES.find(x=>x[0]===o.value);o.text=`${c[1]} (${c[2]}) : ${PRICES[c[0]]}`;}
+payInfo();
+const buy=(label,msg)=>`<a class="btn-warn btn-sm" target="_blank" rel="noopener" href="${esc(wa(msg))}">${label}</a>`;
+const coords=`<p class="status">Paiement : Airtel Money +243992964774${MPESA_NUMBER?" · M-Pesa "+MPESA_NUMBER:""}. Le code est envoyé après vérification du paiement.</p>`;
+$("auto-wa-btn").style.fontSize="1.2rem";$("auto-wa-btn").style.padding="20px";
+
+const rows=VIDEO_PRICES.map(([m,d])=>`<tr><td>Jusqu’à ${m} min</td><td>${d} $</td><td>${buy("Acheter",`Traduction vidéo ${m} min : ${d} $. Réf paiement : `)}</td></tr>`).join("");
+$("media-result").insertAdjacentHTML("afterend",`<h3>Prix des traductions vidéo</h3><table>${rows}<tr><td>Plus de 120 min</td><td>35 $ + ${EXTRA_MINUTE} $/min</td><td>${buy("Commander","Traduction vidéo de plus de 120 min. Durée : ")}</td></tr></table><p class="status">Au-delà de 10 minutes, envoyez la vidéo sur WhatsApp : elle est traitée sur commande.</p>${coords}`);
+$("doc-result").insertAdjacentHTML("afterend",`<h3>Prix des documents : 10 $ par page</h3><p>Passeport, carte d’identité, permis de conduire, actes et diplômes.</p>${buy("Acheter un code","Traduction de document, nombre de pages : ")}${coords}`);
+$("prog-form").insertAdjacentHTML("beforebegin",`<p class="result-box">Espace publicitaire pour les marques : ${AD_PRICE}</p>`);
+
+/* Toutes les langues (cible et interface) */
+const MORE="af am az be bg bn bs ca cs cy da el et eu fa fi ga gl gu ha he hi hr ht hu hy id ig is jv ka kk km kn ku ky la lb lo lt lv mg mi mk ml mn mr ms mt my ne nl no ny or pa pl ps ro sd si sk sl sm sn so sq sr st su sv ta te tg th tk tl tr tt ug uk ur uz vi xh yi yo zu".split(" ");
+const ln=new Intl.DisplayNames(["fr"],{type:"language"});
+for(const id of ["global-lang","media-tgt","doc-tgt","news-lang"])for(const c of MORE)$(id).add(new Option(ln.of(c),c));
+
+/* Traduire toute l’application */
+const originals=new Map();
+$("global-tr-btn").onclick=async()=>{
+  const t=$("global-lang").value,btn=$("global-tr-btn");btn.disabled=true;
+  const walk=document.createTreeWalker(document.querySelector(".wrap"),NodeFilter.SHOW_TEXT),nodes=[];
+  let n;while((n=walk.nextNode()))if(!n.parentElement.closest("script,select,textarea,#media-result,#doc-result")&&/\p{L}{2}/u.test(n.nodeValue))nodes.push(n);
+  try{for(const x of nodes){if(!originals.has(x))originals.set(x,x.nodeValue);x.nodeValue=await translate(originals.get(x),"fr",t);}}
+  catch(e){alert(e.message);}
+  document.documentElement.dir=["ar","he","fa","ur","ps","yi"].includes(t)?"rtl":"ltr";btn.disabled=false;
+};
+
+/* Recherche : ajouter Google */
+$("search").addEventListener("input",()=>{const q=$("search").value.trim();if(q.length>1)$("search-results").insertAdjacentHTML("beforeend",` <a class="btn-warn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(q)}">Chercher sur Google</a>`);});
+</script>
+</body></html>
