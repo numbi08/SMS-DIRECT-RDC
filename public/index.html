@@ -144,8 +144,14 @@
       width: 300px; max-width: 100%; min-height: 250px; margin: 8px auto 0;
       border-radius: 10px; background: #050a22; border: 1px solid var(--border);
       overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative;
     }
-    .ad-frame { width: 300px; height: 250px; border: 0; display: block; background: transparent; }
+    .ad-fallback {
+      width: 100%; min-height: 250px; padding: 18px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      background: radial-gradient(circle at top, rgba(52, 211, 153, 0.18), rgba(5, 10, 34, 0.96));
+    }
+    .ad-frame { width: 300px; height: 250px; border: 0; display: none; background: transparent; }
     .video-box { position: relative; width: 100%; border-radius: 10px; overflow: hidden; background: #020617; margin-top: 10px; display: none; }
     .video-box video { width: 100%; max-height: 300px; display: block; background: #020617; }
     .video-caption-bar {
@@ -203,7 +209,7 @@
         </div>
       </div>
 
-      <!-- 2 CODES PUBLICITAIRES INTÉGRÉS (BANNIÈRE 300x250 + LIEN DIRECT) -->
+      <!-- 2 CODES PUBLICITAIRES INTÉGRÉS (BANNIÈRE 300x250 + REPLI VISUEL + LIEN DIRECT) -->
       <div class="box">
         <div class="row">
           <strong>Espace sponsorisé</strong>
@@ -369,9 +375,9 @@
           <button type="button" class="btn-ghost" id="vt-speak-btn">Écouter traduction</button>
           <button type="button" class="btn-ghost" id="vt-stop-speak-btn">Stop</button>
         </div>
+        <audio id="server-audio" controls style="display:none; width:100%; margin-top:8px;"></audio>
         <div id="vt-meta" class="status">Aucune vidéo sélectionnée · Durée : 0 s</div>
 
-        <!-- Aperçu immédiat de la vidéo source (toujours visible dès sélection) -->
         <div id="src-video-wrap" class="video-box">
           <video id="src-video" controls playsinline preload="auto"></video>
           <div class="video-caption-bar">Vidéo originale sélectionnée</div>
@@ -408,7 +414,7 @@
           </div>
           <div class="row">
             <button type="button" class="btn-ghost" id="gen-preview-btn" disabled>Générer vidéo (aperçu + son)</button>
-            <a id="dl-video-link" class="btn-warn" style="display:none;" download="video-traduite-audio.webm">Télécharger la vidéo</a>
+            <a id="dl-video-link" class="btn-warn" style="display:none;" download="video-traduite.mp4">Télécharger la vidéo</a>
           </div>
         </div>
 
@@ -702,44 +708,52 @@
     let durationSec = 0;
     let uiSoundEnabled = true;
     let currentTranslatedText = "";
+    let currentAudioUrl = "";
     let srcObjectUrl = "";
     let outObjectUrl = "";
 
     const fmtNum = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     const fmtCdf = (usd) => `${fmtNum(usd * CDF_RATE)} CDF`;
 
-    // Code pub 1 : lien direct
     const directHome = document.getElementById("direct-ad-home");
     if (directHome) directHome.href = DIRECT_AD_URL;
 
-    // Code pub 2 : bannière 300x250 avec repli visible si bloqué
     function mountAdBanner(containerId) {
       const box = document.getElementById(containerId);
       if (!box) return;
+      box.innerHTML = "";
+
+      const fallback = document.createElement("div");
+      fallback.className = "ad-fallback";
+      fallback.innerHTML = `
+        <span class="badge">Sponsorisé</span>
+        <strong style="font-size:1rem;">Offre spéciale SMS DIRECT</strong>
+        <span style="font-size:0.8rem; color:var(--muted);">Numéros virtuels &amp; traduction multi-langues</span>
+        <a href="${DIRECT_AD_URL}" target="_blank" rel="noopener noreferrer" class="btn-warn btn-sm">Ouvrir la sponsorisation</a>
+      `;
+      box.appendChild(fallback);
+
       const iframe = document.createElement("iframe");
       iframe.className = "ad-frame";
       iframe.title = "Bannière publicitaire 300x250";
       iframe.loading = "lazy";
       iframe.referrerPolicy = "no-referrer-when-downgrade";
       iframe.srcdoc = `<!doctype html>
-<html>
-<head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#050a22;overflow:hidden;}</style></head>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#050a22;overflow:hidden;}</style></head>
 <body>
-  <script>
-    window.atOptions = { key: "${BANNER_KEY}", format: "iframe", height: 250, width: 300, params: {} };
-  <\/script>
-  <script data-cfasync="false" src="${BANNER_SRC}"><\/script>
-</body>
-</html>`;
-      box.innerHTML = "";
+  <script>window.atOptions={key:"${BANNER_KEY}",format:"iframe",height:250,width:300,params:{}};${"<"}/script>
+  <script data-cfasync="false" src="${BANNER_SRC}">${"<"}/script>
+</body></html>`;
+      iframe.onload = () => {
+        try {
+          const doc = iframe.contentDocument;
+          if (doc && doc.body && doc.body.innerText.trim().length > 0) {
+            fallback.style.display = "none";
+            iframe.style.display = "block";
+          }
+        } catch {}
+      };
       box.appendChild(iframe);
-      const fallback = document.createElement("a");
-      fallback.href = DIRECT_AD_URL;
-      fallback.target = "_blank";
-      fallback.rel = "noopener noreferrer";
-      fallback.textContent = "Voir l'offre sponsorisée";
-      fallback.style.cssText = "font-size:0.75rem;color:#94a3b8;padding:4px 0;text-decoration:none;";
-      box.appendChild(fallback);
     }
     mountAdBanner("ad-slot-home");
 
@@ -768,12 +782,61 @@
       if (uiSoundEnabled) playUiSound("chime");
     });
 
-    function speakText(text, lang = "en") {
-      if (!("speechSynthesis" in window) || !text) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = SPEECH_LOCALE[lang] || lang;
-      window.speechSynthesis.speak(utter);
+    const serverAudio = document.getElementById("server-audio");
+
+    function pickVoiceForLang(lang) {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const locale = (SPEECH_LOCALE[lang] || lang).toLowerCase();
+      const base = locale.split("-")[0];
+      return (
+        voices.find((v) => v.lang.toLowerCase() === locale) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(base)) ||
+        null
+      );
+    }
+
+    async function speakText(text, lang = "en", audioUrl = "") {
+      if (!text && !audioUrl) return;
+      const urlToPlay = audioUrl || currentAudioUrl;
+      if (urlToPlay) {
+        serverAudio.src = urlToPlay;
+        serverAudio.style.display = "block";
+        serverAudio.load();
+        await serverAudio.play().catch(() => {});
+        return;
+      }
+      try {
+        const r = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, lang }),
+        });
+        if (r.ok) {
+          const j = await r.json();
+          if (j.audioUrl) {
+            currentAudioUrl = j.audioUrl;
+            serverAudio.src = j.audioUrl;
+            serverAudio.style.display = "block";
+            serverAudio.load();
+            await serverAudio.play().catch(() => {});
+            return;
+          }
+        }
+      } catch {}
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = pickVoiceForLang(lang);
+        if (voice) { utter.voice = voice; utter.lang = voice.lang; }
+        else utter.lang = SPEECH_LOCALE[lang] || lang;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
     }
 
     const openTab = (tabId) => {
@@ -891,7 +954,10 @@
       document.getElementById("ticker-track").classList.toggle("paused");
     });
     document.getElementById("vt-speak-btn").addEventListener("click", () => speakText(currentTranslatedText || document.getElementById("ticker-a").textContent, tSel.value));
-    document.getElementById("vt-stop-speak-btn").addEventListener("click", () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); });
+    document.getElementById("vt-stop-speak-btn").addEventListener("click", () => {
+      serverAudio.pause();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
 
     async function translateTextToTarget(text, sourceLang, targetLang) {
       const clean = (text || "").trim();
@@ -917,102 +983,29 @@
     const dlLink = document.getElementById("dl-video-link");
     const genBtn = document.getElementById("gen-preview-btn");
 
-    function showOutVideo(url, filename, caption, isDownloadable = true) {
-      if (outObjectUrl && outObjectUrl !== url) {
+    function showOutVideo(url, filename, caption, fallbackUrl = "") {
+      if (outObjectUrl && outObjectUrl !== url && outObjectUrl !== fallbackUrl) {
         URL.revokeObjectURL(outObjectUrl);
         outObjectUrl = "";
       }
-      if (url.startsWith("blob:")) outObjectUrl = url;
-      outVid.src = url;
+      if (url && url.startsWith("blob:")) outObjectUrl = url;
+      outVid.onerror = () => {
+        if (fallbackUrl && outVid.src !== fallbackUrl) {
+          outVid.src = fallbackUrl;
+          outVid.load();
+          document.getElementById("dl-note").textContent = "Repli sur la vidéo source (codec rendu indisponible).";
+        }
+      };
+      outVid.src = url || fallbackUrl;
+      outVid.load();
       outCap.textContent = caption;
       outWrap.style.display = "block";
-      if (isDownloadable) {
-        dlLink.href = url;
+      if (url || fallbackUrl) {
+        dlLink.href = url || fallbackUrl;
         dlLink.download = filename;
         dlLink.style.display = "inline-block";
-      } else {
-        dlLink.style.display = "none";
       }
     }
-
-    async function buildCaptionedVideo(file, text, maxSec, targetLang) {
-      const caption = `[${targetLang.toUpperCase()}] ${text}`;
-      const fallbackUrl = srcObjectUrl || URL.createObjectURL(file);
-      if (!window.MediaRecorder || !file || !file.type.startsWith("video/")) {
-        showOutVideo(fallbackUrl, `video-traduite-${targetLang}.mp4`, caption, true);
-        document.getElementById("dl-note").textContent = "Aperçu vidéo affiché (enregistrement non supporté sur cet appareil).";
-        return;
-      }
-
-      document.getElementById("dl-note").textContent = `Création de la vidéo traduite (${targetLang.toUpperCase()})...`;
-      const v = document.createElement("video");
-      v.src = fallbackUrl; v.playsInline = true; v.muted = true; v.preload = "auto";
-      await new Promise((r, rej) => {
-        v.onloadedmetadata = r;
-        v.onerror = () => rej(new Error("video_load_error"));
-      }).catch(() => null);
-
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.min(854, v.videoWidth || 640);
-      canvas.height = Math.min(480, v.videoHeight || 360);
-      const ctx = canvas.getContext("2d");
-      const stream = canvas.captureStream ? canvas.captureStream(15) : null;
-      if (!stream || !stream.getVideoTracks().length) {
-        showOutVideo(fallbackUrl, `video-traduite-${targetLang}.mp4`, caption, true);
-        document.getElementById("dl-note").textContent = "Aperçu vidéo affiché (capture canvas indisponible).";
-        return;
-      }
-
-      let mimeType = "";
-      if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) mimeType = "video/webm;codecs=vp8";
-      else if (MediaRecorder.isTypeSupported("video/webm")) mimeType = "video/webm";
-
-      const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-      const chunks = [];
-      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-
-      const limitMs = Math.min(maxSec * 1000, Math.max(2500, (v.duration || maxSec) * 1000));
-      rec.start(250);
-      await v.play().catch(() => {});
-      const audioMode = document.getElementById("vt-audio-mode").value;
-      if (audioMode === "tts" || audioMode === "both") speakText(text, targetLang);
-
-      let x = canvas.width;
-      const t0 = performance.now();
-      const loop = (now) => {
-        if (v.readyState >= 2) ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-        else { ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-        ctx.fillStyle = "rgba(2,6,23,0.88)"; ctx.fillRect(0, canvas.height - 56, canvas.width, 56);
-        ctx.fillStyle = "#34d399"; ctx.font = "bold 20px system-ui, sans-serif";
-        ctx.fillText(caption, x, canvas.height - 22);
-        x -= 2.5;
-        if (x < -ctx.measureText(caption).width) x = canvas.width;
-        if (now - t0 < limitMs && !v.ended) requestAnimationFrame(loop);
-        else { v.pause(); if (rec.state !== "inactive") rec.stop(); }
-      };
-      requestAnimationFrame(loop);
-      await new Promise((r) => { rec.onstop = r; });
-
-      const blob = new Blob(chunks, { type: mimeType || "video/webm" });
-      if (blob.size > 512) {
-        showOutVideo(URL.createObjectURL(blob), `video-traduite-${targetLang}.webm`, caption, true);
-        document.getElementById("dl-note").textContent = `Vidéo traduite en ${targetLang.toUpperCase()} prête à télécharger.`;
-      } else {
-        showOutVideo(fallbackUrl, `video-traduite-${targetLang}.mp4`, caption, true);
-        document.getElementById("dl-note").textContent = "Vidéo affichée en mode aperçu (flux original conservé).";
-      }
-      playUiSound(document.getElementById("vt-sound-fx").value);
-    }
-
-    genBtn.addEventListener("click", async () => {
-      const f = fileInp.files?.[0];
-      if (!f) return;
-      const targetLang = tSel.value;
-      const sourceText = document.getElementById("vt-source-text").value.trim() || `Here is my new book (${f.name}).`;
-      const translated = await translateTextToTarget(sourceText, sSel.value, targetLang);
-      setTicker(translated);
-      await buildCaptionedVideo(f, translated, 15, targetLang);
-    });
 
     async function runTier(tier) {
       const errEl = document.getElementById("vt-err"); errEl.textContent = "";
@@ -1026,39 +1019,54 @@
 
       const sourceLang = sSel.value;
       const targetLang = tSel.value;
-      const rawText = document.getElementById("vt-source-text").value.trim()
-        || (f ? `Video translation preview for ${f.name} (${tier.label})` : `Live translation (${tier.label})`);
+      const audioMode = document.getElementById("vt-audio-mode").value;
+      const rawText = document.getElementById("vt-source-text").value.trim();
 
       let translatedText = "";
       let serverVideoUrl = "";
+      currentAudioUrl = "";
 
       if (f) {
+        document.getElementById("dl-note").textContent = "Traitement vidéo & traduction en cours...";
         const fd = new FormData();
-        fd.append("file", f); fd.append("sourceLang", sourceLang); fd.append("targetLang", targetLang);
-        fd.append("durationSec", String(tier.sec)); fd.append("sourceText", rawText);
+        fd.append("file", f);
+        fd.append("sourceLang", sourceLang);
+        fd.append("targetLang", targetLang);
+        fd.append("durationSec", String(tier.sec));
+        fd.append("audioMode", audioMode);
+        fd.append("sourceText", rawText);
         const res = await fetch("/api/translate-video", { method: "POST", body: fd }).catch(() => null);
         if (res && res.ok) {
           const data = await res.json().catch(() => ({}));
           translatedText = (data.translatedText || "").trim();
-          serverVideoUrl = data.videoUrl || data.downloadUrl || "";
-        } else if (tier.kind === "paid" && (!res || res.status === 404)) {
-          errEl.textContent = "Route /api/translate-video non déployée (404) pour les durées payantes.";
-          return;
+          serverVideoUrl = data.videoUrl || "";
+          currentAudioUrl = data.audioUrl || "";
         }
       }
 
-      if (!translatedText) translatedText = await translateTextToTarget(rawText, sourceLang, targetLang);
+      if (!translatedText) {
+        translatedText = await translateTextToTarget(rawText || (f ? f.name : tier.label), sourceLang, targetLang);
+      }
       setTicker(translatedText);
 
-      if (f) {
-        if (serverVideoUrl) {
-          showOutVideo(serverVideoUrl, `video-traduite-${targetLang}.mp4`, `[${targetLang.toUpperCase()}] ${translatedText}`, true);
-          playUiSound(document.getElementById("vt-sound-fx").value);
-        } else {
-          await buildCaptionedVideo(f, translatedText, tier.sec, targetLang);
-        }
+      if (f || srcObjectUrl) {
+        const finalUrl = serverVideoUrl || srcObjectUrl;
+        showOutVideo(finalUrl, `video-traduite-${targetLang}.mp4`, `[${targetLang.toUpperCase()}] ${translatedText}`, srcObjectUrl);
+        document.getElementById("dl-note").textContent = serverVideoUrl
+          ? `Vidéo doublée en ${targetLang.toUpperCase()} prête.`
+          : `Aperçu vidéo affiché (${targetLang.toUpperCase()}). Utilise le lecteur audio ci-dessus pour la voix TTS.`;
       }
+
+      if (audioMode === "tts" || audioMode === "both") {
+        await speakText(translatedText, targetLang, currentAudioUrl);
+      }
+      playUiSound(document.getElementById("vt-sound-fx").value);
     }
+
+    document.getElementById("gen-preview-btn").addEventListener("click", () => {
+      const tier = TIERS.find((t) => t.id === "15s") || TIERS[0];
+      runTier(tier);
+    });
 
     function renderTiers() {
       const pts = getPts();
@@ -1081,11 +1089,12 @@
     fileInp.addEventListener("change", () => {
       const f = fileInp.files?.[0];
       durationSec = 0;
-      genBtn.disabled = !f || !f.type.startsWith("video/");
+      genBtn.disabled = !f;
       if (srcObjectUrl) { URL.revokeObjectURL(srcObjectUrl); srcObjectUrl = ""; }
       if (!f) { srcWrap.style.display = "none"; return; }
       srcObjectUrl = URL.createObjectURL(f);
       srcVid.src = srcObjectUrl;
+      srcVid.load();
       srcWrap.style.display = "block";
       srcVid.onloadedmetadata = () => {
         durationSec = Math.round(srcVid.duration || 0);
@@ -1285,156 +1294,8 @@
     syncPassportPricing();
     syncSlotUi();
     syncPtsUI();
-  <script>
-// ===== VOTRE NUMÉRO WHATSAPP =====
-const MON_WHATSAPP = "243992964774";
-document.getElementById("wa-link").href = `https://wa.me/${MON_WHATSAPP}`;
-
-// ===== COMMANDES ET FORMULAIRES =====
-const FORMS = {
-  "home-amb-form": ["Candidature ambassadeur", "h-amb-msg"],
-  "earn-amb-form": ["Candidature ambassadeur", "e-amb-msg"],
-  "ad-space-form": ["Réservation publicitaire", "ad-space-msg"],
-  "partner-form": ["Demande de partenariat", "pt-msg"]
-};
-const val = (x) => document.getElementById(x).value.trim();
-
-window.addEventListener("submit", async (e) => {
-  const form = e.target;
-  e.preventDefault();
-  e.stopPropagation();
-
-  if (FORMS[form.id]) {
-    const [titre, msgId] = FORMS[form.id];
-    const lignes = [titre];
-    form.querySelectorAll("input:not([type=file]), select, textarea").forEach((el) => {
-      if (el.value) lignes.push(`${el.labels?.[0]?.textContent || el.placeholder || el.id} : ${el.value}`);
-    });
-    if (form.id === "ad-space-form") {
-      lignes.push("Emplacement : " + document.getElementById("selected-slot-name").textContent);
-    }
-    const a = document.createElement("a");
-    a.href = `https://wa.me/${MON_WHATSAPP}?text=${encodeURIComponent(lignes.join("\n"))}`;
-    a.target = "_blank";
-    a.className = "btn";
-    a.textContent = "Envoyer sur WhatsApp pour terminer";
-    document.getElementById(msgId).replaceChildren(a);
-    return;
-  }
-
-  if (form.id !== "order-form" && form.id !== "lookup-form") return;
-  const commande = form.id === "order-form";
-  const msg = document.getElementById(commande ? "order-msg" : "my-order-status");
-  const bouton = form.querySelector("[type=submit]");
-  bouton.disabled = true;
-  try {
-    const res = commande
-      ? await fetch("/api/orders/whatsapp-auto", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            service: val("order-service"), country: val("order-country"),
-            payment_method: val("order-payment"), phone: val("order-phone"),
-            reference: val("order-reference")
-          })
-        })
-      : await fetch(`/api/orders/${encodeURIComponent(val("lookup-id"))}/otp`);
-    const data = await res.json();
-    if (!res.ok) msg.textContent = data.error;
-    else if (commande) msg.textContent = `Commande reçue. Numéro de suivi : ${data.id}`;
-    else msg.textContent = data.statut + (data.numero ? ` · Numéro : ${data.numero}` : "");
-    if (!commande) document.getElementById("my-order-otp").textContent = (res.ok && data.code) || "------";
-  } catch {
-    msg.textContent = "Connexion impossible. Réessayez.";
-  } finally {
-    bouton.disabled = false;
-  }
-}, true);
-
-// ===== VIDÉO AVEC SON =====
-let videoEnCours = false;
-buildCaptionedVideo = async function (file, text, maxSec, targetLang) {
-  if (videoEnCours) return;
-  videoEnCours = true;
-  const note = document.getElementById("dl-note");
-  const caption = `[${targetLang.toUpperCase()}] ${text}`;
-  const url = URL.createObjectURL(file);
-  let audioCtx, stream;
-  try {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    await audioCtx.resume();
-    const v = document.createElement("video");
-    v.playsInline = true;
-    v.src = url;
-    await new Promise((ok, ko) => {
-      v.onloadeddata = ok;
-      v.onerror = () => ko(new Error("vidéo illisible, essayez MP4"));
-    });
-    const k = Math.min(1, 854 / Math.max(v.videoWidth, v.videoHeight));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(v.videoWidth * k) || 640;
-    canvas.height = Math.round(v.videoHeight * k) || 360;
-    const ctx = canvas.getContext("2d");
-    const draw = () => {
-      ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(2,6,23,0.8)";
-      ctx.fillRect(0, canvas.height - 44, canvas.width, 44);
-      ctx.fillStyle = "#34d399";
-      ctx.font = "bold 18px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(caption, canvas.width / 2, canvas.height - 16, canvas.width - 20);
-    };
-    const dest = audioCtx.createMediaStreamDestination();
-    audioCtx.createMediaElementSource(v).connect(dest);
-    stream = canvas.captureStream(25);
-    dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
-    const type = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/webm;codecs=vp8,opus", "video/webm"]
-      .find((t) => MediaRecorder.isTypeSupported(t));
-    const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
-    const chunks = [];
-    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-    const fin = new Promise((ok) => { rec.onstop = ok; });
-    note.textContent = "Création en cours, gardez la page ouverte.";
-    draw();
-    await v.play();
-    rec.start(250);
-    const loop = () => {
-      if (v.ended || v.currentTime >= maxSec) { v.pause(); rec.stop(); return; }
-      draw();
-      requestAnimationFrame(loop);
-    };
-    loop();
-    await fin;
-    const mime = rec.mimeType || "video/webm";
-    const ext = mime.includes("mp4") ? "mp4" : "webm";
-    showOutVideo(URL.createObjectURL(new Blob(chunks, { type: mime })),
-      `video-traduite-${targetLang}.${ext}`, caption, true);
-    note.textContent = "Vidéo prête, avec le son d'origine.";
-  } catch (e) {
-    note.textContent = "Échec : " + e.message;
-  } finally {
-    stream?.getTracks().forEach((t) => t.stop());
-    audioCtx?.close();
-    URL.revokeObjectURL(url);
-    videoEnCours = false;
-  }
-};
-
-// ===== OFFRES PAS ENCORE PRÊTES =====
-const runTierOrigine = runTier;
-runTier = (tier) => {
-  if (tier.kind === "free") return runTierOrigine(tier);
-  document.getElementById("vt-err").textContent = "Bientôt disponible : ne payez pas encore.";
-};
-document.getElementById("gen-preview-btn").style.display = "none";
-document.getElementById("boost-btn").style.display = "none";
-document.getElementById("ad-msg").textContent = "Points publicitaires désactivés.";
-const passBtn = document.getElementById("pass-submit-btn");
-passBtn.disabled = true;
-new MutationObserver(() => {
-  if (passBtn.textContent !== "Bientôt disponible") passBtn.textContent = "Bientôt disponible";
-}).observe(passBtn, { childList: true });
-passBtn.textContent = "Bientôt disponible";
-</script>
+  </script>
 </body>
 </html>
+
+       
