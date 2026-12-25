@@ -1,344 +1,459 @@
-<div id="nd-app" class="nd-wrap">
-  <section class="nd-card">
-    <h1 class="nd-title">Vidéo traduite prête au téléchargement</h1>
-    <p class="nd-lead">
-      Aperçu vidéo affiché (EN). Utilisez le lecteur audio ci-dessous pour la voix TTS, puis validez le paiement pour débloquer l'export complet.
-    </p>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traduction Vidéo & Paiement — Numbinday Actu</title>
+  <style>
+    :root {
+      --bg: #070b1f;
+      --panel: #101836;
+      --panel-2: #18234b;
+      --border: #2c4c63;
+      --text: #f8fafc;
+      --muted: #9fb0d0;
+      --green: #38e59b;
+      --green-dark: #052616;
+      --amber: #f59e0b;
+      --danger: #f87171;
+      --ok: #4ade80;
+    }
 
-    <audio id="nd-audio" class="nd-audio" controls preload="metadata"></audio>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+    body { padding: 14px 14px 124px; }
 
-    <div class="nd-actions">
-      <button id="nd-btn-generate" type="button" class="nd-btn nd-btn-secondary">
-        Générer vidéo (aperçu + son)
-      </button>
-      <button id="nd-btn-download" type="button" class="nd-btn nd-btn-amber" disabled>
-        Télécharger la vidéo (Verrouillé)
-      </button>
-    </div>
+    .app-wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-    <div class="nd-media">
-      <video id="nd-video" class="nd-video" controls playsinline preload="metadata"></video>
-      <div id="nd-caption" class="nd-caption">[EN] Translated preview (5s)</div>
-    </div>
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
 
-    <div id="nd-status" class="nd-status" role="status" aria-live="polite">
-      Statut : paiement requis pour débloquer la vidéo complète.
-    </div>
-  </section>
+    .field-label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+    .field-label.spaced { margin-top: 14px; }
 
-  <div class="nd-sticky-bar">
-    <button id="nd-btn-pay" type="button" class="nd-btn-pay">
-      Commander / Payer · À partir de 3 USD / USDT
-    </button>
-  </div>
+    select, input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #3a4f7a;
+      background: #0b1128;
+      color: var(--text);
+      font-size: 15px;
+    }
 
-  <div id="nd-modal" class="nd-backdrop" role="dialog" aria-modal="true" aria-labelledby="nd-modal-title">
-    <div class="nd-modal">
-      <h2 id="nd-modal-title">Paiement vidéo · 3 USD / USDT</h2>
+    .meta-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #091126;
+      border: 1px solid var(--border);
+    }
+    .meta-text { font-size: 15px; line-height: 1.45; font-weight: 700; margin: 0 0 10px; }
+    .progress-track { height: 8px; border-radius: 999px; background: #1e294d; overflow: hidden; }
+    .progress-fill { height: 100%; width: 28%; background: linear-gradient(90deg, #22d3ee, #38e59b); transition: width 0.3s ease; }
 
-      <label for="nd-method" class="nd-label">Méthode de paiement</label>
-      <select id="nd-method" class="nd-input">
-        <option value="usdt_trc20">USDT (TRC20)</option>
-        <option value="usdt_bep20">USDT (BEP20)</option>
-        <option value="pi">Pi Network</option>
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--green); color: var(--green-dark); margin-top: 14px; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid #384a7a; }
+    .btn-amber { background: var(--amber); color: #111827; margin-top: 10px; }
+
+    .section-title { margin: 0 0 10px; font-size: 18px; line-height: 1.25; }
+    .live-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #050917;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: #cbd5e1;
+      overflow-wrap: anywhere;
+    }
+
+    video, audio { width: 100%; margin-top: 10px; border-radius: 10px; background: #000; }
+
+    .err-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--danger);
+      display: none;
+    }
+    .err-msg.visible { display: block; }
+    .err-msg.ok { color: var(--ok); }
+
+    .blog-item {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #091126;
+      border: 1px solid #263663;
+      font-size: 13px;
+      color: #93c5fd;
+    }
+
+    .sticky-footer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 80;
+      padding: 12px 14px;
+      background: rgba(7, 11, 31, 0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #24335e;
+      display: flex;
+      justify-content: center;
+    }
+    .sticky-btn {
+      width: 100%;
+      max-width: 480px;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: var(--green);
+      color: var(--green-dark);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .modal-actions > button { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- 1. Paramètres & lancement traduction -->
+    <section class="card">
+      <label class="field-label" for="outputMode">Mode de sortie</label>
+      <select id="outputMode">
+        <option value="video_download">Vidéo traduite (télécharger)</option>
+        <option value="srt_slow">Sous-titres SRT + Ligne lente</option>
+        <option value="audio_tts">Audio TTS uniquement</option>
       </select>
 
-      <div class="nd-addr-box">
-        <div id="nd-instruction">Envoyez <strong>3 USDT (TRC20)</strong> à l'adresse ci-dessous :</div>
-        <div class="nd-addr-row">
-          <code id="nd-address" class="nd-address">REMPLACEZ_PAR_VOTRE_ADRESSE_TRC20</code>
-          <button id="nd-btn-copy" type="button" class="nd-btn nd-btn-secondary nd-btn-sm">Copier</button>
+      <label class="field-label spaced" for="targetLang">Langue de traduction</label>
+      <select id="targetLang">
+        <option value="en">Anglais (EN)</option>
+        <option value="fr">Français (FR)</option>
+        <option value="es">Espagnol (ES)</option>
+        <option value="pt">Portugais (PT)</option>
+        <option value="sw">Swahili (SW)</option>
+        <option value="zh">Chinois (ZH)</option>
+      </select>
+
+      <label class="field-label spaced" for="lineSpeed">Vitesse ligne de traduction</label>
+      <select id="lineSpeed">
+        <option value="very_slow">Très lent</option>
+        <option value="moderate" selected>Modéré</option>
+        <option value="fast">Rapide</option>
+      </select>
+
+      <div class="meta-box">
+        <p id="videoMeta" class="meta-text">Durée : 99 s · Taille : 76.21 Mo · Tarif : 3 USD / 3 USDT+</p>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
         </div>
       </div>
 
-      <label for="nd-ref" class="nd-label">Hash / TXID ou référence de paiement</label>
-      <input id="nd-ref" type="text" class="nd-input" placeholder="Ex: 0x... ou ID de reçu" autocomplete="off" />
+      <button id="btnTranslate" type="button" class="btn btn-primary">Lancer la traduction</button>
+    </section>
 
-      <div class="nd-modal-actions">
-        <button id="nd-btn-cancel" type="button" class="nd-btn nd-btn-secondary">Annuler</button>
-        <button id="nd-btn-confirm" type="button" class="nd-btn-pay nd-btn-confirm">Confirmer</button>
+    <!-- 2. Ligne continue -->
+    <section class="card">
+      <h2 class="section-title">Ligne de traduction continue</h2>
+      <button id="btnTogglePlay" type="button" class="btn btn-secondary" style="width:auto;padding:10px 18px;">
+        Pause / Lire
+      </button>
+      <div id="liveLine" class="live-box">En attente de traduction...</div>
+      <audio id="ttsAudio" controls preload="metadata" style="display:none;"></audio>
+      <div id="errorBox" class="err-msg"></div>
+    </section>
+
+    <!-- 3. Vidéo traduite & export -->
+    <section class="card">
+      <h2 class="section-title">Vidéo traduite prête au téléchargement</h2>
+      <button id="btnPreview" type="button" class="btn btn-secondary">Générer vidéo traduite (aperçu)</button>
+      <button id="btnDownload" type="button" class="btn btn-amber" disabled>Télécharger la vidéo (Verrouillé)</button>
+      <video id="previewVideo" controls playsinline preload="metadata" style="display:none;"></video>
+      <div id="previewInfo" class="live-box" style="margin-top:10px;">Aucune vidéo traduite générée pour l'instant.</div>
+    </section>
+
+    <!-- 4. Blog & Guides -->
+    <section class="card">
+      <h2 class="section-title">Blog &amp; Guides (Numbinday Actu)</h2>
+      <button id="btnRefreshBlog" type="button" class="btn btn-secondary" style="width:auto;padding:10px 18px;">
+        Actualiser
+      </button>
+      <div id="blogFeed" class="blog-item">CONSEIL DE SÉCURITÉ DE L'ONU : prêt pour synchronisation.</div>
+    </section>
+  </div>
+
+  <!-- Barre fixe paiement -->
+  <div class="sticky-footer">
+    <button id="btnOpenPay" type="button" class="sticky-btn">
+      Commander un numéro · À partir de 3 USD / USDT
+    </button>
+  </div>
+
+  <!-- Modal paiement automatique -->
+  <div id="payModal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 class="section-title">Paiement automatique · 3 USD / USDT</h2>
+      <label class="field-label" for="orderIdInput">Référence commande / TXID (optionnel si webhook actif)</label>
+      <input id="orderIdInput" type="text" placeholder="Ex: ORDER-123 ou 0x..." />
+      <div id="payStatus" class="live-box" style="margin-top:10px;">En attente de confirmation serveur...</div>
+      <div class="modal-actions">
+        <button id="btnClosePay" type="button" class="btn btn-secondary">Fermer</button>
+        <button id="btnCheckPay" type="button" class="btn btn-primary" style="margin-top:0;">Vérifier auto</button>
       </div>
     </div>
   </div>
-</div>
 
-<style>
-  #nd-app, #nd-app * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-  .nd-wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 12px 12px 112px; }
-  .nd-card {
-    background: #101836;
-    border: 1px solid #2c3a6e;
-    border-radius: 16px;
-    padding: 18px;
-    color: #f8fafc;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
-  }
-  .nd-title { margin: 0 0 8px; font-size: 20px; line-height: 1.25; }
-  .nd-lead { margin: 0 0 14px; font-size: 13px; line-height: 1.45; color: #9fb0d0; }
-  .nd-audio { width: 100%; height: 40px; margin-bottom: 12px; display: block; }
-  .nd-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-  .nd-btn {
-    border: 0; border-radius: 10px; padding: 12px 14px;
-    font-size: 14px; font-weight: 700; cursor: pointer;
-  }
-  .nd-btn:disabled, .nd-btn-pay:disabled { opacity: 0.55; cursor: not-allowed; }
-  .nd-btn-secondary { background: #19244d; color: #f8fafc; border: 1px solid #2c3a6e; }
-  .nd-btn-amber { background: #f59e0b; color: #111827; }
-  .nd-btn-sm { padding: 6px 10px; font-size: 12px; }
-  .nd-media { border-radius: 12px; overflow: hidden; border: 1px solid #2c3a6e; background: #050814; }
-  .nd-video { width: 100%; max-height: 380px; display: block; background: #000; }
-  .nd-caption { padding: 8px 12px; font-size: 12px; color: #7dd3fc; background: #0b1128; }
-  .nd-status {
-    margin-top: 12px; padding: 10px 12px; border-radius: 10px;
-    font-size: 12.5px; line-height: 1.4; word-break: break-word;
-    background: rgba(255, 255, 255, 0.06); color: #cbd5e1;
-  }
-  .nd-status.is-ok { color: #4ade80; background: rgba(74, 222, 128, 0.12); }
-  .nd-status.is-err { color: #f87171; background: rgba(248, 113, 113, 0.14); }
-  .nd-sticky-bar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-    padding: 12px 16px; background: rgba(7, 11, 31, 0.94);
-    backdrop-filter: blur(8px); border-top: 1px solid #2c3a6e;
-    display: flex; justify-content: center;
-  }
-  .nd-btn-pay {
-    width: 100%; max-width: 480px; border: 0; border-radius: 12px;
-    padding: 14px 16px; background: #38e59b; color: #062814;
-    font-size: 15px; font-weight: 800; cursor: pointer;
-  }
-  .nd-backdrop {
-    display: none; position: fixed; inset: 0; z-index: 999;
-    background: rgba(0, 0, 0, 0.78); align-items: center; justify-content: center; padding: 16px;
-  }
-  .nd-backdrop.is-open { display: flex; }
-  .nd-modal {
-    width: 100%; max-width: 420px; background: #101836; color: #f8fafc;
-    border: 1px solid #2c3a6e; border-radius: 16px; padding: 18px;
-  }
-  .nd-modal h2 { margin: 0 0 10px; font-size: 18px; }
-  .nd-label { display: block; font-size: 12px; color: #9fb0d0; margin: 10px 0 6px; }
-  .nd-input {
-    width: 100%; padding: 11px 12px; border-radius: 10px;
-    border: 1px solid #2c3a6e; background: #090e24; color: #f8fafc; font-size: 14px;
-  }
-  .nd-addr-box {
-    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-    background: #090e24; border: 1px dashed #2c3a6e; font-size: 12px;
-  }
-  .nd-addr-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
-  .nd-address { flex: 1; font-size: 12px; overflow-x: auto; white-space: nowrap; color: #e2e8f0; }
-  .nd-modal-actions { display: flex; gap: 10px; margin-top: 14px; }
-  .nd-modal-actions > button { flex: 1; }
-  .nd-btn-confirm { padding: 12px; }
-</style>
+  <script>
+    (() => {
+      // === CONFIGURATION ===
+      const API_BASE = ""; // Ex: "https://api.votre-domaine.com" (vide = même domaine)
+      const ALLOW_LOCAL_FALLBACK = false; // Passez à true uniquement pour tester l'UI sans backend
+      const JOB_ID = new URLSearchParams(location.search).get("jobId") || "job_default_01";
 
-<script>
-(() => {
-  const CFG = {
-    videoId: new URLSearchParams(location.search).get("video") || "vid_001",
-    priceUsd: 3,
-    apiBase: "", // Ex: "https://api.mondomaine.com"
-    addresses: {
-      usdt_trc20: "REMPLACEZ_PAR_VOTRE_ADRESSE_TRC20",
-      usdt_bep20: "REMPLACEZ_PAR_VOTRE_ADRESSE_BEP20",
-      pi: "Pi Browser SDK / ID de paiement"
-    },
-    initialPreviewUrl: "", // Mettez l'URL MP4 d'aperçu ici pour éviter l'icône cassée
-    initialAudioUrl: ""    // Mettez l'URL MP3/WAV TTS ici si disponible
-  };
+      const $ = (id) => document.getElementById(id);
+      const errorBox = $("errorBox");
+      const liveLine = $("liveLine");
+      const previewInfo = $("previewInfo");
+      const previewVideo = $("previewVideo");
+      const ttsAudio = $("ttsAudio");
+      const progressFill = $("progressFill");
+      const btnDownload = $("btnDownload");
+      const payModal = $("payModal");
+      const payStatus = $("payStatus");
 
-  const root = document.getElementById("nd-app");
-  if (!root || root.dataset.bound === "1") return;
-  root.dataset.bound = "1";
+      let pollTimer = null;
+      let isPlaying = true;
+      let paidToken = null;
+      let downloadUrl = null;
+      let currentLines = [];
+      let lineIndex = 0;
 
-  const $ = (id) => document.getElementById(id);
-  const els = {
-    audio: $("nd-audio"),
-    video: $("nd-video"),
-    caption: $("nd-caption"),
-    status: $("nd-status"),
-    btnGen: $("nd-btn-generate"),
-    btnDl: $("nd-btn-download"),
-    btnPay: $("nd-btn-pay"),
-    modal: $("nd-modal"),
-    method: $("nd-method"),
-    instruction: $("nd-instruction"),
-    address: $("nd-address"),
-    btnCopy: $("nd-btn-copy"),
-    ref: $("nd-ref"),
-    btnCancel: $("nd-btn-cancel"),
-    btnConfirm: $("nd-btn-confirm")
-  };
-
-  const storageKey = `nd_video_order_${CFG.videoId}`;
-  let order = (() => {
-    try {
-      const raw = JSON.parse(localStorage.getItem(storageKey) || "null");
-      if (raw && raw.paid && raw.token) return raw;
-    } catch (_) {}
-    return { paid: false, token: null, downloadUrl: "" };
-  })();
-
-  function setStatus(msg, type = "") {
-    els.status.textContent = msg;
-    els.status.className = "nd-status" + (type ? ` is-${type}` : "");
-  }
-
-  function saveOrder() {
-    try { localStorage.setItem(storageKey, JSON.stringify(order)); } catch (_) {}
-  }
-
-  function syncMethod() {
-    const m = els.method.value;
-    els.address.textContent = CFG.addresses[m] || "";
-    if (m === "pi") {
-      els.instruction.innerHTML = "Payez via <strong>Pi Network</strong> puis saisissez l'ID de transaction.";
-    } else {
-      const net = m === "usdt_trc20" ? "TRC20" : "BEP20";
-      els.instruction.innerHTML = `Envoyez <strong>${CFG.priceUsd} USDT (${net})</strong> à l'adresse ci-dessous :`;
-    }
-  }
-
-  function syncUI() {
-    if (CFG.initialPreviewUrl && !els.video.src) els.video.src = CFG.initialPreviewUrl;
-    if (CFG.initialAudioUrl && !els.audio.src) els.audio.src = CFG.initialAudioUrl;
-
-    if (order.paid && order.token) {
-      els.btnDl.disabled = false;
-      els.btnDl.textContent = "Télécharger la vidéo complète";
-      els.btnPay.disabled = true;
-      els.btnPay.textContent = "Paiement validé · Vidéo débloquée";
-      els.caption.textContent = "[EN] Vidéo complète débloquée";
-    } else {
-      els.btnDl.disabled = true;
-      els.btnDl.textContent = "Télécharger la vidéo (Verrouillé)";
-    }
-  }
-
-  async function reqJson(path, payload, timeoutMs = 25000) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-    try {
-      const res = await fetch(`${CFG.apiBase}${path}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(order.token ? { Authorization: `Bearer ${order.token}` } : {})
-        },
-        body: JSON.stringify(payload),
-        signal: ctrl.signal
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      return data;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  function openModal() {
-    if (order.paid) return;
-    syncMethod();
-    els.modal.classList.add("is-open");
-    els.ref.focus();
-  }
-
-  function closeModal() {
-    els.modal.classList.remove("is-open");
-  }
-
-  els.btnPay.addEventListener("click", openModal);
-  els.btnCancel.addEventListener("click", closeModal);
-  els.method.addEventListener("change", syncMethod);
-  els.modal.addEventListener("click", (e) => { if (e.target === els.modal) closeModal(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
-
-  els.btnCopy.addEventListener("click", async () => {
-    const text = els.address.textContent.trim();
-    try {
-      await navigator.clipboard.writeText(text);
-      setStatus("Adresse copiée.", "ok");
-    } catch (_) {
-      setStatus("Copie manuelle : " + text);
-    }
-  });
-
-  els.btnConfirm.addEventListener("click", async () => {
-    const reference = els.ref.value.trim();
-    if (reference.length < 6) {
-      setStatus("Entrez un hash / TXID ou une référence valide (6 caractères min.).", "err");
-      return;
-    }
-    if (!CFG.apiBase) {
-      setStatus("Backend non configuré (apiBase vide) : ajoutez votre URL API pour vérifier le paiement.", "err");
-      return;
-    }
-
-    els.btnConfirm.disabled = true;
-    els.btnConfirm.textContent = "Vérification...";
-    setStatus("Vérification du paiement en cours...");
-
-    try {
-      const data = await reqJson("/api/payments/verify", {
-        videoId: CFG.videoId,
-        method: els.method.value,
-        reference,
-        amount: CFG.priceUsd
-      });
-      if (!data.paid || !data.token) throw new Error(data.error || "Paiement non confirmé.");
-
-      order = { paid: true, token: data.token, downloadUrl: data.downloadUrl || "" };
-      saveOrder();
-      closeModal();
-      syncUI();
-      setStatus("Paiement confirmé. Téléchargement débloqué.", "ok");
-    } catch (err) {
-      const msg = err.name === "AbortError" ? "Délai dépassé." : err.message;
-      setStatus("Erreur paiement : " + msg, "err");
-    } finally {
-      els.btnConfirm.disabled = false;
-      els.btnConfirm.textContent = "Confirmer";
-    }
-  });
-
-  els.btnGen.addEventListener("click", async () => {
-    if (!CFG.apiBase) {
-      setStatus("Aperçu conservé : renseignez apiBase pour lancer la traduction complète.", "err");
-      return;
-    }
-    els.btnGen.disabled = true;
-    els.btnGen.textContent = "Génération...";
-    setStatus("Génération de l'aperçu et de la piste TTS...");
-
-    try {
-      const data = await reqJson("/api/videos/render", { videoId: CFG.videoId, targetLang: "en" }, 45000);
-      if (data.previewUrl) els.video.src = data.previewUrl;
-      if (data.ttsAudioUrl) els.audio.src = data.ttsAudioUrl;
-      if (data.downloadUrl) {
-        order.downloadUrl = data.downloadUrl;
-        saveOrder();
+      function apiUrl(path) {
+        return `${API_BASE.replace(/\/+$/, "")}${path}`;
       }
-      syncUI();
-      setStatus("Aperçu et audio TTS mis à jour.", "ok");
-    } catch (err) {
-      const msg = err.name === "AbortError" ? "Rendu expiré (timeout)." : err.message;
-      setStatus("Erreur génération : " + msg, "err");
-    } finally {
-      els.btnGen.disabled = false;
-      els.btnGen.textContent = "Générer vidéo (aperçu + son)";
-    }
-  });
 
-  els.btnDl.addEventListener("click", () => {
-    if (!order.paid || !order.downloadUrl) {
-      setStatus("Paiement requis ou lien vidéo absent.", "err");
-      return;
-    }
-    const sep = order.downloadUrl.includes("?") ? "&" : "?";
-    window.open(`${order.downloadUrl}${sep}token=${encodeURIComponent(order.token)}`, "_blank", "noopener");
-  });
+      function showMessage(msg, isOk = false) {
+        errorBox.textContent = msg;
+        errorBox.className = isOk ? "err-msg visible ok" : "err-msg visible";
+      }
 
-  syncMethod();
-  syncUI();
-})();
-</script>
+      async function fetchWithTimeout(url, options = {}, timeoutMs = 25000) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: ctrl.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function postTranslate(modeOverride) {
+        const payload = {
+          jobId: JOB_ID,
+          outputMode: modeOverride || $("outputMode").value,
+          targetLang: $("targetLang").value,
+          speed: $("lineSpeed").value
+        };
+
+        const res = await fetchWithTimeout(apiUrl("/api/translate-video"), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(paidToken ? { Authorization: `Bearer ${paidToken}` } : {})
+          },
+          body: JSON.stringify(payload)
+        }, 45000);
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 404 && ALLOW_LOCAL_FALLBACK) {
+            return {
+              transcript: `[${payload.targetLang.toUpperCase()}] Aperçu local (route /api/translate-video absente).`,
+              lines: ["Ligne 1 traduite (mode test).", "Ligne 2 traduite (mode test)."],
+              previewUrl: "",
+              ttsAudioUrl: "",
+              downloadUrl: ""
+            };
+          }
+          throw new Error(data.error || `Erreur serveur (${res.status}) — vérifiez que /api/translate-video est déployée.`);
+        }
+        return data;
+      }
+
+      function applyTranslationResult(data, lang) {
+        currentLines = Array.isArray(data.lines) && data.lines.length
+          ? data.lines
+          : [data.transcript || `[${lang.toUpperCase()}] Traduction prête.`];
+        lineIndex = 0;
+        liveLine.textContent = currentLines[0];
+
+        if (data.ttsAudioUrl) {
+          ttsAudio.src = data.ttsAudioUrl;
+          ttsAudio.style.display = "block";
+        }
+        if (data.previewUrl) {
+          previewVideo.src = data.previewUrl;
+          previewVideo.style.display = "block";
+          previewInfo.textContent = `Aperçu prêt (${lang.toUpperCase()}).`;
+        } else {
+          previewInfo.textContent = data.transcript || "Aperçu mis à jour.";
+        }
+
+        if (data.downloadUrl && paidToken) {
+          downloadUrl = data.downloadUrl;
+          btnDownload.disabled = false;
+          btnDownload.textContent = "Télécharger la vidéo traduite";
+        }
+      }
+
+      async function checkPaymentAuto() {
+        const ref = $("orderIdInput").value.trim();
+        try {
+          const q = new URLSearchParams({ jobId: JOB_ID, ...(ref ? { ref } : {}) });
+          const res = await fetchWithTimeout(apiUrl(`/api/payments/status?${q.toString()}`), {}, 15000);
+          const data = await res.json().catch(() => ({}));
+
+          if (res.ok && data.paid && data.token) {
+            paidToken = data.token;
+            downloadUrl = data.downloadUrl || downloadUrl;
+            btnDownload.disabled = !downloadUrl;
+            btnDownload.textContent = downloadUrl ? "Télécharger la vidéo traduite" : "Paiement validé (export en cours)";
+            payStatus.textContent = "Paiement confirmé automatiquement.";
+            clearInterval(pollTimer);
+            showMessage("Paiement confirmé : téléchargement débloqué.", true);
+          } else {
+            payStatus.textContent = data.message || "Paiement non détecté (nouvelle vérification dans 5s).";
+          }
+        } catch (err) {
+          payStatus.textContent = "Vérification impossible : " + err.message;
+        }
+      }
+
+      $("btnTranslate").addEventListener("click", async () => {
+        const btn = $("btnTranslate");
+        const lang = $("targetLang").value;
+        btn.disabled = true;
+        progressFill.style.width = "55%";
+        liveLine.textContent = `Traduction (${lang.toUpperCase()}) en cours...`;
+        showMessage("");
+
+        try {
+          const data = await postTranslate($("outputMode").value);
+          applyTranslationResult(data, lang);
+          progressFill.style.width = "100%";
+          showMessage("Traduction terminée.", true);
+        } catch (err) {
+          progressFill.style.width = "20%";
+          liveLine.textContent = "En attente de traduction...";
+          showMessage(`Erreur : ${err.message}`);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $("btnPreview").addEventListener("click", async () => {
+        const btn = $("btnPreview");
+        const lang = $("targetLang").value;
+        btn.disabled = true;
+        try {
+          const data = await postTranslate("preview");
+          applyTranslationResult(data, lang);
+          showMessage("Aperçu vidéo mis à jour.", true);
+        } catch (err) {
+          showMessage(`Erreur : ${err.message}`);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $("btnTogglePlay").addEventListener("click", () => {
+        isPlaying = !isPlaying;
+        $("btnTogglePlay").textContent = isPlaying ? "Pause / Lire" : "Reprendre (En pause)";
+        if (isPlaying && currentLines.length > 1) {
+          lineIndex = (lineIndex + 1) % currentLines.length;
+          liveLine.textContent = currentLines[lineIndex];
+        }
+      });
+
+      $("btnDownload").addEventListener("click", () => {
+        if (!paidToken || !downloadUrl) {
+          showMessage("Téléchargement verrouillé : paiement requis.");
+          return;
+        }
+        const sep = downloadUrl.includes("?") ? "&" : "?";
+        window.open(`${downloadUrl}${sep}token=${encodeURIComponent(paidToken)}`, "_blank", "noopener");
+      });
+
+      $("btnOpenPay").addEventListener("click", () => {
+        payModal.classList.add("open");
+        checkPaymentAuto();
+        clearInterval(pollTimer);
+        pollTimer = setInterval(checkPaymentAuto, 5000);
+      });
+
+      $("btnClosePay").addEventListener("click", () => {
+        payModal.classList.remove("open");
+        clearInterval(pollTimer);
+      });
+
+      payModal.addEventListener("click", (e) => {
+        if (e.target === payModal) {
+          payModal.classList.remove("open");
+          clearInterval(pollTimer);
+        }
+      });
+
+      $("btnCheckPay").addEventListener("click", checkPaymentAuto);
+
+      $("btnRefreshBlog").addEventListener("click", async () => {
+        try {
+          const res = await fetchWithTimeout(apiUrl("/api/blog/latest"), {}, 12000);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data.title) $("blogFeed").textContent = data.title;
+        } catch (_) {
+          $("blogFeed").textContent = "CONSEIL DE SÉCURITÉ DE L'ONU : flux local (endpoint /api/blog/latest non configuré).";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
