@@ -140,7 +140,18 @@
       background: #050a22; border: 1px solid rgba(52, 211, 153, 0.35);
       border-radius: 10px; padding: 10px 12px; margin-top: 8px;
     }
-    .ad-frame { width: 300px; max-width: 100%; height: 250px; border: 0; border-radius: 10px; background: #050a22; display: block; margin: 8px auto 0; }
+    .ad-slot-box {
+      width: 300px; max-width: 100%; min-height: 250px; margin: 8px auto 0;
+      border-radius: 10px; background: #050a22; border: 1px solid var(--border);
+      overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .ad-frame { width: 300px; height: 250px; border: 0; display: block; background: transparent; }
+    .video-box { position: relative; width: 100%; border-radius: 10px; overflow: hidden; background: #020617; margin-top: 10px; display: none; }
+    .video-box video { width: 100%; max-height: 300px; display: block; background: #020617; }
+    .video-caption-bar {
+      background: rgba(2, 6, 23, 0.92); color: var(--accent);
+      padding: 8px 12px; font-size: 0.88rem; font-weight: 700; border-top: 1px solid var(--border);
+    }
     .sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(7, 13, 45, 0.96); border-top: 1px solid var(--border); padding: 10px 14px; }
     .sticky-inner { max-width: 980px; margin: 0 auto; }
     .product-showcase {
@@ -192,18 +203,16 @@
         </div>
       </div>
 
-      <!-- BANNIÈRE PUBLICITAIRE 300x250 -->
+      <!-- 2 CODES PUBLICITAIRES INTÉGRÉS (BANNIÈRE 300x250 + LIEN DIRECT) -->
       <div class="box">
         <div class="row">
           <strong>Espace sponsorisé</strong>
-          <span class="badge">300×250</span>
+          <div class="row">
+            <a id="direct-ad-home" class="btn-warn btn-sm" target="_blank" rel="noopener noreferrer">Sponsor direct</a>
+            <span class="badge">300×250</span>
+          </div>
         </div>
-        <iframe
-          id="ad-banner-frame-home"
-          class="ad-frame"
-          title="Publicité bannière accueil"
-          sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin"
-        ></iframe>
+        <div id="ad-slot-home" class="ad-slot-box"></div>
       </div>
 
       <!-- CATALOGUE DES PAYS WHATSAPP -->
@@ -317,21 +326,32 @@
             <input id="vt-file" type="file" accept="video/*" />
           </div>
           <div>
-            <label for="vt-target">Langue cible (32 langues)</label>
-            <select id="vt-target"></select>
+            <label for="vt-source">Langue source</label>
+            <select id="vt-source">
+              <option value="fr" selected>Français</option>
+              <option value="en">Anglais</option>
+              <option value="sw">Swahili</option>
+              <option value="ln">Lingala</option>
+              <option value="pt">Portugais</option>
+              <option value="es">Espagnol</option>
+            </select>
           </div>
           <div>
-            <label for="vt-order-ref">Référence paiement (si &gt; 15 s)</label>
-            <input id="vt-order-ref" placeholder="TXN-... ou Hash USDT" />
+            <label for="vt-target">Langue cible (32 langues)</label>
+            <select id="vt-target"></select>
           </div>
         </div>
         <div class="grid-3">
           <div>
+            <label for="vt-order-ref">Référence paiement (si &gt; 15 s)</label>
+            <input id="vt-order-ref" placeholder="TXN-... ou Hash USDT" />
+          </div>
+          <div>
             <label for="vt-audio-mode">Option audio / son</label>
             <select id="vt-audio-mode">
-              <option value="original" selected>Son original conservé</option>
+              <option value="original">Son original conservé</option>
               <option value="tts">Voix de traduction (TTS)</option>
-              <option value="both">Son original + voix TTS</option>
+              <option value="both" selected>Son original + voix TTS</option>
             </select>
           </div>
           <div>
@@ -342,18 +362,27 @@
               <option value="none">Aucun</option>
             </select>
           </div>
-          <div style="display:flex; align-items:flex-end; gap:6px;">
-            <button type="button" class="btn-ghost" id="vt-speak-btn" style="width:100%;">Écouter voix</button>
-            <button type="button" class="btn-ghost" id="vt-stop-speak-btn" style="width:auto;">Stop</button>
-          </div>
+        </div>
+        <label for="vt-source-text">Texte / parole à traduire (optionnel)</label>
+        <textarea id="vt-source-text" rows="2" placeholder="Ex. Voici mon nouveau livre, disponible dès aujourd'hui."></textarea>
+        <div class="row" style="justify-content:flex-start;">
+          <button type="button" class="btn-ghost" id="vt-speak-btn">Écouter traduction</button>
+          <button type="button" class="btn-ghost" id="vt-stop-speak-btn">Stop</button>
         </div>
         <div id="vt-meta" class="status">Aucune vidéo sélectionnée · Durée : 0 s</div>
+
+        <!-- Aperçu immédiat de la vidéo source (toujours visible dès sélection) -->
+        <div id="src-video-wrap" class="video-box">
+          <video id="src-video" controls playsinline preload="auto"></video>
+          <div class="video-caption-bar">Vidéo originale sélectionnée</div>
+        </div>
+
         <div class="dur-grid" id="dur-grid"></div>
       </div>
 
       <div class="box">
         <div class="row">
-          <strong>Ligne de traduction continue</strong>
+          <strong>Ligne de traduction continue (<span id="vt-target-label">EN</span>)</strong>
           <div class="row">
             <select id="crawl-speed" style="width:auto; margin:0;">
               <option value="65s">Très lent</option>
@@ -382,13 +411,17 @@
             <a id="dl-video-link" class="btn-warn" style="display:none;" download="video-traduite-audio.webm">Télécharger la vidéo</a>
           </div>
         </div>
-        <video id="out-video" controls playsinline style="width:100%; max-height:280px; border-radius:10px; background:#020617; margin-top:10px; display:none;"></video>
+
+        <div id="out-video-wrap" class="video-box">
+          <video id="out-video" controls playsinline preload="auto"></video>
+          <div id="out-video-caption" class="video-caption-bar">Aperçu traduit</div>
+        </div>
       </div>
 
       <div id="vt-err" class="err"></div>
     </section>
 
-    <!-- 5. TRADUCTEUR DE PASSEPORT & DOCUMENTS (10 $ / PAGE + ENVOI & TÉLÉCHARGEMENT FACILES) -->
+    <!-- 5. TRADUCTEUR DE PASSEPORT & DOCUMENTS (10 $ / PAGE) -->
     <section id="tab-passport" class="panel" style="display:none;">
       <div class="box" style="border-color:rgba(52,211,153,0.45);">
         <div class="row" style="margin-bottom:8px;">
@@ -429,7 +462,6 @@
           <button type="button" class="doc-chip" data-doc="Diplôme / Relevé de notes">Diplôme</button>
         </div>
 
-        <!-- Envoi de pages facile (Glisser-déposer + multi-fichiers) -->
         <div id="pass-dropzone" class="dropzone" role="button" tabindex="0">
           <strong>Glissez vos pages ici ou cliquez pour ajouter (Photo, PDF, TXT, DOC)</strong>
           <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">Chaque fichier ajouté incrémente automatiquement le nombre de pages (10 $ / page).</div>
@@ -624,7 +656,7 @@
     "use strict";
     const SUPPORT_WA = "243000000000";
     const CDF_RATE = 2500;
-    const PASSPORT_PRICE_PER_PAGE = 10; // 10 $ USD par page
+    const PASSPORT_PRICE_PER_PAGE = 10;
     const DIRECT_AD_URL = "https://araplhn.org/4/513e92342fbfbbc12e454abf7ed19161";
     const BANNER_KEY = "54cf56369ea243431eb07f24881101b9";
     const BANNER_SRC = "https://bauval.org/22/54cf56369ea243431eb07f24881101b9";
@@ -648,6 +680,12 @@
       ["zu","Zoulou"],["rw","Kinyarwanda"]
     ];
 
+    const SPEECH_LOCALE = {
+      en: "en-US", fr: "fr-FR", es: "es-ES", pt: "pt-PT", ar: "ar-SA", zh: "zh-CN",
+      ja: "ja-JP", ko: "ko-KR", de: "de-DE", it: "it-IT", ru: "ru-RU", hi: "hi-IN",
+      tr: "tr-TR", nl: "nl-NL", sw: "sw-KE"
+    };
+
     const TIERS = [
       { id:"5s",   sec:5,    label:"5 secondes",   price:"Gratuit",       kind:"free" },
       { id:"15s",  sec:15,   label:"15 secondes",  price:"100 pts = 0$",  kind:"boost" },
@@ -663,9 +701,47 @@
 
     let durationSec = 0;
     let uiSoundEnabled = true;
+    let currentTranslatedText = "";
+    let srcObjectUrl = "";
+    let outObjectUrl = "";
 
     const fmtNum = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     const fmtCdf = (usd) => `${fmtNum(usd * CDF_RATE)} CDF`;
+
+    // Code pub 1 : lien direct
+    const directHome = document.getElementById("direct-ad-home");
+    if (directHome) directHome.href = DIRECT_AD_URL;
+
+    // Code pub 2 : bannière 300x250 avec repli visible si bloqué
+    function mountAdBanner(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const iframe = document.createElement("iframe");
+      iframe.className = "ad-frame";
+      iframe.title = "Bannière publicitaire 300x250";
+      iframe.loading = "lazy";
+      iframe.referrerPolicy = "no-referrer-when-downgrade";
+      iframe.srcdoc = `<!doctype html>
+<html>
+<head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#050a22;overflow:hidden;}</style></head>
+<body>
+  <script>
+    window.atOptions = { key: "${BANNER_KEY}", format: "iframe", height: 250, width: 300, params: {} };
+  <\/script>
+  <script data-cfasync="false" src="${BANNER_SRC}"><\/script>
+</body>
+</html>`;
+      box.innerHTML = "";
+      box.appendChild(iframe);
+      const fallback = document.createElement("a");
+      fallback.href = DIRECT_AD_URL;
+      fallback.target = "_blank";
+      fallback.rel = "noopener noreferrer";
+      fallback.textContent = "Voir l'offre sponsorisée";
+      fallback.style.cssText = "font-size:0.75rem;color:#94a3b8;padding:4px 0;text-decoration:none;";
+      box.appendChild(fallback);
+    }
+    mountAdBanner("ad-slot-home");
 
     function playUiSound(type = "chime") {
       if (!uiSoundEnabled || type === "none") return;
@@ -692,26 +768,12 @@
       if (uiSoundEnabled) playUiSound("chime");
     });
 
-    function speakText(text, lang = "fr") {
+    function speakText(text, lang = "en") {
       if (!("speechSynthesis" in window) || !text) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang;
+      utter.lang = SPEECH_LOCALE[lang] || lang;
       window.speechSynthesis.speak(utter);
-    }
-
-    const bannerFrame = document.getElementById("ad-banner-frame-home");
-    if (bannerFrame) {
-      bannerFrame.srcdoc = `<!doctype html>
-<html>
-  <head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#050a22;overflow:hidden;}</style></head>
-  <body>
-    <script>
-      atOptions = { key: "${BANNER_KEY}", format: "iframe", height: 250, width: 300, params: {} };
-    <\/script>
-    <script data-cfasync="false" src="${BANNER_SRC}"><\/script>
-  </body>
-</html>`;
     }
 
     const openTab = (tabId) => {
@@ -749,11 +811,17 @@
     cSel.addEventListener("change", () => renderCountries(document.getElementById("country-search").value));
     renderCountries();
 
+    const sSel = document.getElementById("vt-source");
     const tSel = document.getElementById("vt-target");
     const pSel = document.getElementById("pass-target-lang");
     tSel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
+    tSel.value = "en";
     pSel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
-    pSel.value = "fr";
+    pSel.value = "en";
+
+    const syncTargetBadge = () => { document.getElementById("vt-target-label").textContent = tSel.value.toUpperCase(); };
+    tSel.addEventListener("change", syncTargetBadge);
+    syncTargetBadge();
 
     document.getElementById("order-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -812,6 +880,7 @@
     });
 
     const setTicker = (txt) => {
+      currentTranslatedText = txt;
       document.getElementById("ticker-a").textContent = txt;
       document.getElementById("ticker-b").textContent = txt;
     };
@@ -821,69 +890,129 @@
     document.getElementById("toggle-crawl").addEventListener("click", () => {
       document.getElementById("ticker-track").classList.toggle("paused");
     });
-    document.getElementById("vt-speak-btn").addEventListener("click", () => speakText(document.getElementById("ticker-a").textContent, tSel.value));
+    document.getElementById("vt-speak-btn").addEventListener("click", () => speakText(currentTranslatedText || document.getElementById("ticker-a").textContent, tSel.value));
     document.getElementById("vt-stop-speak-btn").addEventListener("click", () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); });
 
+    async function translateTextToTarget(text, sourceLang, targetLang) {
+      const clean = (text || "").trim();
+      if (!clean || sourceLang === targetLang) return clean;
+      try {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(sourceLang)}|${encodeURIComponent(targetLang)}`;
+        const r = await fetch(url);
+        if (r.ok) {
+          const j = await r.json();
+          const out = (j?.responseData?.translatedText || "").trim();
+          if (out) return out;
+        }
+      } catch {}
+      return clean;
+    }
+
     const fileInp = document.getElementById("vt-file");
+    const srcWrap = document.getElementById("src-video-wrap");
+    const srcVid = document.getElementById("src-video");
+    const outWrap = document.getElementById("out-video-wrap");
     const outVid = document.getElementById("out-video");
+    const outCap = document.getElementById("out-video-caption");
     const dlLink = document.getElementById("dl-video-link");
     const genBtn = document.getElementById("gen-preview-btn");
 
-    async function buildCaptionedVideo(file, text, maxSec) {
-      if (!window.MediaRecorder || !file || !file.type.startsWith("video/")) return;
-      document.getElementById("dl-note").textContent = "Création de la vidéo traduite avec son...";
-      const url = URL.createObjectURL(file);
+    function showOutVideo(url, filename, caption, isDownloadable = true) {
+      if (outObjectUrl && outObjectUrl !== url) {
+        URL.revokeObjectURL(outObjectUrl);
+        outObjectUrl = "";
+      }
+      if (url.startsWith("blob:")) outObjectUrl = url;
+      outVid.src = url;
+      outCap.textContent = caption;
+      outWrap.style.display = "block";
+      if (isDownloadable) {
+        dlLink.href = url;
+        dlLink.download = filename;
+        dlLink.style.display = "inline-block";
+      } else {
+        dlLink.style.display = "none";
+      }
+    }
+
+    async function buildCaptionedVideo(file, text, maxSec, targetLang) {
+      const caption = `[${targetLang.toUpperCase()}] ${text}`;
+      const fallbackUrl = srcObjectUrl || URL.createObjectURL(file);
+      if (!window.MediaRecorder || !file || !file.type.startsWith("video/")) {
+        showOutVideo(fallbackUrl, `video-traduite-${targetLang}.mp4`, caption, true);
+        document.getElementById("dl-note").textContent = "Aperçu vidéo affiché (enregistrement non supporté sur cet appareil).";
+        return;
+      }
+
+      document.getElementById("dl-note").textContent = `Création de la vidéo traduite (${targetLang.toUpperCase()})...`;
       const v = document.createElement("video");
-      v.src = url; v.crossOrigin = "anonymous"; v.playsInline = true; v.muted = false;
-      await new Promise((r, rej) => { v.onloadedmetadata = r; v.onerror = rej; });
+      v.src = fallbackUrl; v.playsInline = true; v.muted = true; v.preload = "auto";
+      await new Promise((r, rej) => {
+        v.onloadedmetadata = r;
+        v.onerror = () => rej(new Error("video_load_error"));
+      }).catch(() => null);
+
       const canvas = document.createElement("canvas");
-      canvas.width = Math.min(960, v.videoWidth || 640);
-      canvas.height = Math.min(540, v.videoHeight || 360);
+      canvas.width = Math.min(854, v.videoWidth || 640);
+      canvas.height = Math.min(480, v.videoHeight || 360);
       const ctx = canvas.getContext("2d");
-      const tracks = [...canvas.captureStream(20).getVideoTracks()];
-      let audioCtx = null;
-      const audioMode = document.getElementById("vt-audio-mode").value;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx && audioMode !== "tts") {
-          audioCtx = new AudioCtx();
-          if (audioCtx.state === "suspended") await audioCtx.resume();
-          const source = audioCtx.createMediaElementSource(v);
-          const dest = audioCtx.createMediaStreamDestination();
-          source.connect(dest);
-          tracks.push(...dest.stream.getAudioTracks());
-        }
-      } catch {}
-      let mimeType = "video/webm";
-      if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")) mimeType = "video/webm;codecs=vp8,opus";
-      const rec = new MediaRecorder(new MediaStream(tracks), { mimeType });
+      const stream = canvas.captureStream ? canvas.captureStream(15) : null;
+      if (!stream || !stream.getVideoTracks().length) {
+        showOutVideo(fallbackUrl, `video-traduite-${targetLang}.mp4`, caption, true);
+        document.getElementById("dl-note").textContent = "Aperçu vidéo affiché (capture canvas indisponible).";
+        return;
+      }
+
+      let mimeType = "";
+      if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) mimeType = "video/webm;codecs=vp8";
+      else if (MediaRecorder.isTypeSupported("video/webm")) mimeType = "video/webm";
+
+      const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
       const chunks = [];
       rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-      const limitMs = Math.min(maxSec * 1000, Math.max(2000, (v.duration || maxSec) * 1000));
-      rec.start(200);
+
+      const limitMs = Math.min(maxSec * 1000, Math.max(2500, (v.duration || maxSec) * 1000));
+      rec.start(250);
       await v.play().catch(() => {});
-      if (audioMode === "tts" || audioMode === "both") speakText(text, tSel.value);
-      let x = canvas.width; const t0 = performance.now();
+      const audioMode = document.getElementById("vt-audio-mode").value;
+      if (audioMode === "tts" || audioMode === "both") speakText(text, targetLang);
+
+      let x = canvas.width;
+      const t0 = performance.now();
       const loop = (now) => {
-        ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "rgba(2,6,23,0.85)"; ctx.fillRect(0, canvas.height - 54, canvas.width, 54);
-        ctx.fillStyle = "#34d399"; ctx.font = "bold 20px system-ui, sans-serif"; ctx.fillText(text, x, canvas.height - 20);
-        x -= 2; if (x < -ctx.measureText(text).width) x = canvas.width;
+        if (v.readyState >= 2) ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+        else { ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+        ctx.fillStyle = "rgba(2,6,23,0.88)"; ctx.fillRect(0, canvas.height - 56, canvas.width, 56);
+        ctx.fillStyle = "#34d399"; ctx.font = "bold 20px system-ui, sans-serif";
+        ctx.fillText(caption, x, canvas.height - 22);
+        x -= 2.5;
+        if (x < -ctx.measureText(caption).width) x = canvas.width;
         if (now - t0 < limitMs && !v.ended) requestAnimationFrame(loop);
         else { v.pause(); if (rec.state !== "inactive") rec.stop(); }
       };
       requestAnimationFrame(loop);
       await new Promise((r) => { rec.onstop = r; });
-      if (audioCtx) audioCtx.close().catch(() => {});
-      URL.revokeObjectURL(url);
-      const outUrl = URL.createObjectURL(new Blob(chunks, { type: mimeType }));
-      outVid.src = outUrl; outVid.style.display = "block";
-      dlLink.href = outUrl; dlLink.download = `video-traduite-audio-${tSel.value}.webm`; dlLink.style.display = "inline-block";
+
+      const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+      if (blob.size > 512) {
+        showOutVideo(URL.createObjectURL(blob), `video-traduite-${targetLang}.webm`, caption, true);
+        document.getElementById("dl-note").textContent = `Vidéo traduite en ${targetLang.toUpperCase()} prête à télécharger.`;
+      } else {
+        showOutVideo(fallbackUrl, `video-traduite-${targetLang}.mp4`, caption, true);
+        document.getElementById("dl-note").textContent = "Vidéo affichée en mode aperçu (flux original conservé).";
+      }
       playUiSound(document.getElementById("vt-sound-fx").value);
-      document.getElementById("dl-note").textContent = "Vidéo avec son prête à télécharger.";
     }
 
-    genBtn.addEventListener("click", () => { const f = fileInp.files?.[0]; if (f) buildCaptionedVideo(f, document.getElementById("ticker-a").textContent, 15); });
+    genBtn.addEventListener("click", async () => {
+      const f = fileInp.files?.[0];
+      if (!f) return;
+      const targetLang = tSel.value;
+      const sourceText = document.getElementById("vt-source-text").value.trim() || `Here is my new book (${f.name}).`;
+      const translated = await translateTextToTarget(sourceText, sSel.value, targetLang);
+      setTicker(translated);
+      await buildCaptionedVideo(f, translated, 15, targetLang);
+    });
 
     async function runTier(tier) {
       const errEl = document.getElementById("vt-err"); errEl.textContent = "";
@@ -894,22 +1023,39 @@
       } else if (tier.kind === "paid" && !document.getElementById("vt-order-ref").value.trim()) {
         errEl.textContent = `Paiement ${tier.price} requis.`; return;
       }
-      const line = `Traduction ${tier.label} (${tSel.value}) — Ligne continue lente.`;
-      setTicker(line);
+
+      const sourceLang = sSel.value;
+      const targetLang = tSel.value;
+      const rawText = document.getElementById("vt-source-text").value.trim()
+        || (f ? `Video translation preview for ${f.name} (${tier.label})` : `Live translation (${tier.label})`);
+
+      let translatedText = "";
+      let serverVideoUrl = "";
+
       if (f) {
         const fd = new FormData();
-        fd.append("file", f); fd.append("durationSec", String(tier.sec)); fd.append("targetLang", tSel.value);
+        fd.append("file", f); fd.append("sourceLang", sourceLang); fd.append("targetLang", targetLang);
+        fd.append("durationSec", String(tier.sec)); fd.append("sourceText", rawText);
         const res = await fetch("/api/translate-video", { method: "POST", body: fd }).catch(() => null);
-        if (!res || res.status === 404) {
-          if (tier.kind === "free" || tier.kind === "boost") await buildCaptionedVideo(f, line, tier.sec);
-          else errEl.textContent = "Route /api/translate-video non déployée (404).";
+        if (res && res.ok) {
+          const data = await res.json().catch(() => ({}));
+          translatedText = (data.translatedText || "").trim();
+          serverVideoUrl = data.videoUrl || data.downloadUrl || "";
+        } else if (tier.kind === "paid" && (!res || res.status === 404)) {
+          errEl.textContent = "Route /api/translate-video non déployée (404) pour les durées payantes.";
           return;
         }
-        const data = await res.json().catch(() => ({}));
-        if (data.videoUrl || data.downloadUrl) {
-          outVid.src = data.videoUrl || data.downloadUrl; outVid.style.display = "block";
-          dlLink.href = outVid.src; dlLink.style.display = "inline-block";
+      }
+
+      if (!translatedText) translatedText = await translateTextToTarget(rawText, sourceLang, targetLang);
+      setTicker(translatedText);
+
+      if (f) {
+        if (serverVideoUrl) {
+          showOutVideo(serverVideoUrl, `video-traduite-${targetLang}.mp4`, `[${targetLang.toUpperCase()}] ${translatedText}`, true);
           playUiSound(document.getElementById("vt-sound-fx").value);
+        } else {
+          await buildCaptionedVideo(f, translatedText, tier.sec, targetLang);
         }
       }
     }
@@ -933,14 +1079,22 @@
     }
 
     fileInp.addEventListener("change", () => {
-      const f = fileInp.files?.[0]; durationSec = 0; genBtn.disabled = !f || !f.type.startsWith("video/");
-      if (!f) return;
-      const v = document.createElement("video"); v.preload = "metadata";
-      v.onloadedmetadata = () => { URL.revokeObjectURL(v.src); durationSec = Math.round(v.duration || 0); document.getElementById("vt-meta").textContent = `${f.name} · Durée : ${durationSec} s`; renderTiers(); };
-      v.src = URL.createObjectURL(f);
+      const f = fileInp.files?.[0];
+      durationSec = 0;
+      genBtn.disabled = !f || !f.type.startsWith("video/");
+      if (srcObjectUrl) { URL.revokeObjectURL(srcObjectUrl); srcObjectUrl = ""; }
+      if (!f) { srcWrap.style.display = "none"; return; }
+      srcObjectUrl = URL.createObjectURL(f);
+      srcVid.src = srcObjectUrl;
+      srcWrap.style.display = "block";
+      srcVid.onloadedmetadata = () => {
+        durationSec = Math.round(srcVid.duration || 0);
+        document.getElementById("vt-meta").textContent = `${f.name} · Durée : ${durationSec} s`;
+        renderTiers();
+      };
     });
 
-    // Passeport & documents : 10 $ / page + envoi multi-pages + téléchargement facile
+    // Passeport & documents : 10 $ / page
     const passDocSelect = document.getElementById("pass-doc-type");
     const passQtyInput = document.getElementById("pass-page-qty");
     const passDropzone = document.getElementById("pass-dropzone");
@@ -949,12 +1103,11 @@
     const passResults = document.getElementById("pass-results");
 
     let passCapacity = "Léger · ≤ 250 Mo";
-    let uploadedPages = []; // { name, size, previewUrl, textSnippet }
+    let uploadedPages = [];
     let lastCombinedText = "";
     let lastBlobUrl = "";
 
     const getPageCount = () => Math.max(1, Number(passQtyInput.value || 1));
-
     const syncPassportPricing = () => {
       const pages = getPageCount();
       const totalUsd = pages * PASSPORT_PRICE_PER_PAGE;
@@ -966,10 +1119,7 @@
     };
 
     const renderUploadedPages = () => {
-      if (!uploadedPages.length) {
-        passPageList.innerHTML = "";
-        return;
-      }
+      if (!uploadedPages.length) { passPageList.innerHTML = ""; return; }
       passPageList.innerHTML = uploadedPages.map((p, idx) => `
         <div class="page-item">
           <div class="row">
@@ -987,8 +1137,7 @@
         const removed = uploadedPages.splice(idx, 1)[0];
         if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
         passQtyInput.value = String(Math.max(1, uploadedPages.length || 1));
-        syncPassportPricing();
-        renderUploadedPages();
+        syncPassportPricing(); renderUploadedPages();
       }));
     };
 
@@ -998,15 +1147,11 @@
       for (const f of files) {
         const previewUrl = f.type.startsWith("image/") ? URL.createObjectURL(f) : "";
         let textSnippet = "";
-        if (f.type === "text/plain" || f.name.toLowerCase().endsWith(".txt")) {
-          textSnippet = (await f.text().catch(() => "")).slice(0, 600);
-        }
+        if (f.type === "text/plain" || f.name.toLowerCase().endsWith(".txt")) textSnippet = (await f.text().catch(() => "")).slice(0, 600);
         uploadedPages.push({ name: f.name, size: f.size, previewUrl, textSnippet });
       }
       passQtyInput.value = String(Math.max(1, uploadedPages.length));
-      syncPassportPricing();
-      renderUploadedPages();
-      playUiSound("chime");
+      syncPassportPricing(); renderUploadedPages(); playUiSound("chime");
     }
 
     passDropzone.addEventListener("click", () => passFilesInput.click());
@@ -1016,22 +1161,14 @@
     passDropzone.addEventListener("drop", (e) => { e.preventDefault(); passDropzone.classList.remove("drag"); addPages(e.dataTransfer?.files); });
     passFilesInput.addEventListener("change", (e) => addPages(e.target.files));
 
-    document.getElementById("pass-minus-page").addEventListener("click", () => {
-      passQtyInput.value = String(Math.max(1, getPageCount() - 1));
-      syncPassportPricing();
-    });
-    document.getElementById("pass-plus-page").addEventListener("click", () => {
-      passQtyInput.value = String(Math.min(200, getPageCount() + 1));
-      syncPassportPricing();
-    });
+    document.getElementById("pass-minus-page").addEventListener("click", () => { passQtyInput.value = String(Math.max(1, getPageCount() - 1)); syncPassportPricing(); });
+    document.getElementById("pass-plus-page").addEventListener("click", () => { passQtyInput.value = String(Math.min(200, getPageCount() + 1)); syncPassportPricing(); });
     passQtyInput.addEventListener("input", syncPassportPricing);
 
     document.querySelectorAll("#pass-cap-chips .cap-chip").forEach((chip) => chip.addEventListener("click", () => {
       document.querySelectorAll("#pass-cap-chips .cap-chip").forEach((c) => c.classList.toggle("active", c === chip));
-      passCapacity = chip.dataset.cap;
-      playUiSound("chime");
+      passCapacity = chip.dataset.cap; playUiSound("chime");
     }));
-
     document.querySelectorAll("#pass-chips .doc-chip").forEach((chip) => chip.addEventListener("click", () => {
       document.querySelectorAll("#pass-chips .doc-chip").forEach((c) => c.classList.toggle("active", c === chip));
       passDocSelect.value = chip.dataset.doc;
@@ -1048,19 +1185,12 @@
 
     document.getElementById("passport-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const errEl = document.getElementById("pass-err");
-      const statusEl = document.getElementById("pass-status");
+      const errEl = document.getElementById("pass-err"); const statusEl = document.getElementById("pass-status");
       errEl.textContent = ""; statusEl.textContent = "";
-
-      const pages = getPageCount();
-      const totalUsd = pages * PASSPORT_PRICE_PER_PAGE;
+      const pages = getPageCount(); const totalUsd = pages * PASSPORT_PRICE_PER_PAGE;
       const paymentMethod = document.getElementById("pass-payment").value;
       const reference = document.getElementById("pass-reference").value.trim();
-
-      if (!reference) {
-        errEl.textContent = `Paiement ${fmtNum(totalUsd)} USD (${fmtCdf(totalUsd)}) requis : saisissez la référence ou le hash.`;
-        return;
-      }
+      if (!reference) { errEl.textContent = `Paiement ${fmtNum(totalUsd)} USD (${fmtCdf(totalUsd)}) requis.`; return; }
 
       const targetLang = pSel.value;
       const holder = document.getElementById("pass-holder").value.trim() || "-";
@@ -1070,19 +1200,6 @@
       const expiry = document.getElementById("pass-expiry").value.trim() || "-";
       const mrz = document.getElementById("pass-mrz").value.trim() || "-";
       const notes = document.getElementById("pass-notes").value.trim() || "-";
-
-      const fd = new FormData();
-      fd.append("docType", passDocSelect.value);
-      fd.append("capacity", passCapacity);
-      fd.append("pages", String(pages));
-      fd.append("pricePerPageUsd", String(PASSPORT_PRICE_PER_PAGE));
-      fd.append("totalUsd", String(totalUsd));
-      fd.append("paymentMethod", paymentMethod);
-      fd.append("reference", reference);
-      fd.append("targetLang", targetLang);
-      uploadedPages.forEach((p, i) => { if (p.name) fd.append(`page_${i + 1}_name`, p.name); });
-
-      await fetch("/api/translate-passport", { method: "POST", body: fd }).catch(() => null);
 
       const pageBlocks = Array.from({ length: pages }, (_, idx) => {
         const up = uploadedPages[idx];
@@ -1098,13 +1215,7 @@
         ].join("\n");
       });
 
-      lastCombinedText = [
-        `DOSSIER TRADUIT — ${pages} PAGE(S) × ${PASSPORT_PRICE_PER_PAGE} USD = ${totalUsd} USD (${fmtCdf(totalUsd)})`,
-        `PAIEMENT : ${paymentMethod} · RÉF : ${reference} · CAPACITÉ : ${passCapacity}`,
-        "",
-        ...pageBlocks
-      ].join("\n\n");
-
+      lastCombinedText = [`DOSSIER TRADUIT — ${pages} PAGE(S) × ${PASSPORT_PRICE_PER_PAGE} USD = ${totalUsd} USD (${fmtCdf(totalUsd)})`, `PAIEMENT : ${paymentMethod} · RÉF : ${reference} · CAPACITÉ : ${passCapacity}`, "", ...pageBlocks].join("\n\n");
       passResults.innerHTML = pageBlocks.map((block, idx) => `
         <div class="result-card">
           <div class="row" style="margin-bottom:6px;">
@@ -1114,12 +1225,10 @@
           <pre style="margin:0; white-space:pre-wrap; font-size:0.82rem;">${block.replace(/</g, "&lt;")}</pre>
         </div>
       `).join("");
-
       passResults.querySelectorAll("button[data-dl-page]").forEach((btn) => btn.addEventListener("click", () => {
-        const idx = Number(btn.dataset.dl-page);
+        const idx = Number(btn.dataset.dlPage);
         downloadTextFile(`page-${idx + 1}-traduite-${targetLang}.txt`, pageBlocks[idx]);
       }));
-
       if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
       const dlAll = document.getElementById("pass-dl-all-txt");
       lastBlobUrl = URL.createObjectURL(new Blob([lastCombinedText], { type: "text/plain;charset=utf-8" }));
@@ -1129,18 +1238,15 @@
       playUiSound("chime");
       statusEl.textContent = `${pages} page(s) prêtes au téléchargement (${totalUsd} USD).`;
     });
-
     document.getElementById("pass-speak-btn").addEventListener("click", () => speakText(lastCombinedText, pSel.value));
     document.getElementById("pass-print-btn").addEventListener("click", () => {
-      const w = window.open("", "_blank");
-      if (!w) return;
+      const w = window.open("", "_blank"); if (!w) return;
       const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
       w.document.write(`<pre>${esc(lastCombinedText)}</pre>`); w.document.close(); w.print();
     });
 
     // Option 6 : Espaces publicitaires
-    let selectedSlotName = "Bannière Accueil 300×250";
-    let selectedSlotUsd = 25;
+    let selectedSlotName = "Bannière Accueil 300×250"; let selectedSlotUsd = 25;
     const syncSlotUi = () => {
       document.getElementById("selected-slot-name").textContent = selectedSlotName;
       document.getElementById("selected-slot-usd").textContent = String(selectedSlotUsd);
