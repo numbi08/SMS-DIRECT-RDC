@@ -556,7 +556,7 @@ vd.ontimeupdate=()=>{
   const i=at(vd.currentTime);if(i<0||i===line)return;line=i;
   speechSynthesis.cancel();say(mediaTr.split("\n")[i]||"");
 };
-vd.addEventListener("ended",()=>{dubbing=false;vd.muted=false;});
+
 
 /* Vidéo téléchargeable : son original + sous-titres traduits */
 $("dl-btn").onclick=async()=>{
@@ -593,5 +593,39 @@ $("dl-btn").onclick=async()=>{
     out.textContent="Création en cours : laissez l’écran allumé pendant toute la durée de la vidéo.";
   }catch(e){out.textContent="Échec : "+e.message;btn.disabled=false;recording=false;}
 };
+</script>
+<script>
+"use strict";
+/* Voix : la vidéo attend la fin de chaque phrase */
+let busy=false,timer=0,current=null;
+const LABEL=dub.textContent;
+vd.onpause=null;
+function stopDub(msg){dubbing=false;busy=false;clearTimeout(timer);current=null;window.speechSynthesis?.cancel();vd.muted=false;dub.textContent=LABEL;dubMsg.textContent=msg||"";}
+function speakLine(text){
+  busy=true;
+  const u=new SpeechSynthesisUtterance(text);current=u;
+  u.lang=tl($("media-tgt").value);u.pitch=Number($("voice").value);
+  const done=()=>{if(current!==u)return;clearTimeout(timer);busy=false;if(!dubbing)return;if(vd.ended)stopDub("Lecture terminée.");else if(vd.paused)vd.play();};
+  u.onend=done;u.onerror=done;
+  timer=setTimeout(done,4000+text.length*120);
+  speechSynthesis.speak(u);
+}
+dub.onclick=()=>{
+  if(dubbing){vd.pause();stopDub("Lecture arrêtée.");return;}
+  if(!chunks||!mediaTr){dubMsg.textContent="Lancez d’abord la traduction d’une vidéo.";return;}
+  if(!window.speechSynthesis){dubMsg.textContent="Ouvrez l’application dans Chrome pour entendre la voix.";return;}
+  speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+  dubbing=true;busy=false;line=-1;vd.muted=true;vd.currentTime=0;vd.play();
+  dub.textContent="■ Arrêter la voix";dubMsg.textContent="Lecture avec la voix traduite.";
+};
+vd.ontimeupdate=()=>{
+  if(!dubbing||recording)return;
+  const i=at(vd.currentTime);if(i<0||i===line)return;
+  if(busy){vd.pause();return;}
+  line=i;const text=mediaTr.split("\n")[i];if(text)speakLine(text);
+};
+vd.onended=()=>{if(!busy&&dubbing)stopDub("Lecture terminée.");};
+$("dl-btn").addEventListener("click",()=>{if(dubbing)stopDub();},true);
+$("media-file").addEventListener("change",()=>stopDub());
 </script>
 </body></html>
