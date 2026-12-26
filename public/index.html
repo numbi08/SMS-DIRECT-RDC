@@ -238,7 +238,7 @@ $("media-run-btn").onclick=async()=>{
     if(used){const u=used;used=null;
       if(u.bonus&&u.dur>5){pts-=100;store.set("sms_pts",pts);sync();}
       if(u.code)store.set("used_"+u.code.h,"1");
-      if(u.dur>u.max)st.textContent=`Traduit : ${u.max} s sur ${Math.round(u.dur)||"?"} s. Pour le reste, payez (${MINUTE_PRICE||"prix sur devis"} par minute) puis saisissez le code.`;
+      if(u.dur>u.max)st.textContent=`Traduit : ${u.max} s sur ${Math.round(u.dur)||"?"} s. Pour le reste, payez (voir les prix ci-dessous) puis saisissez le code.`;
       if(u.dur>u.max){const a=document.createElement("a");a.className="btn-warn btn-sm";a.target="_blank";a.href=wa(`Paiement vidéo : ${Math.ceil(u.dur/60)} minute(s)`);a.textContent="Payer ma vidéo";st.append(" ",a);}}
   }catch(e){st.textContent="Échec : "+e.message;}
   btn.disabled=false;
@@ -520,6 +520,78 @@ dub.onclick=()=>{
   u.onstart=()=>{vd.muted=true;vd.currentTime=0;vd.play();dubMsg.textContent="Lecture avec la voix traduite.";};
   u.onerror=()=>{vd.muted=false;dubMsg.textContent="Voix indisponible. Installez la voix de cette langue dans Réglages > Synthèse vocale.";};
   speechSynthesis.speak(u);
+};
+</script>
+<script>
+"use strict";
+const OWNER_HASH="34c92bfc048b04c718d073498983bc48891e00c570e6650f964ceea533f2b09b"; // compte Google du propriétaire : vidéos sans limite
+async function isOwner(){
+  if(!user.google)return false;
+  const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode((user.gmail||user.email||"").toLowerCase()));
+  return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")===OWNER_HASH;
+}
+if(user.google){user.gmail??=user.email;save();$("u-mail").readOnly=true;}
+const clientAllowance=allowance;
+allowance=async()=>await isOwner()?{max:1e6,bonus:false,code:null}:clientAllowance();
+
+/* La vidéo est gardée en mémoire pour ne pas disparaître */
+$("media-file").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f||!f.type.startsWith("video/")||f.size>300e6)return;
+  try{vd.src=URL.createObjectURL(new Blob([await f.arrayBuffer()],{type:f.type}));}catch{}
+});
+
+/* Voix traduite, phrase par phrase, voix d’homme ou de femme */
+dubMsg.insertAdjacentHTML("afterend",'<label for="voice">Voix</label><select id="voice"><option value="0.7">Homme (grave)</option><option value="1.15">Femme (aiguë)</option></select><button type="button" class="btn" id="dl-btn">⬇ Créer la vidéo sous-titrée à télécharger</button><div id="dl-out" class="status"></div>');
+let dubbing=false,line=-1,recording=false;
+const at=t=>chunks.findIndex(c=>t>=c.timestamp[0]&&t<(c.timestamp[1]??c.timestamp[0]+5));
+function say(text){const u=new SpeechSynthesisUtterance(text);u.lang=tl($("media-tgt").value);u.pitch=Number($("voice").value);u.rate=1.1;speechSynthesis.speak(u);}
+dub.onclick=()=>{
+  if(!chunks||!mediaTr){dubMsg.textContent="Lancez d’abord la traduction d’une vidéo.";return;}
+  if(!window.speechSynthesis){dubMsg.textContent="Ouvrez l’application dans Chrome pour entendre la voix.";return;}
+  speechSynthesis.cancel();say(" ");dubbing=true;line=-1;vd.muted=true;vd.currentTime=0;vd.play();
+  dubMsg.textContent="Lecture avec la voix traduite.";
+};
+vd.ontimeupdate=()=>{
+  if(!dubbing||recording)return;
+  const i=at(vd.currentTime);if(i<0||i===line)return;line=i;
+  speechSynthesis.cancel();say(mediaTr.split("\n")[i]||"");
+};
+vd.addEventListener("ended",()=>{dubbing=false;vd.muted=false;});
+
+/* Vidéo téléchargeable : son original + sous-titres traduits */
+$("dl-btn").onclick=async()=>{
+  const out=$("dl-out"),btn=$("dl-btn");
+  if(!chunks||!mediaTr){out.textContent="Lancez d’abord la traduction d’une vidéo.";return;}
+  if(!window.MediaRecorder||!vd.captureStream){out.textContent="Ouvrez l’application dans Chrome pour créer la vidéo.";return;}
+  try{
+    btn.disabled=true;recording=true;dubbing=false;window.speechSynthesis?.cancel();
+    vd.pause();vd.muted=false;vd.currentTime=0;
+    await vd.play();
+    const k=Math.min(1,720/vd.videoWidth),c=document.createElement("canvas"),x=c.getContext("2d");
+    c.width=Math.round(vd.videoWidth*k);c.height=Math.round(vd.videoHeight*k);
+    const stream=c.captureStream(25);vd.captureStream().getAudioTracks().forEach(t=>stream.addTrack(t));
+    const type=["video/mp4","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+    const rec=new MediaRecorder(stream,type?{mimeType:type}:{}),parts=[],lines=mediaTr.split("\n");
+    rec.ondataavailable=e=>parts.push(e.data);
+    rec.onstop=()=>{
+      const mp4=rec.mimeType.includes("mp4"),a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob(parts,{type:rec.mimeType}));a.download="video-traduite."+(mp4?"mp4":"webm");
+      a.className="btn-warn";a.textContent="⬇ Télécharger ma vidéo";out.textContent="";out.append(a);btn.disabled=false;recording=false;
+    };
+    const draw=()=>{
+      x.drawImage(vd,0,0,c.width,c.height);
+      const i=at(vd.currentTime);
+      if(i>=0&&lines[i]){
+        const size=Math.max(16,c.width/22);x.font=`bold ${size}px sans-serif`;x.textAlign="center";
+        const rows=[""];for(const w of lines[i].split(" ")){const n=(rows.at(-1)+" "+w).trim();if(x.measureText(n).width>c.width*.9&&rows.at(-1))rows.push(w);else rows[rows.length-1]=n;}
+        rows.forEach((r,j)=>{const y=c.height-(rows.length-j)*size*1.3;x.lineWidth=size/5;x.strokeStyle="#000";x.strokeText(r,c.width/2,y);x.fillStyle="#fff";x.fillText(r,c.width/2,y);});
+      }
+      if(vd.ended){rec.stop();return;}
+      requestAnimationFrame(draw);
+    };
+    rec.start(1000);draw();
+    out.textContent="Création en cours : laissez l’écran allumé pendant toute la durée de la vidéo.";
+  }catch(e){out.textContent="Échec : "+e.message;btn.disabled=false;recording=false;}
 };
 </script>
 </body></html>
