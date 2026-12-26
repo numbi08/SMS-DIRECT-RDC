@@ -628,4 +628,33 @@ vd.onended=()=>{if(!busy&&dubbing)stopDub("Lecture terminée.");};
 $("dl-btn").addEventListener("click",()=>{if(dubbing)stopDub();},true);
 $("media-file").addEventListener("change",()=>stopDub());
 </script>
+<script>
+"use strict";
+/* Réparer le lecteur s’il tombe en panne */
+async function reloadVideo(){
+  const f=$("media-file").files[0];if(!f||!f.type.startsWith("video/"))return false;
+  if(!vd.error&&vd.videoWidth)return true;
+  return new Promise(ok=>{
+    const end=r=>{clearTimeout(t);vd.removeEventListener("loadeddata",yes);vd.removeEventListener("error",no);ok(r);};
+    const yes=()=>end(true),no=()=>end(false),t=setTimeout(no,15000);
+    vd.addEventListener("loadeddata",yes);vd.addEventListener("error",no);
+    vd.preload="auto";vd.src=URL.createObjectURL(f);vd.load();
+  });
+}
+const BROKEN="La vidéo ne s’ouvre plus. Fermez les autres applications, actualisez la page et choisissez une copie de la vidéo enregistrée dans le téléphone.";
+const runTranslation=$("media-run-btn").onclick;
+$("media-run-btn").onclick=async()=>{
+  await runTranslation();
+  if(asr){try{await asr.dispose();}catch{}asr=null;} // libère la mémoire du téléphone
+  if(chunks&&!await reloadVideo())dubMsg.textContent=BROKEN;
+};
+const playDub=dub.onclick;
+dub.onclick=async()=>{if(!dubbing&&chunks&&!await reloadVideo()){dubMsg.textContent=BROKEN;return;}playDub();};
+const makeFile=$("dl-btn").onclick;
+$("dl-btn").onclick=async()=>{if(chunks&&!await reloadVideo()){$("dl-out").textContent=BROKEN;return;}await makeFile();};
+vd.onerror=()=>{
+  if(recording){recording=false;$("dl-btn").disabled=false;$("dl-out").textContent="La vidéo s’est arrêtée pendant la création. Réessayez avec une vidéo plus courte.";}
+  if(dubbing)stopDub(BROKEN);
+};
+</script>
 </body></html>
