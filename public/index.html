@@ -199,9 +199,11 @@ async function transcribe(file,lang,max){
   const ctx=new AudioContext({sampleRate:16000});
   const buf=await ctx.decodeAudioData(await file.arrayBuffer()); await ctx.close();
   const a=buf.getChannelData(0);
-  const r=await asr(a.slice(0,Math.floor(16000*max)),{language:L[lang][1],task:"transcribe",chunk_length_s:30,stride_length_s:5,return_timestamps:true});
-  return r.chunks;
+  const r=await asr(a.slice(0,Math.floor(16000*max)),{language:L[lang][1],task:"transcribe",chunk_length_s:30,stride_length_s:5,return_timestamps:true,no_repeat_ngram_size:4});
+  return clean(r.chunks);
 }
+
+const clean=list=>list.map(c=>({...c,text:c.text.trim().replace(/(.{8,}?[.!?])(\s*\1)+/g,"$1")})).filter((c,i,a)=>c.text&&(!i||c.text!==a[i-1].text));
 
 /* Photo / Vidéo */
 let mediaTr="",chunks=null;
