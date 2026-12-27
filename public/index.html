@@ -273,7 +273,7 @@ $("doc-form").onsubmit=async e=>{
   e.preventDefault();$("doc-err").textContent="";
   const text=$("doc-text").value.trim();
   if(!text){$("doc-err").textContent="Ajoutez un document ou collez un texte.";return;}
-  const all=pages||split(text),free=store.get("trial_used")?0:1;
+  const all=pages||split(text),free=await isOwner()?all.length:store.get("trial_used")?0:1;
   try{
     const code=await codePages($("pay-code").value.trim());
     const n=Math.min(all.length,free+(code?code.n:0));
@@ -658,5 +658,114 @@ vd.onerror=()=>{
   if(recording){recording=false;$("dl-btn").disabled=false;$("dl-out").textContent="La vidéo s’est arrêtée pendant la création. Réessayez avec une vidéo plus courte.";}
   if(dubbing)stopDub(BROKEN);
 };
+</script>
+<script>
+"use strict";
+/* ===== Vidéo doublée téléchargeable (voix Piper dans le navigateur) ===== */
+const VOICES={en:["en_US-joe-medium","en_US-ljspeech-medium"],fr:["fr_FR-tom-medium","fr_FR-siwis-medium"],es:["es_ES-davefx-medium","es_ES-sharvard-medium"],de:["de_DE-thorsten-medium","de_DE-kerstin-low"],it:["it_IT-riccardo-x_low"],pt:["pt_BR-faber-medium"],ar:["ar_JO-kareem-medium"],ru:["ru_RU-dmitri-medium","ru_RU-irina-medium"],zh:["zh_CN-huayan-medium"],sw:["sw_CD-lanfrica-medium"]};
+let piper;
+async function synth(text,voiceId){
+  if(window.ttsEngine)return window.ttsEngine(text,voiceId);
+  piper??=await import("https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm");
+  return piper.predict({text,voiceId});
+}
+$("dl-btn").insertAdjacentHTML("beforebegin",'<button type="button" class="btn-mega" id="dub-file">🎙 Créer la vidéo doublée (avec le son traduit)</button><div id="dub-out" class="status"></div>');
+$("dub-file").onclick=async()=>{
+  const out=$("dub-out"),btn=$("dub-file"),list=VOICES[$("media-tgt").value];
+  if(!chunks||!mediaTr){out.textContent="Lancez d’abord la traduction d’une vidéo.";return;}
+  if(!list){out.textContent="Pas encore de voix pour cette langue. Utilisez les sous-titres.";return;}
+  const ctx=new AudioContext();btn.disabled=true;
+  try{
+    stopDub();
+    const voice=list[$("voice").value<1?0:list.length-1],lines=mediaTr.split("\n"),parts=[];
+    for(let i=0;i<chunks.length;i++){
+      if(!lines[i]?.trim())continue;
+      out.textContent=`Fabrication de la voix : phrase ${i+1} sur ${chunks.length} (le premier chargement est long)…`;
+      const buf=await ctx.decodeAudioData(await(await synth(lines[i],voice)).arrayBuffer());
+      parts.push({buf,i,start:chunks[i].timestamp[0],end:chunks[i].timestamp[1]??chunks[i].timestamp[0]+4});
+    }
+    if(!await reloadVideo())throw new Error(BROKEN);
+    let free=0;
+    for(const q of parts){q.at=Math.max(q.start,free);q.rate=Math.min(1.35,Math.max(1,q.buf.duration/Math.max(.5,q.end-q.at)));free=q.at+q.buf.duration/q.rate;q.stop=free;}
+    const k=Math.min(1,720/vd.videoWidth),c=document.createElement("canvas"),x=c.getContext("2d");
+    c.width=Math.round(vd.videoWidth*k);c.height=Math.round(vd.videoHeight*k);
+    await ctx.resume();
+    const dest=ctx.createMediaStreamDestination(),stream=c.captureStream(25);
+    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    const type=["video/mp4","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+    const rec=new MediaRecorder(stream,type?{mimeType:type}:{}),data=[];
+    const done=new Promise(ok=>rec.onstop=ok);
+    rec.ondataavailable=e=>data.push(e.data);
+    recording=true;vd.muted=true;vd.currentTime=0;await vd.play();
+    const t0=ctx.currentTime+.1;
+    for(const q of parts){const s=ctx.createBufferSource();s.buffer=q.buf;s.playbackRate.value=q.rate;s.connect(dest);s.start(t0+q.at);}
+    rec.start(1000);out.textContent="Enregistrement : laissez l’écran allumé.";
+    const draw=()=>{
+      const now=ctx.currentTime-t0;
+      x.drawImage(vd,0,0,c.width,c.height);
+      const q=parts.find(q=>now>=q.at&&now<q.stop);
+      if(q){
+        const size=Math.max(16,c.width/22);x.font=`bold ${size}px sans-serif`;x.textAlign="center";
+        const rows=[""];for(const w of lines[q.i].split("")){const n=rows.at(-1)+w;if(x.measureText(n).width>c.width*.9){const cut=rows.at(-1).lastIndexOf(" ");if(cut>0){const rest=rows.at(-1).slice(cut+1);rows[rows.length-1]=rows.at(-1).slice(0,cut);rows.push(rest+w);}else rows.push(w);}else rows[rows.length-1]=n;}
+        rows.forEach((r,j)=>{const y=c.height-(rows.length-j)*size*1.3;x.lineWidth=size/5;x.strokeStyle="#000";x.strokeText(r,c.width/2,y);x.fillStyle="#fff";x.fillText(r,c.width/2,y);});
+      }
+      if(vd.error||(vd.ended&&now>=free)){rec.stop();return;}
+      requestAnimationFrame(draw);
+    };
+    draw();await done;
+    const mp4=rec.mimeType.includes("mp4"),url=URL.createObjectURL(new Blob(data,{type:rec.mimeType}));
+    out.textContent="Votre vidéo doublée est prête :";
+    const v=document.createElement("video");v.src=url;v.controls=true;v.playsInline=true;v.style.maxWidth="100%";
+    const a=document.createElement("a");a.href=url;a.download="video-doublee."+(mp4?"mp4":"webm");a.className="btn-warn";a.textContent="⬇ Télécharger la vidéo doublée";
+    out.append(v,a);
+  }catch(e){out.textContent="Échec : "+e.message;}
+  recording=false;vd.muted=false;btn.disabled=false;ctx.close();
+};
+
+/* ===== Boutique de numéros ===== */
+$("order-country").closest(".box").insertAdjacentHTML("beforebegin",'<div class="box"><strong>Numéro WhatsApp depuis…</strong><input id="shop-q" type="search" placeholder="Rechercher un pays" style="margin-top:8px"><div id="shop-list" style="max-height:330px;overflow:auto"></div></div>');
+const TOP=["CD","US","CA","PH"];
+function shop(){
+  const q=norm($("shop-q").value.trim()),rank=c=>TOP.includes(c[0])?TOP.indexOf(c[0]):9;
+  $("shop-list").innerHTML=COUNTRIES.filter(c=>norm(c[1]+" "+c[2]).includes(q)).sort((a,b)=>rank(a)-rank(b)).map(c=>`<button type="button" class="btn-ghost row" style="width:100%;margin-top:6px" data-c="${c[0]}"><span>${esc(c[1])} (${c[2]})</span><b>${PRICES[c[0]]}</b></button>`).join("")||"Aucun pays trouvé.";
+}
+$("shop-q").oninput=shop;shop();
+$("shop-list").onclick=e=>{
+  const b=e.target.closest("[data-c]");if(!b)return;
+  $("order-country").value=b.dataset.c;$("order-country").dispatchEvent(new Event("change"));
+  $("order-payment").scrollIntoView({block:"center"});
+};
+</script>
+<script>
+"use strict";
+/* ===== PAIEMENT AUTOMATIQUE ===== */
+const PAY_SERVER=""; // adresse de votre serveur, ex. "https://sms-direct.votrenom.workers.dev"
+if(PAY_SERVER){
+  $("order-payment").innerHTML=[["MPESA_DRC","M-Pesa"],["AIRTEL_MONEY_DRC","Airtel Money"],["ORANGE_MONEY_DRC","Orange Money"],["AFRIMONEY_DRC","Afrimoney"],["TRC20","USDT Tron"],["BEP20","USDT BEP20 (Binance)"],["SOLANA","USDT Solana"],["POLYGON","USDT Polygon"]].map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
+  const ref=$("order-ref");ref.value="";ref.type="tel";ref.placeholder="+243XXXXXXXXX (Mobile Money)";ref.previousElementSibling.textContent="Votre numéro qui paie";
+  $("pay-info").style.display=$("price-line").style.display="none";$("order-payment").onchange=null;
+  const msg=$("order-msg"),btn=$("auto-wa-btn");
+  async function follow(id){
+    try{
+      const o=await(await fetch(PAY_SERVER+"/order/"+id)).json();
+      if(o.state==="done"){msg.textContent=`Votre numéro : ${o.phone}\n`+(o.code?`Code WhatsApp : ${o.code}`:"Entrez ce numéro dans WhatsApp, le code s’affichera ici.");if(o.code){store.set("order","");return;}}
+      else if(o.state==="failed"){msg.textContent="Paiement échoué ou annulé.";store.set("order","");return;}
+      else if(o.state==="refund"){msg.textContent=`Paiement reçu mais numéro indisponible. Contactez le support, commande ${id}.`;return;}
+      else if(o.crypto?.address)msg.textContent=`Envoyez exactement ${o.crypto.amountInCrypto} ${o.crypto.cryptoCurrency||"USDT"} (${o.crypto.network}) à :\n${o.crypto.address}`;
+      else msg.textContent=o.error||"Confirmez le paiement sur votre téléphone…";
+    }catch{msg.textContent="Connexion perdue, nouvelle tentative…";}
+    setTimeout(()=>follow(id),5000);
+  }
+  btn.onclick=async()=>{
+    btn.disabled=true;msg.style.whiteSpace="pre-wrap";msg.textContent="Envoi de la demande…";
+    try{
+      const o=await(await fetch(PAY_SERVER+"/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({country:$("order-country").value,method:$("order-payment").value,phone:ref.value.replace(/\s/g,"")})})).json();
+      if(!o.id)throw new Error(o.error);
+      store.set("order",o.id);follow(o.id);
+    }catch(e){msg.textContent=e.message;}
+    btn.disabled=false;
+  };
+  if(store.get("order"))follow(store.get("order"));
+}
 </script>
 </body></html>
