@@ -768,4 +768,22 @@ if(PAY_SERVER){
   if(store.get("order"))follow(store.get("order"));
 }
 </script>
+<script>
+"use strict";
+/* Lecture continue : la vidéo ne s’arrête plus entre les phrases */
+vd.ontimeupdate=()=>{
+  if(!dubbing||recording)return;
+  const i=at(vd.currentTime);if(i<0||i===line)return;line=i;
+  const text=mediaTr.split("\n")[i];if(!text)return;
+  const c=chunks[i],slot=Math.max(1,(c.timestamp[1]??c.timestamp[0]+4)-c.timestamp[0]);
+  if(speechSynthesis.pending)speechSynthesis.cancel(); // évite d’accumuler du retard
+  const u=new SpeechSynthesisUtterance(text);u.lang=tl($("media-tgt").value);u.pitch=Number($("voice").value);
+  u.rate=Math.min(1.6,Math.max(1,text.length/14/slot));speechSynthesis.speak(u);
+};
+vd.onended=()=>{if(dubbing){dubbing=false;vd.muted=false;dub.textContent=LABEL;dubMsg.textContent="Lecture terminée.";}};
+/* Pendant le doublage, un appui sur la vidéo ne doit pas la couper */
+vd.addEventListener("pause",()=>{if(recording&&!vd.ended&&!vd.error)vd.play();});
+vd.addEventListener("play",()=>{if(recording)vd.controls=false;});
+vd.addEventListener("ended",()=>{vd.controls=true;});
+</script>
 </body></html>
