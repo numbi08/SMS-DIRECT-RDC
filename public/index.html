@@ -420,6 +420,26 @@
       setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 2500);
     }
 
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let current = "";
+      for (const w of words) {
+        const test = current ? `${current} ${w}` : w;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = w;
+          if (lines.length >= maxLines) break;
+        }
+      }
+      if (current && lines.length < maxLines) lines.push(current);
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, x, y + idx * lineHeight);
+      });
+    }
+
     function openTab(id) {
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
       document.querySelectorAll(".panel").forEach((p) => { p.style.display = p.id === id ? "block" : "none"; });
@@ -621,9 +641,9 @@
           x.drawImage(vd, 0, 0, c.width, c.height);
           if (lines.length) {
             const idx = Math.min(lines.length - 1, Math.floor(vd.currentTime / 4));
-            x.fillStyle = "rgba(0,0,0,.65)"; x.fillRect(0, c.height - 90, c.width, 80);
+            x.fillStyle = "#050a22"; x.fillRect(0, c.height - 105, c.width, 95);
             x.fillStyle = "#fff"; x.font = "bold 24px sans-serif"; x.textAlign = "center";
-            x.fillText(lines[idx].slice(0, 55), c.width / 2, c.height - 42);
+            drawWrappedText(x, lines[idx], c.width / 2, c.height - 62, c.width - 40, 30, 2);
           }
           if (!vd.ended && !vd.paused) requestAnimationFrame(draw); else rec.stop();
         };
@@ -776,11 +796,15 @@
                 const w = img.width * scale, h = img.height * scale;
                 ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
               }
-              ctx.fillStyle = "rgba(0,0,0,.65)"; ctx.fillRect(0, canvas.height - 230, canvas.width, 230);
-              ctx.fillStyle = "#34d399"; ctx.font = "bold 26px system-ui,sans-serif"; ctx.textAlign = "center";
-              ctx.fillText(`SMS DIRECT · Épisode ${ch.index}/${chapters.length}`, canvas.width / 2, canvas.height - 180);
-              ctx.fillStyle = "#fff"; ctx.font = "bold 34px system-ui,sans-serif";
-              ctx.fillText(phrase.slice(0, 48), canvas.width / 2, canvas.height - 115);
+              ctx.fillStyle = "#050a22";
+              ctx.fillRect(0, canvas.height - 270, canvas.width, 270);
+              ctx.fillStyle = "#34d399";
+              ctx.font = "bold 26px system-ui,sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText(`SMS DIRECT · Épisode ${ch.index}/${chapters.length}`, canvas.width / 2, canvas.height - 220);
+              ctx.fillStyle = "#fff";
+              ctx.font = "bold 32px system-ui,sans-serif";
+              drawWrappedText(ctx, phrase, canvas.width / 2, canvas.height - 165, canvas.width - 60, 42, 3);
               await new Promise((r) => requestAnimationFrame(r));
             }
             const pct = Math.round((((cIdx * ch.lines.length) + sIdx + 1) / lines.length) * 100);
