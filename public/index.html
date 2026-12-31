@@ -184,7 +184,7 @@
             <button type="button" class="btn-ghost" id="doc-print-btn">🖨 PDF / Imprimer</button>
           </div>
         </form>
-        <p class="status">Traduction automatique à titre indicatif (ne remplace pas une traduction assermentée).</p>
+        <p class="status">Avertissement : traduction automatique à titre informatif uniquement (sans valeur légale ni officielle, ne remplace pas une traduction assermentée).</p>
         <div id="doc-status" class="status"></div>
         <div id="doc-err" class="err"></div>
         <div id="doc-result" class="result-box" style="display:none"></div>
@@ -331,7 +331,7 @@
           </div>
         </div>
         <label for="st-script">Phrases / messages / scénario (1 ligne = 1 scène)</label>
-        <textarea id="st-script" rows="5" placeholder="Épisode 1 - Scène 1 : Introduction...\nÉpisode 1 - Scène 2 : Message clé..."></textarea>
+        <textarea id="st-script" rows="5" placeholder="Épisode 1 - Scène 1 : Introduction...&#10;Épisode 1 - Scène 2 : Message clé..."></textarea>
         <div class="grid-2">
           <button type="button" class="btn-mega" id="st-build-btn">🎬 Créer &amp; télécharger la série</button>
           <button type="button" class="btn-warn" id="st-plan-btn">📋 Planifier les chapitres</button>
@@ -341,6 +341,30 @@
         <canvas id="st-canvas" width="720" height="1280" style="width:100%;max-height:360px;object-fit:contain;border-radius:12px;background:#050a22;border:1px solid var(--border);margin-top:10px;display:block"></canvas>
         <div id="st-chapters" class="result-box" style="display:none"></div>
         <div id="st-downloads" class="dl-row"></div>
+
+        <div id="sms-direct-cloud-dub" class="box" style="margin-top:14px">
+          <strong>Doublage Cloud (ElevenLabs)</strong>
+          <div class="grid-3">
+            <div>
+              <label for="dubFileInput">Vidéo à doubler</label>
+              <input id="dubFileInput" type="file" accept="video/*">
+            </div>
+            <div>
+              <label for="dubTargetLang">Langue cible</label>
+              <select id="dubTargetLang">
+                <option value="fr" selected>Français (fr)</option>
+                <option value="en">Anglais (en)</option>
+                <option value="es">Espagnol (es)</option>
+                <option value="pt">Portugais (pt)</option>
+                <option value="sw">Swahili (sw)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:end">
+              <button type="button" class="btn-warn" id="btnStartDub" style="width:100%;margin-bottom:8px">Lancer Doublage Cloud</button>
+            </div>
+          </div>
+          <div id="dubStatusText" class="status">En attente…</div>
+        </div>
       </div>
     </section>
   </div>
@@ -352,7 +376,6 @@
     "use strict";
     const SUPPORT_WA = "243992964774";
     const MPESA_NUMBER = "+243819176715";
-    const PAY_SERVER = "";
     const WALLETS = { usdt_tron: "", usdt_binance: "", usdt_solana: "", usdt_polygon: "" };
     const AD_PRICE = "100 $";
     const TIERS = "Ambassadeur et parrainage : 5 % de l’argent des clients que vous amenez.";
@@ -708,6 +731,7 @@
       }
 
       const btn = $("st-build-btn"); btn.disabled = true;
+      $("st-downloads").querySelectorAll("a[href]").forEach((el) => URL.revokeObjectURL(el.href));
       $("st-downloads").innerHTML = "";
       try {
         for (let cIdx = 0; cIdx < chapters.length; cIdx++) {
@@ -761,6 +785,45 @@
       } catch (err) { $("st-status").textContent = "Erreur : " + err.message; }
       btn.disabled = false;
     };
+
+    /* Doublage Cloud (Worker sms-direct) */
+    const DUB_WORKER_URL = "https://sms-direct.ndaypasteurnumbi11.workers.dev";
+    const dubBtn = $("btnStartDub");
+    if (dubBtn) {
+      let dubPoll = null;
+      dubBtn.onclick = async () => {
+        const file = $("dubFileInput")?.files?.[0];
+        const statusEl = $("dubStatusText");
+        if (!file) { statusEl.textContent = "Sélectionnez d'abord une vidéo."; return; }
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("target_lang", $("dubTargetLang").value);
+        statusEl.textContent = "Envoi vers le Worker…";
+        clearInterval(dubPoll);
+        try {
+          const res = await fetch(`${DUB_WORKER_URL}/dub/start`, { method: "POST", body: fd });
+          const data = await res.json();
+          if (!res.ok || !data.dubbing_id) {
+            statusEl.textContent = "Erreur : " + (data.error || "échec au démarrage");
+            return;
+          }
+          statusEl.textContent = `Doublage lancé (${data.dubbing_id})…`;
+          dubPoll = setInterval(async () => {
+            try {
+              const r = await fetch(`${DUB_WORKER_URL}/dub/status?dubbing_id=${encodeURIComponent(data.dubbing_id)}`);
+              const j = await r.json();
+              statusEl.textContent = `Statut (${data.dubbing_id}) : ${j.status || "inconnu"}`;
+              if (j.status === "dubbed" || j.status === "failed") clearInterval(dubPoll);
+            } catch {
+              clearInterval(dubPoll);
+              statusEl.textContent = "Vérification du statut interrompue.";
+            }
+          }, 5000);
+        } catch (e) {
+          statusEl.textContent = "Erreur réseau : " + e.message;
+        }
+      };
+    }
 
     /* Booster, News, Support, Compte */
     $("ad-direct-1").href = $("ad-direct-2").href = DIRECT_AD_URL;
@@ -832,7 +895,10 @@
     const myRef = store.get("my_ref") || ("P" + Math.random().toString(36).slice(2, 8).toUpperCase());
     store.set("my_ref", myRef);
     $("ref-link").value = `${location.origin}${location.pathname}?ref=${myRef}`;
-    $("ref-copy").onclick = () => navigator.clipboard.writeText($("ref-link").value).then(() => { $("ref-copy").textContent = "Copié"; });
+    $("ref-copy").onclick = () => {
+      if (!navigator.clipboard?.writeText) return;
+      navigator.clipboard.writeText($("ref-link").value).then(() => { $("ref-copy").textContent = "Copié"; }).catch(() => {});
+    };
     $("ref-balance").textContent = `Code ${myRef} · Solde : 0 $`;
     $("ref-cash").href = wa(`Retrait parrainage ${myRef}`);
 
