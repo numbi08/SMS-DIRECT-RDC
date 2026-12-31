@@ -175,16 +175,21 @@
             <div><label for="doc-src">Langue source</label><select id="doc-src"></select></div>
             <div><label for="doc-tgt">Langue cible</label><select id="doc-tgt"></select></div>
           </div>
-          <label for="doc-text">Contenu du document</label>
-          <textarea id="doc-text" rows="5"></textarea>
+          <label style="display:flex;align-items:center;gap:8px;margin:4px 0 8px;cursor:pointer">
+            <input id="doc-clean-ocr" type="checkbox" checked style="width:auto;margin:0">
+            <span>Nettoyer le bruit OCR (recommandé pour passeports / CNI)</span>
+          </label>
+          <label for="doc-text">Contenu du document (vérifiez / corrigez avant traduction)</label>
+          <textarea id="doc-text" rows="6"></textarea>
           <div class="row">
             <button type="submit" class="btn" style="flex:1">Traduire le document</button>
+            <button type="button" class="btn-ghost" id="doc-clean-btn">🧹 Nettoyer OCR</button>
             <button type="button" class="btn-warn" id="doc-dl-txt">⬇ TXT</button>
             <button type="button" class="btn-warn" id="doc-dl-doc">⬇ DOC</button>
             <button type="button" class="btn-ghost" id="doc-print-btn">🖨 PDF / Imprimer</button>
           </div>
         </form>
-        <p class="status">Avertissement : traduction automatique à titre informatif uniquement (sans valeur légale ni officielle, ne remplace pas une traduction assermentée).</p>
+        <p class="status">Avertissement : traduction automatique à titre informatif uniquement (sans valeur légale ni officielle, ne remplace pas une traduction assermentée). Vérifiez toujours les noms, dates et numéros.</p>
         <div id="doc-status" class="status"></div>
         <div id="doc-err" class="err"></div>
         <div id="doc-result" class="result-box" style="display:none"></div>
@@ -440,6 +445,39 @@
       });
     }
 
+    function cleanOcrText(raw) {
+      return String(raw || "")
+        .split("\n")
+        .map((l) => l.replace(/[®©™]/g, "").replace(/\s+/g, " ").trim())
+        .filter((l) => {
+          if (!l) return false;
+          const letters = (l.match(/[A-Za-zÀ-ÿ0-9]/g) || []).length;
+          const symbols = (l.match(/[^A-Za-zÀ-ÿ0-9\s/.-]/g) || []).length;
+          if (letters < 3) return false;
+          if (symbols > letters) return false;
+          if (/^[<>_=*#\\|{}\[\]]+$/.test(l)) return false;
+          return true;
+        })
+        .join("\n");
+    }
+
+    async function preprocessImageForOcr(file) {
+      try {
+        const bmp = await createImageBitmap(file);
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(bmp.width * scale));
+        c.height = Math.max(1, Math.round(bmp.height * scale));
+        const ctx = c.getContext("2d");
+        ctx.filter = "grayscale(100%) contrast(165%) brightness(108%)";
+        ctx.drawImage(bmp, 0, 0, c.width, c.height);
+        return c;
+      } catch {
+        return file;
+      }
+    }
+
     function openTab(id) {
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
       document.querySelectorAll(".panel").forEach((p) => { p.style.display = p.id === id ? "block" : "none"; });
@@ -588,7 +626,8 @@
         let text = $("media-text").value.trim();
         if (!text && f && f.type.startsWith("image/")) {
           $("media-status").textContent = "Lecture OCR de l'image…";
-          text = await ocr(f, s);
+          const pre = await preprocessImageForOcr(f);
+          text = cleanOcrText(await ocr(pre, s));
         }
         if (!text) throw new Error("Ajoutez un texte ou une image (ou utilisez l'onglet 9 pour créer une vidéo).");
         $("media-text").value = text; $("media-prog-bar").style.width = "75%";
@@ -658,20 +697,36 @@
     /* Onglet 3 : Documents */
     let pages = null, docOut = "";
     const split = (t) => t.match(/[\s\S]{1,1800}(\s|$)|[\s\S]{1,1800}/g) || [];
+    $("doc-clean-btn").onclick = () => {
+      $("doc-text").value = cleanOcrText($("doc-text").value);
+      $("doc-status").textContent = "Texte OCR nettoyé.";
+    };
     $("doc-file").onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
       const s = $("doc-src").value;
       $("doc-status").textContent = "Lecture du document…";
       try {
-        pages = /\.pdf$/i.test(f.name) ? await readPdf(f, s) : f.type.startsWith("image/") ? [await ocr(f, s)] : split(await f.text());
+        if (/\.pdf$/i.test(f.name)) {
+          pages = await readPdf(f, s);
+        } else if (f.type.startsWith("image/")) {
+          const pre = await preprocessImageForOcr(f);
+          const raw = await ocr(pre, s);
+          pages = [$("doc-clean-ocr").checked ? cleanOcrText(raw) : raw];
+        } else {
+          pages = split(await f.text());
+        }
         $("doc-text").value = pages.join("\n\n");
         $("doc-status").textContent = `${f.name} chargé (${pages.length} page(s)).`;
       } catch (err) { $("doc-err").textContent = err.message; }
     };
     $("doc-form").onsubmit = async (e) => {
       e.preventDefault(); $("doc-err").textContent = "";
-      const text = $("doc-text").value.trim();
+      let text = $("doc-text").value.trim();
       if (!text) { $("doc-err").textContent = "Ajoutez ou collez un document."; return; }
+      if ($("doc-clean-ocr").checked) {
+        text = cleanOcrText(text);
+        $("doc-text").value = text;
+      }
       $("doc-status").textContent = "Traduction en cours…";
       try {
         docOut = await translate(text, $("doc-src").value, $("doc-tgt").value);
